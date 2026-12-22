@@ -1,4 +1,4 @@
-# ADR 0009: Versioning and the NuGet release pipeline
+# ADR 0010: Versioning and the NuGet release pipeline
 
 - Status: accepted
 - Date: 2026-12-22

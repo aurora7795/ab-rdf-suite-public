@@ -1,6 +1,6 @@
 # Releasing
 
-How a release is cut for the three kinds of artefact: the NuGet package, the client builds and the VS Code extension. The decisions behind it are in [ADR 0007](adr/0007-repository-structure.md), [ADR 0008](adr/0008-package-layout-and-metadata.md) and [ADR 0009](adr/0009-versioning-and-release-pipeline.md).
+How a release is cut for the three kinds of artefact: the NuGet package, the client builds and the VS Code extension. The decisions behind it are in [ADR 0007](adr/0007-repository-structure.md), [ADR 0008](adr/0008-package-layout-and-metadata.md) and [ADR 0010](adr/0010-versioning-and-release-pipeline.md).
 
 ## Artefacts and tags
 

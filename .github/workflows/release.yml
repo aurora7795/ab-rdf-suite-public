@@ -2,7 +2,7 @@ name: Release
 
 # Pull requests and manual runs are dry runs: they build, test, pack and verify the package and publish nothing.
 # Pushing a tag vMAJOR.MINOR.PATCH[-preview.N] publishes to nuget.org and creates a GitHub Release.
-# See docs/releasing.md and ADR 0009.
+# See docs/releasing.md and ADR 0010.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+*']
