@@ -250,6 +250,10 @@ public sealed class SearchBuilderViewModel : ObservableObject
     private string eql = string.Empty;
     private string status = "Drag entity types onto the pattern, join them with links, and press Search.";
     private bool isBusy;
+    private bool isTable;
+    private EqlOutcome? table;
+    private EqlConsole? console;
+    private readonly IStoreConnector connector;
 
     /// <summary>Initializes a new instance of the <see cref="SearchBuilderViewModel"/> class.</summary>
     /// <param name="connector">The store.</param>
@@ -259,6 +263,7 @@ public sealed class SearchBuilderViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(connector);
         ArgumentException.ThrowIfNullOrWhiteSpace(defaultNamespace);
+        this.connector = connector;
         service = new NetworkSearchService(connector);
         schema = new SchemaEditor(connector, defaultNamespace);
         this.defaultNamespace = defaultNamespace;
@@ -313,6 +318,29 @@ public sealed class SearchBuilderViewModel : ObservableObject
     {
         get => eql;
         private set => SetProperty(ref eql, value);
+    }
+
+    /// <summary>Gets or sets a value indicating whether Search makes a table of one entity type instead of networks.</summary>
+    public bool IsTable
+    {
+        get => isTable;
+        set
+        {
+            if (SetProperty(ref isTable, value))
+            {
+                Eql = string.Empty;
+                Status = value
+                    ? "Table search: use one entity box with its conditions, then press Search."
+                    : "Drag entity types onto the pattern, join them with links, and press Search.";
+            }
+        }
+    }
+
+    /// <summary>Gets the table the last table search made, or <see langword="null"/>.</summary>
+    public EqlOutcome? Table
+    {
+        get => table;
+        private set => SetProperty(ref table, value);
     }
 
     /// <summary>Gets the one-line status.</summary>
@@ -608,13 +636,107 @@ public sealed class SearchBuilderViewModel : ObservableObject
         return builder.Append(';').ToString();
     }
 
-    /// <summary>Runs the search and fills <see cref="Networks"/> and <see cref="Graph"/>.</summary>
+    /// <summary>Writes the form as an EQL <c>SELECT * FROM type WHERE …</c> statement for a table search.</summary>
+    /// <returns>The statement, or <see langword="null"/> when the form is not one entity of a named type with no links, or a value holds a quote.</returns>
+    public string? ToTableEql()
+    {
+        if (Entities.Count != 1 || Links.Count > 0 || Entities[0].EntityType is "*" or "" || string.IsNullOrWhiteSpace(Entities[0].EntityType))
+        {
+            return null;
+        }
+
+        var entity = Entities[0];
+        var filters = new List<string>();
+        foreach (var condition in entity.Conditions)
+        {
+            var value = condition.Value.Trim();
+            if (string.IsNullOrWhiteSpace(condition.Attribute) || value.Contains('\'', StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            filters.Add($"{condition.Attribute.Trim()} {condition.EqlOperator} {EqlLiteral(value)}");
+        }
+
+        return $"SELECT * FROM {entity.EntityType.Trim()}" + (filters.Count == 0 ? string.Empty : " WHERE " + string.Join(", ", filters)) + ";";
+    }
+
+    private static string EqlLiteral(string value) =>
+        decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out _) && !value.StartsWith('+') ? value : "'" + value + "'";
+
+    /// <summary>Puts the entities of chosen table rows on the canvas.</summary>
+    /// <param name="rows">Rows of <see cref="Table"/>.</param>
+    /// <returns><see langword="true"/> when something was added.</returns>
+    public async Task<bool> AddRowsToCanvasAsync(IEnumerable<IReadOnlyList<string>> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        if (addToCanvas is null || Table is null)
+        {
+            Status = Table is null ? "Search first." : "There is no canvas to add to.";
+            return false;
+        }
+
+        var iriColumn = Table.Columns.ToList().FindIndex(c => string.Equals(c, "UID", StringComparison.OrdinalIgnoreCase));
+        var labelColumn = Table.Columns.ToList().FindIndex(c => !string.Equals(c, "UID", StringComparison.OrdinalIgnoreCase));
+        var entities = rows
+            .Where(r => iriColumn >= 0 && iriColumn < r.Count && r[iriColumn].Length > 0)
+            .Select(r => new NetworkResultEntity(r[iriColumn], labelColumn >= 0 && labelColumn < r.Count ? r[labelColumn] : string.Empty))
+            .DistinctBy(e => e.Iri, StringComparer.Ordinal)
+            .ToList();
+        if (entities.Count == 0)
+        {
+            Status = "Select one or more rows first.";
+            return false;
+        }
+
+        Status = await addToCanvas([new NetworkSearchResult(entities, [])]).ConfigureAwait(true);
+        return true;
+    }
+
+    private async Task<bool> SearchTableAsync()
+    {
+        IsBusy = true;
+        Status = "Searching…";
+        try
+        {
+            var statement = ToTableEql() ?? throw new FormatException("A table search needs one entity box with a named type, no links, and no quote in a value.");
+            Eql = statement;
+            console ??= new EqlConsole(connector, defaultNamespace);
+            var outcome = (await console.RunAsync(statement).ConfigureAwait(true)).Single();
+            if (outcome.Kind != EqlOutcomeKind.Table)
+            {
+                throw new FormatException(outcome.Message);
+            }
+
+            Table = outcome;
+            Networks.Clear();
+            Graph = null;
+            Status = string.Create(CultureInfo.InvariantCulture, $"{outcome.Rows.Count} row(s) found.");
+            return true;
+        }
+        catch (Exception ex) when (ex is AriadneGeneralException or StoreException or FormatException or HttpRequestException or InvalidOperationException)
+        {
+            Status = "Error: " + ex.Message;
+            return false;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Runs the search and fills <see cref="Networks"/> and <see cref="Graph"/>, or <see cref="Table"/> in table mode.</summary>
     /// <returns><see langword="true"/> when the search ran.</returns>
     public async Task<bool> SearchAsync()
     {
         if (IsBusy)
         {
             return false;
+        }
+
+        if (IsTable)
+        {
+            return await SearchTableAsync().ConfigureAwait(true);
         }
 
         IsBusy = true;

@@ -67,6 +67,36 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task The_search_tab_in_table_mode_fills_a_grid_and_adds_the_selected_rows_to_the_canvas() => ui.Run(async () =>
+    {
+        var (store, canvas) = await SeedAsync();
+        using var _store = store;
+        canvas.Clear();
+        var model = new SearchBuilderViewModel(store, Ns, canvas.AddNetworksAsync);
+        var view = new SearchView { DataContext = model };
+        var window = new Window { Content = view, Width = 1200, Height = 700 };
+        window.Show();
+        await WaitAsync(() => model.EntityTypes.Count > 0);
+        Assert.False(view.Grid.IsVisible);
+        view.FindControl<ToggleButton>("TableModeButton")!.IsChecked = true;
+        Assert.True(model.IsTable);
+        Assert.True(view.Grid.IsVisible);
+        view.FindControl<Button>("AddEntityButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        model.Entities[0].EntityType = "Person";
+
+        view.FindControl<Button>("SearchButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitAsync(() => model.Table is not null);
+
+        Assert.Equal("1 row(s) found.", model.Status);
+        Assert.Equal("SELECT * FROM Person;", view.FindControl<TextBox>("EqlBox")!.Text);
+        Assert.Equal(model.Table!.Columns.Count, view.Grid.Columns.Count);
+        view.Grid.SelectedItems.Add(model.Table.Rows[0]);
+        view.FindControl<Button>("AddToCanvasButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitAsync(() => canvas.Nodes.Count > 0);
+        Assert.Equal(["Ann"], canvas.Nodes.Select(n => n.Label));
+    });
+
+    [Fact]
     public Task The_reports_tab_lists_what_the_selected_entity_owns() => ui.Run(async () =>
     {
         var (store, canvas) = await SeedAsync();
