@@ -11,4 +11,5 @@
     </ResourceDictionary>
   </Styles.Resources>
   <StyleInclude Source="avares://AbRdfSuite.Ui/Controls.axaml" />
+  <StyleInclude Source="avares://AbRdfSuite.Ui/Panels.axaml" />
 </Styles>
