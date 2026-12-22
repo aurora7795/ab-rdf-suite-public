@@ -28,6 +28,8 @@
       </DockPanel>
       <DockPanel>
         <TextBlock Text="Syntax" VerticalAlignment="Center" Width="80" />
+        <Button x:Name="UncommentButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Uncomment" ToolTip.Tip="Uncomment the selected lines" />
+        <Button x:Name="CommentButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Comment" ToolTip.Tip="Comment the selected lines (Ctrl+/)" />
         <Button x:Name="RunButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Run" />
         <Button x:Name="CancelButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Cancel" IsEnabled="False" />
         <ComboBox x:Name="HistoryBox" DockPanel.Dock="Right" Width="260" Margin="6,0,0,0" PlaceholderText="History" />
@@ -35,13 +37,20 @@
       </DockPanel>
     </StackPanel>
     <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <Button x:Name="ExportButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Export…" IsEnabled="False" />
       <Button x:Name="CopyCsvButton" DockPanel.Dock="Right" Content="Copy as CSV" IsEnabled="False" />
       <TextBlock x:Name="StatusText" VerticalAlignment="Center" />
     </DockPanel>
     <Grid RowDefinitions="*,6,*">
       <ae:TextEditor x:Name="Editor" Grid.Row="0" FontFamily="Menlo,Consolas,monospace" ShowLineNumbers="True" />
       <GridSplitter Grid.Row="1" />
-      <DataGrid x:Name="ResultsGrid" Grid.Row="2" IsReadOnly="True" AutoGenerateColumns="False" />
+      <DockPanel Grid.Row="2">
+        <TabStrip x:Name="ResultTabs" DockPanel.Dock="Top" />
+        <Panel>
+          <DataGrid x:Name="ResultsGrid" IsReadOnly="True" AutoGenerateColumns="False" />
+          <ae:TextEditor x:Name="ResultText" IsVisible="False" IsReadOnly="True" FontFamily="Menlo,Consolas,monospace" ShowLineNumbers="False" />
+        </Panel>
+      </DockPanel>
     </Grid>
   </DockPanel>
 </Window>

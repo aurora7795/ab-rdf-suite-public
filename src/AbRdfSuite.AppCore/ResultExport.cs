@@ -6,19 +6,19 @@ namespace AbRdfSuite.AppCore;
 public static class ResultExport
 {
     /// <summary>Gets the result as CSV with a header row and CRLF line ends.</summary>
-    /// <param name="result">A table result; other kinds give an empty string.</param>
+    /// <param name="result">A table or graph result; other kinds give an empty string.</param>
     /// <returns>The CSV text.</returns>
     public static string ToCsv(WorkbenchResult result) => Write(result, ',');
 
     /// <summary>Gets the result as tab-separated values with a header row.</summary>
-    /// <param name="result">A table result; other kinds give an empty string.</param>
+    /// <param name="result">A table or graph result; other kinds give an empty string.</param>
     /// <returns>The TSV text.</returns>
     public static string ToTsv(WorkbenchResult result) => Write(result, '\t');
 
     private static string Write(WorkbenchResult result, char separator)
     {
         ArgumentNullException.ThrowIfNull(result);
-        if (result.Kind != WorkbenchResultKind.Table)
+        if (result.Kind is not (WorkbenchResultKind.Table or WorkbenchResultKind.Graph))
         {
             return string.Empty;
         }

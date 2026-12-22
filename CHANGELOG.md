@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- RobinSPARQL: Comment and Uncomment buttons (and Ctrl+/ or Cmd+/) for the selected lines, and a completion popup: typing `?`, `$` or `<` offers the variables and IRIs already in the query, and Ctrl+Space offers keywords and prefixes, adding the `PREFIX` line for a well-known one (#124).
+- RobinSPARQL: CONSTRUCT and DESCRIBE queries now work and show as a graph. Result tabs show the grid, text, CSV or HTML for a table, and Turtle, RDF/XML, RDF/JSON, N-Triples or HTML for a graph, and Export saves the view that is showing to a file (#123).
 - ADR 0007: the suite stays one repository, Ariadne ships as a NuGet package from it, with the criteria for splitting later and a clean new repository for the public launch (#139).
 - Ariadne is a NuGet package, `AbRdfSuite.Ariadne`, targeting `net10.0` and `net11.0`, with a package readme, Source Link, symbol package (`snupkg`) and package validation. Projects are not packable unless they opt in; AppCore, the clients and the tests stay unpackaged. `Microsoft.Extensions.Logging.Abstractions` is now an explicit dependency (ADR 0008, #140).
 - RobinSPARQL: several editors in tabs, each with its own text, syntax, connection and result, and a Connections list with New editor (or double-click a connection). Open tabs and their text come back at the next start (#122).

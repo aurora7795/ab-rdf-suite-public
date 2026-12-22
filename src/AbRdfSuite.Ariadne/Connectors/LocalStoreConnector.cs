@@ -16,7 +16,7 @@ namespace AbRdfSuite.Ariadne.Connectors;
 /// The whole store lives in memory; with a file, every successful update rewrites the file (written to a temporary file first, then moved over the original).
 /// The connector is safe to share between threads: operations run one at a time. Several processes must not share one file.
 /// </remarks>
-public sealed class LocalStoreConnector : IStoreConnector, IDisposable
+public sealed class LocalStoreConnector : IStoreConnector, IGraphQueryConnector, IDisposable
 {
     private readonly object gate = new();
     private readonly string? path;
@@ -66,6 +66,23 @@ public sealed class LocalStoreConnector : IStoreConnector, IDisposable
                 .Select(result => (IReadOnlyDictionary<string, string?>)variables.ToDictionary(v => v, v => Text(result.HasValue(v) ? result[v] : null)))
                 .ToList();
             return Task.FromResult(new QueryResult(variables, rows));
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<IGraph> QueryGraphAsync(string sparqlQuery, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sparqlQuery);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (gate)
+        {
+            var query = new SparqlQueryParser().ParseFromString(sparqlQuery);
+            if (queries.ProcessQuery(query) is not IGraph graph)
+            {
+                throw new InvalidOperationException("The query did not produce a graph.");
+            }
+
+            return Task.FromResult(graph);
         }
     }
 

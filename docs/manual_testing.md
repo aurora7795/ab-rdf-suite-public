@@ -229,3 +229,32 @@ Not covered: a live endpoint, a real Oxigraph, and Basic authentication against 
 | Light and dark theme (system setting) | Tab headers, connection list and editor text follow the theme |
 
 Automated: `EditorTabsTests` (AppCore) and the two tab tests in `AbRdfSuite.RobinSparql.Tests`.
+
+### RobinSPARQL: result views and export (#123)
+
+| Step | Expected result |
+| --- | --- |
+| Connect to Fuseki `http://192.168.1.30:3030/ds/sparql` and run `CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o } LIMIT 20` | Status "N triple(s). (X ms)". Tabs Grid, Turtle, RDF/XML, RDF/JSON, N-Triples and HTML appear above the results; the grid has subject, predicate and object columns |
+| Click Turtle, RDF/XML and RDF/JSON in turn | The text of the graph in that syntax, coloured, and readable in light and dark themes |
+| Click HTML | An HTML table of the triples (markup, not rendered) |
+| With RDF/XML showing press Export… | A save dialog suggests `result.rdf`; the saved file holds the RDF/XML |
+| Repeat on Oxigraph `http://192.168.1.30:7879/query` | The same views |
+| Run `DESCRIBE <http://example.org/ada>` | A graph result with the same tabs |
+| Run a SELECT | Tabs Grid, Text, CSV and HTML. Export saves the one showing (CSV, TSV or HTML) |
+| Run an ASK | The Text tab shows true or false |
+| Run a query that fails | No tabs, Export is disabled and the status shows the error |
+| Run a second query after choosing the CSV tab | The CSV tab stays chosen when the new result has it |
+
+### RobinSPARQL: comment and completion (#124)
+
+| Step | Expected result |
+| --- | --- |
+| Select two or three lines of a query and press Comment | Each non-blank line starts with `# `; the selection stays on those lines |
+| Press Uncomment | The markers go and the text is as before |
+| Put the caret in a line (no selection) and press Ctrl+/ (Cmd+/ on macOS), then again | The line is commented, then uncommented. Ctrl+Z undoes it |
+| Choose syntax RDF/XML and press Comment | Lines are wrapped in `<!-- -->`. With RDF/JSON the status says it has no comments |
+| Type `SELECT ?name ?age { ?s ?p ?name FILTER(?` | A popup lists `?name`, `?age`, `?s`, `?p`. Keep typing `na` to narrow it; Enter inserts the choice |
+| Type `<` after an IRI is in the query | The IRIs already used are offered |
+| Type `rd` and press Ctrl+Space | `rdf:` and `rdfs:` are offered; choosing `rdfs:` adds `PREFIX rdfs: <...>` at the top |
+| Type `LIM` and press Ctrl+Space | `LIMIT` is offered |
+| Light and dark theme | The popup is readable in both |

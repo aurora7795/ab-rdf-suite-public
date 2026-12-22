@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input.Platform;
+using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Highlighting.Xshd;
@@ -20,6 +21,8 @@ public sealed partial class MainWindow : Window
     private readonly WorkbenchViewModel model;
     private readonly Dictionary<EditorTabViewModel, TextDocument> documents = [];
     private bool showingTab;
+    private ResultView? currentView;
+    private CompletionWindow? completion;
 
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
@@ -133,12 +136,32 @@ public sealed partial class MainWindow : Window
         };
         CopyCsvButton.Click += async (_, _) =>
         {
-            if (model.Result is { Kind: WorkbenchResultKind.Table } table && Clipboard is { } clipboard)
+            if (model.Result is { Kind: WorkbenchResultKind.Table or WorkbenchResultKind.Graph } table && Clipboard is { } clipboard)
             {
                 await clipboard.SetTextAsync(ResultExport.ToCsv(table));
                 StatusText.Text = "Copied " + table.Rows.Count + " row(s) as CSV.";
             }
         };
+        ResultTabs.ItemTemplate = new FuncDataTemplate<ResultView>((view, _) => new TextBlock { Text = view?.Name });
+        ResultTabs.SelectionChanged += (_, _) =>
+        {
+            if (ResultTabs.SelectedItem is ResultView view)
+            {
+                currentView = view;
+                ShowView();
+            }
+        };
+        CommentButton.Click += (_, _) => ChangeComment(comment: true);
+        UncommentButton.Click += (_, _) => ChangeComment(comment: false);
+        Editor.KeyDown += OnEditorKeyDown;
+        Editor.TextArea.TextEntered += (_, e) =>
+        {
+            if (e.Text is "?" or "$" or "<")
+            {
+                ShowCompletion(force: false);
+            }
+        };
+        ExportButton.Click += async (_, _) => await PickAndExportAsync();
     }
 
     /// <summary>Gets the highlighting definitions offered in the syntax list, in display order.</summary>
@@ -237,12 +260,120 @@ public sealed partial class MainWindow : Window
         return new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { title, close } };
     }
 
+    /// <summary>Comments or uncomments the selected lines of the editor, as the buttons and Ctrl+/ do. Public so tests can drive the window.</summary>
+    /// <param name="comment"><see langword="true"/> to comment, <see langword="false"/> to uncomment, <see langword="null"/> to toggle.</param>
+    internal void ChangeComment(bool? comment)
+    {
+        var start = Editor.SelectionLength > 0 ? Editor.SelectionStart : Editor.CaretOffset;
+        var edit = EditorTools.ToggleComment(Editor.Text, start, Editor.SelectionLength, model.ActiveTab.Syntax, comment);
+        if (edit is null)
+        {
+            StatusText.Text = model.ActiveTab.Syntax == "RdfJson" ? "RDF/JSON has no comments." : "Nothing to change.";
+            return;
+        }
+
+        Editor.Document.Replace(edit.Offset, edit.RemoveLength, edit.Insert);
+        Editor.Select(edit.SelectionStart, edit.SelectionLength);
+    }
+
+    /// <summary>Opens the completion popup at the caret, as Ctrl+Space and typing <c>?</c>, <c>$</c> or <c>&lt;</c> do.</summary>
+    /// <param name="force">Offer words after one letter too.</param>
+    /// <returns>The popup, or <see langword="null"/> when nothing fits.</returns>
+    internal CompletionWindow? ShowCompletion(bool force)
+    {
+        completion?.Close();
+        completion = null;
+        var offer = EditorTools.Complete(Editor.Text, Editor.CaretOffset, model.ActiveTab.Syntax.StartsWith("Sparql", StringComparison.Ordinal), force);
+        if (offer is null)
+        {
+            return null;
+        }
+
+        var popup = new CompletionWindow(Editor.TextArea) { StartOffset = offer.ReplaceStart, EndOffset = Editor.CaretOffset };
+        foreach (var item in offer.Items)
+        {
+            popup.CompletionList.CompletionData.Add(new CompletionItem(item, item.EndsWith(':') ? EditorTools.PrefixDeclaration(item) : null));
+        }
+
+        popup.Closed += (_, _) => completion = null;
+        completion = popup;
+        popup.Show();
+        return popup;
+    }
+
+    private void OnEditorKeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        var shortcut = e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Control) || e.KeyModifiers.HasFlag(Avalonia.Input.KeyModifiers.Meta);
+        if (shortcut && e.Key is Avalonia.Input.Key.Oem2 or Avalonia.Input.Key.Divide)
+        {
+            ChangeComment(comment: null);
+            e.Handled = true;
+        }
+        else if (shortcut && e.Key == Avalonia.Input.Key.Space)
+        {
+            ShowCompletion(force: true);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Writes the result in the view that is showing to a stream, as the Export button does. Public so tests can drive the window.</summary>
+    /// <param name="destination">Where to write; it is not closed.</param>
+    /// <returns>A task that completes when the text is written; the number of characters written is not reported.</returns>
+    internal async Task ExportAsync(Stream destination)
+    {
+        if (model.Result is not { } result || currentView is not { } view)
+        {
+            return;
+        }
+
+        var writer = new StreamWriter(destination, new System.Text.UTF8Encoding(false), leaveOpen: true);
+        await using (writer.ConfigureAwait(true))
+        {
+            await writer.WriteAsync(view.Render(result)).ConfigureAwait(true);
+        }
+
+        StatusText.Text = "Exported " + view.Name + ".";
+    }
+
+    private async Task PickAndExportAsync()
+    {
+        if (currentView is not { } view || StorageProvider is not { CanSave: true } storage)
+        {
+            return;
+        }
+
+        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        {
+            Title = "Export results as " + view.Name,
+            SuggestedFileName = "result." + view.Extension,
+            DefaultExtension = view.Extension,
+            FileTypeChoices = [new Avalonia.Platform.Storage.FilePickerFileType(view.Name) { Patterns = ["*." + view.Extension] }],
+        });
+        if (file is null)
+        {
+            return;
+        }
+
+        var stream = await file.OpenWriteAsync();
+        await using (stream.ConfigureAwait(true))
+        {
+            stream.SetLength(0);
+            await ExportAsync(stream);
+        }
+    }
+
     private void ApplyHighlightingTheme()
     {
-        if (Editor.SyntaxHighlighting is { } definition)
+        ApplyHighlightingTheme(Editor);
+        ApplyHighlightingTheme(ResultText);
+    }
+
+    private void ApplyHighlightingTheme(AvaloniaEdit.TextEditor editor)
+    {
+        if (editor.SyntaxHighlighting is { } definition)
         {
             HighlightingTheme.Apply(definition, ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
-            Editor.TextArea.TextView.Redraw();
+            editor.TextArea.TextView.Redraw();
         }
     }
 
@@ -287,11 +418,40 @@ public sealed partial class MainWindow : Window
 
     private void ShowResult(WorkbenchResult? result)
     {
+        var views = ResultView.For(result);
+        var previous = currentView;
+        currentView = views.FirstOrDefault(v => previous is not null && v.Name == previous.Name) ?? (views.Count > 0 ? views[0] : null);
+        ResultTabs.ItemsSource = views;
+        ResultTabs.IsVisible = views.Count > 0;
+        ResultTabs.SelectedItem = currentView;
+        CopyCsvButton.IsEnabled = result is { Kind: WorkbenchResultKind.Table or WorkbenchResultKind.Graph };
+        ExportButton.IsEnabled = views.Count > 0;
+        ShowView();
+    }
+
+    private void ShowView()
+    {
+        var result = model.Result;
         ResultsGrid.Columns.Clear();
-        CopyCsvButton.IsEnabled = result is { Kind: WorkbenchResultKind.Table };
-        if (result is null || result.Kind != WorkbenchResultKind.Table)
+        ResultsGrid.ItemsSource = null;
+        var asText = result is not null && currentView is { IsGrid: false };
+        ResultsGrid.IsVisible = !asText;
+        ResultText.IsVisible = asText;
+        if (result is null)
         {
-            ResultsGrid.ItemsSource = null;
+            return;
+        }
+
+        if (asText)
+        {
+            ResultText.SyntaxHighlighting = currentView!.Highlighting is { } name ? HighlightingManager.Instance.GetDefinition(name) : null;
+            ApplyHighlightingTheme(ResultText);
+            ResultText.Text = currentView.Render(result);
+            return;
+        }
+
+        if (result.Kind is not (WorkbenchResultKind.Table or WorkbenchResultKind.Graph))
+        {
             return;
         }
 
