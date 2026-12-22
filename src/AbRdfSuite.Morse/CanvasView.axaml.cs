@@ -64,7 +64,7 @@ public sealed partial class CanvasView : UserControl
         Scroller.AddHandler(PointerReleasedEvent, (_, _) => panFrom = null, RoutingStrategies.Tunnel);
         ZoomResetButton.Click += (_, _) => SetZoom(1);
         SetImageButton.Click += async (_, _) => await ChooseImageAsync();
-        ClearImageButton.Click += (_, _) => ClearImage();
+        ClearImageButton.Click += async (_, _) => await ClearImageAsync();
         OpenViewButton.Click += async (_, _) => await ChooseViewToOpenAsync();
         SaveViewButton.Click += async (_, _) => await SaveViewAsync(askForFile: false);
         SaveViewAsButton.Click += async (_, _) => await SaveViewAsync(askForFile: true);
@@ -520,16 +520,18 @@ public sealed partial class CanvasView : UserControl
         });
         if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
         {
-            store.Set(type.Namespace + type.Name, path);
-            RefreshPictures();
+            if (await model.SetTypeImageAsync(type, path))
+            {
+                RefreshPictures();
+            }
         }
     }
 
-    private void ClearImage()
+    private async Task ClearImageAsync()
     {
-        if (model?.Images is { } store && model.SelectedType is { } type)
+        if (model?.Images is not null && model.SelectedType is { } type)
         {
-            store.Remove(type.Namespace + type.Name);
+            await model.ClearTypeImageAsync(type);
             RefreshPictures();
         }
     }
@@ -548,6 +550,7 @@ public sealed partial class CanvasView : UserControl
             model.Nodes.CollectionChanged -= OnNodesChanged;
             model.Edges.CollectionChanged -= OnEdgesChanged;
             model.PropertyChanged -= OnModelChanged;
+            model.PicturesChanged -= OnPicturesChanged;
         }
 
         model = next;
@@ -557,12 +560,15 @@ public sealed partial class CanvasView : UserControl
             model.Nodes.CollectionChanged += OnNodesChanged;
             model.Edges.CollectionChanged += OnEdgesChanged;
             model.PropertyChanged += OnModelChanged;
+            model.PicturesChanged += OnPicturesChanged;
         }
 
         Watch();
         Redraw();
         ShowViewState();
     }
+
+    private void OnPicturesChanged(object? sender, EventArgs e) => RefreshPictures();
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {

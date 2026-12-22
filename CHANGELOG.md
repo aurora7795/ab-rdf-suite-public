@@ -98,6 +98,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Morse: the Search tab has a Table button. With one entity box of a named type and its conditions, Search shows a grid of the matching entities and the `SELECT * FROM …` EQL it ran, and Add to canvas puts the selected rows on the canvas (#51).
 - Morse: Ctrl (Cmd on macOS) with the mouse wheel zooms the Canvas from 25% to 400%, the 100% button resets it, and dragging with the middle button pans; the headless tests now cover dragging in Link mode, which completes #39.
 - Morse: drag a tab's header onto another tab to move it there; the order is remembered with the open tabs (part of #55; dragging a tab out into its own window is still to do).
+- Morse: entity type pictures are kept in the store (a `foaf:depiction` statement holding a `data:` URI, up to 192 KB) as well as in the local cache, so a picture set on one computer shows on any other that connects to the same store. Opening the Canvas fetches the store's pictures, and sends local pictures the store lacks, which migrates existing ones; clearing a picture clears it in the store (#40).
 
 ### Changed
 
@@ -108,4 +109,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - `AriadneInfo` placeholder and its smoke test, superseded by the real library and its tests.
-

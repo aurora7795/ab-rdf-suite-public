@@ -414,3 +414,13 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Press the × of a tab | The tab closes and nothing is dragged |
 | Restart Morse and connect to the same store | The tabs come back in the order you left them |
 | Middle-click a header | The tab closes as before |
+
+### Morse: entity type pictures in the store (#40)
+
+| Step | Expected result |
+| --- | --- |
+| On the Canvas pick an entity type in the palette, press Set image… and choose a small PNG | The picture shows in the palette and on boxes of that type; the status says it is kept in the store |
+| Choose a picture over 192 KB | The status says it is too large; nothing changes |
+| On a second computer (or after deleting the local `type-images` folder) connect to the same store and open the Canvas | The picture appears, and the status says how many were fetched |
+| Press Remove image, then connect from the second computer again | The picture is gone there too |
+| Before updating, set a picture with an older build, then connect with this build | The picture is sent to the store (status: "sent") |

@@ -39,6 +39,23 @@ public sealed class TypeImageStore
         return target;
     }
 
+    /// <summary>Writes a picture for an entity type from its bytes, replacing the old one.</summary>
+    /// <param name="typeIri">The full IRI of the entity type.</param>
+    /// <param name="extension">The file extension including the dot, for example <c>.png</c>.</param>
+    /// <param name="bytes">The picture.</param>
+    /// <returns>The path of the stored copy.</returns>
+    public string SetBytes(string typeIri, string extension, byte[] bytes)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(typeIri);
+        ArgumentException.ThrowIfNullOrWhiteSpace(extension);
+        ArgumentNullException.ThrowIfNull(bytes);
+        Directory.CreateDirectory(folder);
+        Remove(typeIri);
+        var target = PathFor(typeIri, extension.ToLowerInvariant());
+        File.WriteAllBytes(target, bytes);
+        return target;
+    }
+
     /// <summary>Finds the picture of an entity type.</summary>
     /// <param name="typeIri">The full IRI of the entity type.</param>
     /// <returns>The path of the stored picture, or <see langword="null"/> when there is none.</returns>
