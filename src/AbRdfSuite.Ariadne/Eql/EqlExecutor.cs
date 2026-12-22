@@ -85,10 +85,11 @@ public sealed class EqlExecutor
                 var (ns, name) = _builder.TypeRef(createEntity.EntityType);
                 var attributes = createEntity.Attributes.Select(a => (a.Name, (string?)a.Value));
                 return await _operations.CreateEntityAsync(ns, name, createEntity.QueryAs is null ? null : "%" + createEntity.QueryAs, attributes, cancellationToken).ConfigureAwait(false);
-            case EqlDeleteEntity:
-                return AriadneOperations.NotSupported("DeleteEntity", AriadneOperations.DeleteEntityMessage);
-            case EqlUpdateEntity:
-                return AriadneOperations.NotSupported("UpdateEntity", AriadneOperations.UpdateEntityMessage);
+            case EqlDeleteEntity deleteEntity:
+                return await _operations.DeleteEntitiesAsync(_builder.EntitySearch(deleteEntity.EntityType, deleteEntity.Where), cancellationToken).ConfigureAwait(false);
+            case EqlUpdateEntity updateEntity:
+                var changes = updateEntity.Attributes.Select(a => (a.Name, (string?)a.Value));
+                return await _operations.UpdateEntitiesAsync(_builder.EntitySearch(updateEntity.EntityType, updateEntity.Where), changes, cancellationToken).ConfigureAwait(false);
             case EqlUpdateLink:
                 return AriadneOperations.NotSupported("UpdateLink", AriadneOperations.UpdateLinkMessage);
             case EqlCreateLink link:
