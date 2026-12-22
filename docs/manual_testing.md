@@ -230,6 +230,7 @@ Not covered: a live endpoint, a real Oxigraph, and Basic authentication against 
 
 Automated: `EditorTabsTests` (AppCore) and the two tab tests in `AbRdfSuite.RobinSparql.Tests`.
 
+<<<<<<< HEAD
 ### RobinSPARQL: result views and export (#123)
 
 | Step | Expected result |
@@ -258,3 +259,14 @@ Automated: `EditorTabsTests` (AppCore) and the two tab tests in `AbRdfSuite.Robi
 | Type `rd` and press Ctrl+Space | `rdf:` and `rdfs:` are offered; choosing `rdfs:` adds `PREFIX rdfs: <...>` at the top |
 | Type `LIM` and press Ctrl+Space | `LIMIT` is offered |
 | Light and dark theme | The popup is readable in both |
+=======
+## NuGet package: first real publish
+
+Run once, after the owner has reserved the package ID on nuget.org and configured trusted publishing (see [releasing](releasing.md)). The dry run on pull requests proves everything except the push.
+
+| Step | Expected result |
+| --- | --- |
+| Push a prerelease tag such as `v0.1.0-preview.1` on `main` and approve the `nuget` environment | The Release workflow's publish job succeeds and a GitHub Release with the `.nupkg` and `.snupkg` appears, marked as a prerelease |
+| Wait for nuget.org to index the package, then in an empty folder run `dotnet new console`, `dotnet add package AbRdfSuite.Ariadne --prerelease` and build | The package restores, the build succeeds on `net10.0` and on `net11.0`, and the package page shows the readme, the licence and the repository link |
+| In an IDE, step into an Ariadne method from the console project | Source Link downloads the source from the tagged commit |
+>>>>>>> origin/main

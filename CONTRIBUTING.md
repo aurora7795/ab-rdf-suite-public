@@ -22,6 +22,10 @@ New dependencies must be open source under an OSI-approved licence compatible wi
 
 The project has no licence yet. Please open an issue to discuss before sending a pull request; contributions will be accepted once a licence is chosen.
 
+## Releases
+
+Versions come from git tags (`vX.Y.Z[-preview.N]`) and are never edited by hand. The steps, the dry run and the rollback are in [docs/releasing.md](docs/releasing.md). Add every user-visible change to `CHANGELOG.md` under `[Unreleased]`.
+
 ## Style
 
 `.editorconfig` defines formatting. `dotnet format AbRdfSuite.slnx --verify-no-changes` is enforced in CI.
