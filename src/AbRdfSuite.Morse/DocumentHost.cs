@@ -25,17 +25,7 @@ internal sealed class DocumentHost : ContentControl
         switch (tab.Content)
         {
             case ShellViewModel shell:
-                return new StackPanel
-                {
-                    Margin = new Avalonia.Thickness(12),
-                    Spacing = 6,
-                    Children =
-                    {
-                        new TextBlock { Name = "ConnectedName", FontSize = 18, FontWeight = Avalonia.Media.FontWeight.SemiBold, Text = shell.Session?.Profile.Name },
-                        new TextBlock { Text = shell.Session?.Profile.QueryEndpoint.ToString() },
-                        new TextBlock { Text = shell.Session?.Profile.AriadneNamespace },
-                    },
-                };
+                return BuildOverview(shell);
             case EntityCanvasViewModel canvas:
                 return new CanvasView { DataContext = canvas };
             case SearchBuilderViewModel search:
@@ -53,5 +43,26 @@ internal sealed class DocumentHost : ContentControl
                     Text = "Set an Ariadne namespace on the connection (for example http://example.org/ont#), or in Settings, to use the " + tab.Kind.ToString().ToLowerInvariant() + " tab.",
                 };
         }
+    }
+
+    private static Border BuildOverview(ShellViewModel shell)
+    {
+        var panel = new StackPanel { Spacing = 6 };
+        panel.Children.Add(new TextBlock { Name = "ConnectedName", FontSize = 20, FontWeight = Avalonia.Media.FontWeight.SemiBold, Text = shell.Session?.Profile.Name });
+        var detail = new TextBlock { Text = shell.ConnectionDetail, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
+        detail.Bind(TextBlock.ForegroundProperty, detail.GetResourceObservable("UiText2"));
+        panel.Children.Add(detail);
+        if (!string.IsNullOrWhiteSpace(shell.Session?.Profile.AriadneNamespace))
+        {
+            var ns = new TextBlock { Text = "Namespace  " + shell.Session!.Profile.AriadneNamespace };
+            ns.Bind(TextBlock.ForegroundProperty, ns.GetResourceObservable("UiText2"));
+            panel.Children.Add(ns);
+        }
+
+        var card = new Border { Padding = new Avalonia.Thickness(20), MaxWidth = 640, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top, MinWidth = 320, CornerRadius = new Avalonia.CornerRadius(8), BorderThickness = new Avalonia.Thickness(1), Child = panel };
+        card.Bind(Border.BackgroundProperty, card.GetResourceObservable("UiBg1"));
+        card.Bind(Border.BorderBrushProperty, card.GetResourceObservable("UiBorder"));
+        var host = new Border { Padding = new Avalonia.Thickness(20), Child = card };
+        return host;
     }
 }

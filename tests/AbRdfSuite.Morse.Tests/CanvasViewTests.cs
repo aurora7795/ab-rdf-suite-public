@@ -73,10 +73,13 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
         await view.AddEntityAsync(Fill(("name", "Ann"), ("age", "40")));
 
         Assert.Equal(1, Boxes(view));
-        Assert.Equal("Ann", view.FindControl<TextBlock>("PropertiesTitle")!.Text);
-        var shown = view.FindControl<ItemsControl>("PropertiesList")!.Items.OfType<TextBlock>().Select(t => t.Text).ToList();
+        var inspector = view.FindControl<AbRdfSuite.Ui.EntityInspector>("Inspector")!;
+        Assert.Equal("Ann", inspector.Title);
+        Assert.Equal("Person", inspector.TypeText);
+        var shown = inspector.Attributes!.Select(r => $"{r.Name}: {r.Value}").ToList();
         Assert.Contains("age: 40", shown);
         Assert.Contains("name: Ann", shown);
+        Assert.True(inspector.HasSelection);
     });
 
     [Fact]
@@ -147,7 +150,7 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
         await view.EditSelectedAsync(Fill(("name", "Anna")));
 
         Assert.Equal("Anna", model.Nodes.Single().Label);
-        Assert.Equal("Anna", view.FindControl<TextBlock>("PropertiesTitle")!.Text);
+        Assert.Equal("Anna", view.FindControl<AbRdfSuite.Ui.EntityInspector>("Inspector")!.Title);
     });
 
     [Fact]

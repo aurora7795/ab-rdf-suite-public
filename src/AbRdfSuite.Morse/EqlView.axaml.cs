@@ -98,8 +98,9 @@ public sealed partial class EqlView : UserControl
         ResultsGrid.ItemsSource = null;
         var outcome = model?.Selected;
         var isTable = outcome is { Kind: EqlOutcomeKind.Table };
-        ResultsGrid.IsVisible = isTable || outcome is null;
-        MessageScroll.IsVisible = !ResultsGrid.IsVisible;
+        ResultsEmpty.IsVisible = outcome is null;
+        ResultsGrid.IsVisible = isTable;
+        MessageScroll.IsVisible = outcome is not null && !isTable;
         MessageText.Text = outcome is null || isTable ? string.Empty : outcome.Message;
         if (outcome is null || !isTable)
         {
