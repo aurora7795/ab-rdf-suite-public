@@ -37,6 +37,8 @@
         <Button x:Name="CommentButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Comment" ToolTip.Tip="Comment the selected lines (Ctrl+/)" />
         <Button x:Name="RunButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Run" />
         <Button x:Name="CancelButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Cancel" IsEnabled="False" />
+        <Button x:Name="SaveFileButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Save…" ToolTip.Tip="Save the editor text to a file" />
+        <Button x:Name="OpenFileButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Open…" ToolTip.Tip="Open a query file in the editor" />
         <Button x:Name="HistoryButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="History…" />
         <ComboBox x:Name="HistoryBox" DockPanel.Dock="Right" Width="260" Margin="6,0,0,0" PlaceholderText="History" />
         <ComboBox x:Name="SyntaxBox" Width="200" />

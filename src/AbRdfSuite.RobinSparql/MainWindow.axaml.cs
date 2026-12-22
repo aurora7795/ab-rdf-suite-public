@@ -151,6 +151,8 @@ public sealed partial class MainWindow : Window
             }
         };
         HistoryButton.Click += (_, _) => ShowHistory();
+        OpenFileButton.Click += async (_, _) => await PickAndOpenAsync();
+        SaveFileButton.Click += async (_, _) => await PickAndSaveAsync();
         RunButton.Click += async (_, _) => await RunAsync();
         CancelButton.Click += (_, _) => model.Cancel();
         SaveButton.Click += (_, _) => SaveProfile();
@@ -395,6 +397,88 @@ public sealed partial class MainWindow : Window
         }
 
         StatusText.Text = "Exported " + view.Name + ".";
+    }
+
+    /// <summary>Puts a file into the editor and picks its syntax from the extension. Public so tests can drive the window.</summary>
+    /// <param name="path">The file.</param>
+    /// <returns>A task that completes when the text is shown.</returns>
+    public async Task OpenQueryFileAsync(string path)
+    {
+        try
+        {
+            Editor.Text = await File.ReadAllTextAsync(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = "Could not open " + Path.GetFileName(path) + ": " + ex.Message;
+            return;
+        }
+
+        model.QueryText = Editor.Text;
+        if (QueryFiles.SyntaxOf(path) is { } syntax)
+        {
+            SyntaxBox.SelectedItem = syntax;
+        }
+
+        StatusText.Text = "Opened " + Path.GetFileName(path) + ".";
+    }
+
+    /// <summary>Writes the editor text to a file. Public so tests can drive the window.</summary>
+    /// <param name="path">The file; it is replaced.</param>
+    /// <returns>A task that completes when the file is written.</returns>
+    public async Task SaveQueryFileAsync(string path)
+    {
+        try
+        {
+            await File.WriteAllTextAsync(path, Editor.Text, new System.Text.UTF8Encoding(false));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = "Could not save " + Path.GetFileName(path) + ": " + ex.Message;
+            return;
+        }
+
+        StatusText.Text = "Saved " + Path.GetFileName(path) + ".";
+    }
+
+    private async Task PickAndOpenAsync()
+    {
+        if (StorageProvider is not { CanOpen: true } storage)
+        {
+            return;
+        }
+
+        var files = await storage.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
+        {
+            Title = "Open a query file",
+            AllowMultiple = false,
+            FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("Query and RDF files") { Patterns = [.. QueryFiles.OpenPatterns] }, Avalonia.Platform.Storage.FilePickerFileTypes.All],
+        });
+        if (files.Count == 1 && files[0].Path is { IsFile: true, LocalPath: { } path })
+        {
+            await OpenQueryFileAsync(path);
+        }
+    }
+
+    private async Task PickAndSaveAsync()
+    {
+        if (StorageProvider is not { CanSave: true } storage)
+        {
+            return;
+        }
+
+        var extension = QueryFiles.ExtensionOf(SyntaxBox.SelectedItem as string ?? DefaultSyntax);
+        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        {
+            Title = "Save the editor text",
+            SuggestedFileName = "query" + extension,
+            DefaultExtension = extension.TrimStart('.'),
+            FileTypeChoices = [new Avalonia.Platform.Storage.FilePickerFileType("Query and RDF files") { Patterns = [.. QueryFiles.OpenPatterns] }],
+        });
+        if (file?.Path is { IsFile: true, LocalPath: { } path })
+        {
+            await SaveQueryFileAsync(path);
+        }
     }
 
     private async Task PickAndExportAsync()

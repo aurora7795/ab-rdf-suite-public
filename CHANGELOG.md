@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Docs: the GUI design review as [docs/ui-design.md](docs/ui-design.md) (workspace shell, shared design system, staged plan, decisions) and ADR 0011; the work is tracked in #77 to #86 (#87).
+- RobinSPARQL: Open… and Save… load a query or RDF file into the editor (the syntax follows the extension: `.rq`, `.ru`, `.ttl`, `.nt` and so on) and save the editor text to a file (#32).
 - `docs/dependency-audit.md`: every direct dependency with its licence and verdict, how CI enforces the licence allowlist, and what became of the legacy binaries (#22).
 - Ariadne: `RdfTransfer` imports a Turtle, N-Quads or JSON-LD document into a graph and exports the data of an entity type, or a graph, in the same three syntaxes. Documents with blank nodes go in one request so the nodes stay joined; others go in batches. Round-trip tests cover every format. Menu entries in the clients are a follow-up (#20).
 - RobinSPARQL: a History window lists every run with its time, connection, outcome and run time (failed and cancelled runs too), searchable by statement, connection or result, with Open (back into the editor, on the same connection) and Delete. Runs are kept in `run-history.json` and capped by the history size setting (#38).
@@ -90,6 +91,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Async SPARQL-over-HTTP connector layer on dotNetRDF, and SPARQL 1.1 term and Update builders with IRI helpers (#73).
 - Golden files for the legacy EQL parser: 46 inputs and the exact XML or error each produces, with a `GoldenRunner` to regenerate and verify them, in `tests/golden/` (#11).
 - ADR 0002 recording the canonical source tree decision and what was dropped (#4).
+- Morse: drag a rectangle on the empty canvas to mark the boxes it touches, then drag any marked box to move them all together; clicking elsewhere clears the marks (part of #39).
 
 ### Changed
 

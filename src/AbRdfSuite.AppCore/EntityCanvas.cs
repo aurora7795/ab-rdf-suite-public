@@ -81,6 +81,7 @@ public sealed record CanvasEdge(string FromId, string ToId, string LinkNamespace
 /// </summary>
 public sealed class EntityCanvasViewModel : ObservableObject
 {
+    private readonly HashSet<CanvasNode> marked = [];
     private readonly IStoreConnector connector;
     private readonly DmlService dml;
     private readonly SchemaEditor schema;
@@ -148,6 +149,9 @@ public sealed class EntityCanvasViewModel : ObservableObject
         get => selectedNode;
         private set => SetProperty(ref selectedNode, value);
     }
+
+    /// <summary>Gets the entities marked together, for example with a rectangle, which move as a group.</summary>
+    public IReadOnlyCollection<CanvasNode> Marked => marked;
 
     /// <summary>Gets the selected link.</summary>
     public CanvasEdge? SelectedEdge
@@ -617,8 +621,69 @@ public sealed class EntityCanvasViewModel : ObservableObject
     /// <param name="node">The entity, or <see langword="null"/> to clear.</param>
     public void Select(CanvasNode? node)
     {
+        ClearMarks();
         SelectedEdge = null;
         SelectedNode = node;
+    }
+
+    /// <summary>Finds the entities whose boxes touch a rectangle.</summary>
+    /// <param name="x1">One corner, horizontally.</param>
+    /// <param name="y1">One corner, vertically.</param>
+    /// <param name="x2">The opposite corner, horizontally.</param>
+    /// <param name="y2">The opposite corner, vertically.</param>
+    /// <returns>The entities inside or touched by the rectangle.</returns>
+    public IReadOnlyList<CanvasNode> NodesIn(double x1, double y1, double x2, double y2)
+    {
+        var (left, right) = (Math.Min(x1, x2), Math.Max(x1, x2));
+        var (top, bottom) = (Math.Min(y1, y2), Math.Max(y1, y2));
+        return
+        [
+            .. Nodes.Where(n => n.X + (EdgeGeometry.WidthOf(n) / 2) >= left && n.X - (EdgeGeometry.WidthOf(n) / 2) <= right
+                && n.Y + (EdgeGeometry.BoxHeight / 2) >= top && n.Y - (EdgeGeometry.BoxHeight / 2) <= bottom),
+        ];
+    }
+
+    /// <summary>Marks entities as a group, replacing any earlier marks and clearing the selection.</summary>
+    /// <param name="nodes">The entities to mark.</param>
+    public void Mark(IEnumerable<CanvasNode> nodes)
+    {
+        ArgumentNullException.ThrowIfNull(nodes);
+        var next = nodes.Where(Nodes.Contains).ToList();
+        SelectedEdge = null;
+        SelectedNode = null;
+        marked.Clear();
+        marked.UnionWith(next);
+        OnPropertyChanged(nameof(Marked));
+        Status = next.Count == 0 ? "Nothing in the rectangle." : next.Count.ToString(CultureInfo.InvariantCulture) + " marked. Drag one to move them together.";
+    }
+
+    /// <summary>Clears the marks.</summary>
+    public void ClearMarks()
+    {
+        if (marked.Count > 0)
+        {
+            marked.Clear();
+            OnPropertyChanged(nameof(Marked));
+        }
+    }
+
+    /// <summary>Moves every marked entity by the same amount, stopping at the top and left edges of the canvas.</summary>
+    /// <param name="dx">The move, horizontally.</param>
+    /// <param name="dy">The move, vertically.</param>
+    public void MoveMarked(double dx, double dy)
+    {
+        if (marked.Count == 0)
+        {
+            return;
+        }
+
+        dx = Math.Max(dx, -marked.Min(n => n.X - (EdgeGeometry.WidthOf(n) / 2)));
+        dy = Math.Max(dy, -marked.Min(n => n.Y - (EdgeGeometry.BoxHeight / 2)));
+        foreach (var node in marked)
+        {
+            node.X += dx;
+            node.Y += dy;
+        }
     }
 
     /// <summary>Selects a link.</summary>
