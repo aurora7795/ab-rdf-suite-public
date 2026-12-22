@@ -485,7 +485,7 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 
 | Step | Expected result |
 | --- | --- |
-Select an entity on the Canvas|Inspector shows name, a type chip in the type colour, attributes, links and identifier
-Clear the selection|Inspector shows 'Nothing selected' with one line of help
-Open the Overview tab|Card shows connection name, short endpoint (no file:/// URI) and namespace
-Open EQL before running anything|Results area says 'No results yet'; after a run it shows the table
+| Select an entity on the Canvas | Inspector shows name, a type chip in the type colour, attributes, links and identifier |
+| Clear the selection | Inspector shows 'Nothing selected' with one line of help |
+| Open the Overview tab | Card shows connection name, short endpoint (no file:/// URI) and namespace |
+| Open EQL before running anything | Results area says 'No results yet'; after a run it shows the table |
