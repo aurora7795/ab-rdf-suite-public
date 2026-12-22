@@ -163,7 +163,32 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private const double PopOutDistance = 40;
+
     private DocumentTab? draggedTab;
+
+    private void OnPopOut(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (TabOf(sender) is { } tab)
+        {
+            PopOut(tab);
+        }
+    }
+
+    /// <summary>Takes a tab out of the strip into a window of its own.</summary>
+    /// <param name="tab">The tab to take out.</param>
+    /// <returns>The new window, or <see langword="null"/> when the tab was not in the strip.</returns>
+    internal DocumentWindow? PopOut(DocumentTab tab)
+    {
+        if (!model.Detach(tab))
+        {
+            return null;
+        }
+
+        var window = new DocumentWindow(model, tab) { FontSize = FontSize };
+        window.Show(this);
+        return window;
+    }
 
     private void OnTabHeaderPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
     {
@@ -188,6 +213,16 @@ public sealed partial class MainWindow : Window
     {
         if (draggedTab is not { } tab)
         {
+            return;
+        }
+
+        var at = e.GetPosition(Tabs);
+        if (at.X < -PopOutDistance || at.Y < -PopOutDistance || at.X > Tabs.Bounds.Width + PopOutDistance || at.Y > Tabs.Bounds.Height + PopOutDistance)
+        {
+            // Dragged well clear of the strip: the tab becomes a window.
+            draggedTab = null;
+            e.Pointer.Capture(null);
+            PopOut(tab);
             return;
         }
 

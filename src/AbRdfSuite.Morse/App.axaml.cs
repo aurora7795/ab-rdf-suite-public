@@ -16,6 +16,7 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             AbRdfSuite.AppCore.EntityPalette.UseStore(AbRdfSuite.AppCore.TypeColourStore.Default());
+            CanvasView.PaneStore = AbRdfSuite.AppCore.PaneStateStore.Default();
             desktop.MainWindow = new MainWindow();
         }
 

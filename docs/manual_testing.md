@@ -394,6 +394,7 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Press Properties | The properties pane disappears in the same way |
 | Press either button again | The pane returns at the width it had, including after you dragged its splitter |
 | Resize the window with a pane hidden | The canvas fills the free space |
+| Hide the Properties pane, close Morse and start it again, connect and open the Canvas | The Properties pane is still hidden and its button is not pressed; Types is shown |
 
 ### Morse: table search (#51)
 
@@ -424,6 +425,16 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Press the × of a tab | The tab closes and nothing is dragged |
 | Restart Morse and connect to the same store | The tabs come back in the order you left them |
 | Middle-click a header | The tab closes as before |
+
+### Morse: a tab in its own window (#55)
+
+| Step | Expected result |
+| --- | --- |
+| Press on a tab header and drag well below or outside the tab strip, then release | The tab leaves the strip and opens in a window of its own with the same content and title |
+| Right-click another tab, choose Open in new window | The same happens without dragging |
+| Use the tab's content in its window (for example run a search) | It works as it did in the strip |
+| Close that window | The tab returns to the end of the strip and is in front, with its content as you left it |
+| Disconnect while a tab is in its own window | The window closes |
 
 ### Morse: entity type pictures in the store (#40)
 

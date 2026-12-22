@@ -166,6 +166,55 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task Dragging_a_tab_clear_of_the_strip_opens_it_in_its_own_window_and_closing_it_puts_it_back() => ui.Run(async () =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        await window.Model.ConnectAsync();
+        window.UpdateLayout();
+        var tabs = window.FindControl<TabControl>("Tabs")!;
+        var count = window.Model.Documents.Count;
+        var tab = window.Model.Documents[1];
+        var item = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(tabs).OfType<TabItem>().Single(t => ReferenceEquals(t.DataContext, tab));
+        var start = Avalonia.VisualExtensions.TranslatePoint(item, new Avalonia.Point(20, item.Bounds.Height / 2), window)!.Value;
+        var away = Avalonia.VisualExtensions.TranslatePoint(tabs, new Avalonia.Point(tabs.Bounds.Width / 2, tabs.Bounds.Height + 200), window)!.Value;
+
+        window.MouseDown(start, Avalonia.Input.MouseButton.Left);
+        window.MouseMove(away);
+        window.MouseUp(away, Avalonia.Input.MouseButton.Left);
+
+        Assert.Equal(count - 1, window.Model.Documents.Count);
+        Assert.DoesNotContain(tab, window.Model.Documents);
+        Assert.Same(tab, Assert.Single(window.Model.Floating));
+
+        var floating = window.PopOut(window.Model.Documents[0])!;
+        Assert.Equal(2, window.Model.Floating.Count);
+        floating.Close();
+        Assert.Equal(count - 1, window.Model.Documents.Count);
+        Assert.Single(window.Model.Floating);
+    });
+
+    [Fact]
+    public Task A_tab_in_its_own_window_comes_back_to_the_strip_when_that_window_closes() => ui.Run(async () =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        await window.Model.ConnectAsync();
+        var count = window.Model.Documents.Count;
+        var tab = window.Model.Documents[1];
+
+        var floating = window.PopOut(tab)!;
+        Assert.Equal(tab.Title, floating.Title);
+        floating.Close();
+
+        Assert.Equal(count, window.Model.Documents.Count);
+        Assert.Same(tab, window.Model.ActiveDocument);
+        Assert.Empty(window.Model.Floating);
+    });
+
+    [Fact]
     public Task A_dead_endpoint_keeps_the_manager_open_and_says_why() => ui.Run(async () =>
     {
         using var handler = new Handler(HttpStatusCode.ServiceUnavailable);

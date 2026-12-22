@@ -57,8 +57,13 @@ public sealed partial class CanvasView : UserControl
         var layoutItem = new MenuItem { Name = "LayoutMenuItem", Header = "Layout" };
         layoutItem.Click += (_, _) => model?.Layout();
         Scroller.ContextMenu = new ContextMenu { ItemsSource = new[] { layoutItem } };
-        TypesPaneButton.IsCheckedChanged += (_, _) => ShowPane(0, TypesPane, TypesSplitter, TypesPaneButton.IsChecked == true);
-        PropertiesPaneButton.IsCheckedChanged += (_, _) => ShowPane(4, PropertiesPane, PropertiesSplitter, PropertiesPaneButton.IsChecked == true);
+        var hidden = PaneStore?.LoadHidden() ?? new HashSet<string>();
+        TypesPaneButton.IsChecked = !hidden.Contains("Types");
+        PropertiesPaneButton.IsChecked = !hidden.Contains("Properties");
+        ShowPane(0, TypesPane, TypesSplitter, TypesPaneButton.IsChecked == true);
+        ShowPane(4, PropertiesPane, PropertiesSplitter, PropertiesPaneButton.IsChecked == true);
+        TypesPaneButton.IsCheckedChanged += (_, _) => { ShowPane(0, TypesPane, TypesSplitter, TypesPaneButton.IsChecked == true); RememberPanes(); };
+        PropertiesPaneButton.IsCheckedChanged += (_, _) => { ShowPane(4, PropertiesPane, PropertiesSplitter, PropertiesPaneButton.IsChecked == true); RememberPanes(); };
         Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
         Scroller.AddHandler(PointerPressedEvent, OnPanPressed, RoutingStrategies.Tunnel);
         Scroller.AddHandler(PointerMovedEvent, OnPanMoved, RoutingStrategies.Tunnel);
@@ -179,6 +184,32 @@ public sealed partial class CanvasView : UserControl
         var now = e.GetPosition(Scroller);
         Scroller.Offset = new Vector(Math.Max(0, Scroller.Offset.X - (now.X - from.X)), Math.Max(0, Scroller.Offset.Y - (now.Y - from.Y)));
         panFrom = now;
+    }
+
+    /// <summary>Gets or sets where the hidden panes are remembered; the app sets it, and tests set their own.</summary>
+    internal static PaneStateStore? PaneStore { get; set; }
+
+    private void RememberPanes()
+    {
+        var hidden = new List<string>();
+        if (!TypesPane.IsVisible)
+        {
+            hidden.Add("Types");
+        }
+
+        if (!PropertiesPane.IsVisible)
+        {
+            hidden.Add("Properties");
+        }
+
+        try
+        {
+            PaneStore?.SaveHidden(hidden);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A pane preference that cannot be saved is not worth interrupting the work.
+        }
     }
 
     internal bool IsPaneShown(string name) => name switch
