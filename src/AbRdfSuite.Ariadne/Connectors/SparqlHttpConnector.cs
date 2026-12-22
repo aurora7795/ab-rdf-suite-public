@@ -10,7 +10,7 @@ namespace AbRdfSuite.Ariadne.Connectors;
 /// <see cref="IStoreConnector"/> for any SPARQL 1.1 Protocol endpoint (Apache Jena Fuseki, Oxigraph, GraphDB, Virtuoso and others).
 /// Authentication, timeouts and TLS are configured on the supplied <see cref="HttpClient"/>; this class stores no credentials.
 /// </summary>
-public sealed partial class SparqlHttpConnector : IStoreConnector
+public sealed partial class SparqlHttpConnector : IStoreConnector, IGraphQueryConnector
 {
     private readonly SparqlQueryClient queryClient;
     private readonly SparqlUpdateClient updateClient;
@@ -81,6 +81,22 @@ public sealed partial class SparqlHttpConnector : IStoreConnector
         }
 
         return new QueryResult(variables, rows);
+    }
+
+    /// <inheritdoc/>
+    public async Task<IGraph> QueryGraphAsync(string sparqlQuery, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sparqlQuery);
+        LogQuery(sparqlQuery);
+
+        try
+        {
+            return await queryClient.QueryWithResultGraphAsync(sparqlQuery, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is RdfException or HttpRequestException)
+        {
+            throw new StoreException("The SPARQL query failed: " + ex.Message, ex);
+        }
     }
 
     /// <inheritdoc/>

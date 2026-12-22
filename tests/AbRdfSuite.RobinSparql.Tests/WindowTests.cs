@@ -231,6 +231,107 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public Task A_construct_result_can_be_viewed_as_turtle_rdf_xml_and_rdf_json_and_exported() => ui.Run(async () =>
+    {
+        using var local = new LocalStoreConnector();
+        await local.UpdateAsync("INSERT DATA { <http://example.org/a> <http://example.org/knows> <http://example.org/b> }");
+        var window = new MainWindow(_ => new QueryWorkbench(local));
+        window.Show();
+        window.FindControl<AvaloniaEdit.TextEditor>("Editor")!.Text = "CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }";
+        var tabs = window.FindControl<TabStrip>("ResultTabs")!;
+        var text = window.FindControl<AvaloniaEdit.TextEditor>("ResultText")!;
+        var grid = window.FindControl<DataGrid>("ResultsGrid")!;
+
+        await window.RunAsync();
+
+        Assert.Equal(["Grid", "Turtle", "RDF/XML", "RDF/JSON", "N-Triples", "HTML"], tabs.Items.OfType<AbRdfSuite.AppCore.ResultView>().Select(v => v.Name));
+        Assert.True(grid.IsVisible);
+        Assert.Equal(["subject", "predicate", "object"], grid.Columns.Select(c => c.Header?.ToString()));
+        Assert.StartsWith("1 triple(s).", window.FindControl<TextBlock>("StatusText")!.Text, StringComparison.Ordinal);
+
+        foreach (var (name, expected, highlighting) in new[] { ("Turtle", "<http://example.org/b>", "Turtle"), ("RDF/XML", "rdf:RDF", "RdfXml"), ("RDF/JSON", "http://example.org/knows", "RdfJson") })
+        {
+            tabs.SelectedItem = tabs.Items.OfType<AbRdfSuite.AppCore.ResultView>().Single(v => v.Name == name);
+            Assert.True(text.IsVisible);
+            Assert.False(grid.IsVisible);
+            Assert.Contains(expected, text.Text, StringComparison.Ordinal);
+            Assert.Equal(highlighting, text.SyntaxHighlighting!.Name);
+        }
+
+        using var file = new MemoryStream();
+        await window.ExportAsync(file);
+        Assert.Contains("http://example.org/knows", System.Text.Encoding.UTF8.GetString(file.ToArray()), StringComparison.Ordinal);
+        Assert.True(window.FindControl<Button>("ExportButton")!.IsEnabled);
+    });
+
+    [Fact]
+    public Task The_chosen_result_view_is_kept_for_the_next_result_and_an_error_hides_the_tabs() => ui.Run(async () =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(new QueryResult(["x"], [new Dictionary<string, string?> { ["x"] = "1" }]))));
+        window.Show();
+        var tabs = window.FindControl<TabStrip>("ResultTabs")!;
+        await window.RunAsync();
+        tabs.SelectedItem = tabs.Items.OfType<AbRdfSuite.AppCore.ResultView>().Single(v => v.Name == "CSV");
+
+        await window.RunAsync();
+
+        Assert.Equal("CSV", ((AbRdfSuite.AppCore.ResultView)tabs.SelectedItem!).Name);
+        Assert.Equal("x\r\n1\r\n", window.FindControl<AvaloniaEdit.TextEditor>("ResultText")!.Text);
+
+        var failing = new MainWindow(_ => new QueryWorkbench(new FixedStore(new StoreException("down"))));
+        failing.Show();
+        await failing.RunAsync();
+        Assert.False(failing.FindControl<TabStrip>("ResultTabs")!.IsVisible);
+        Assert.False(failing.FindControl<Button>("ExportButton")!.IsEnabled);
+    });
+
+    [Fact]
+    public Task The_comment_buttons_and_shortcut_change_the_selected_lines_and_undo_restores_them() => ui.Run(() =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+        window.Show();
+        var editor = window.FindControl<AvaloniaEdit.TextEditor>("Editor")!;
+        editor.Text = "SELECT *\nWHERE { ?s ?p ?o }";
+        editor.Select(0, editor.Text.Length);
+
+        window.FindControl<Button>("CommentButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal("# SELECT *\n# WHERE { ?s ?p ?o }", editor.Text);
+
+        window.FindControl<Button>("UncommentButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal("SELECT *\nWHERE { ?s ?p ?o }", editor.Text);
+
+        window.ChangeComment(comment: null);
+        Assert.StartsWith("# SELECT", editor.Text, StringComparison.Ordinal);
+        editor.Undo();
+        Assert.Equal("SELECT *\nWHERE { ?s ?p ?o }", editor.Text);
+
+        window.FindControl<ComboBox>("SyntaxBox")!.SelectedItem = "RdfJson";
+        window.ChangeComment(comment: true);
+        Assert.Equal("RDF/JSON has no comments.", window.FindControl<TextBlock>("StatusText")!.Text);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Completion_offers_the_variables_of_the_query_and_inserts_the_chosen_one() => ui.Run(() =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+        window.Show();
+        var editor = window.FindControl<AvaloniaEdit.TextEditor>("Editor")!;
+        editor.Text = "SELECT ?name ?age { ?s ?p ?name FILTER(?";
+        editor.CaretOffset = editor.Text.Length;
+
+        var popup = window.ShowCompletion(force: false);
+
+        Assert.NotNull(popup);
+        var items = popup!.CompletionList.CompletionData;
+        Assert.Equal(["?name", "?age", "?s", "?p"], items.Select(i => i.Text));
+        items[1].Complete(editor.TextArea, new AvaloniaEdit.Document.AnchorSegment(editor.Document, editor.Text.Length - 1, 1), EventArgs.Empty);
+        Assert.EndsWith("FILTER(?age", editor.Text, StringComparison.Ordinal);
+        popup.Close();
+        return Task.CompletedTask;
+    });
+
     private sealed class FixedStore : IStoreConnector
     {
         private readonly QueryResult? result;
