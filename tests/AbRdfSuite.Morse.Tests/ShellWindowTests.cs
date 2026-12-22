@@ -111,6 +111,34 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task The_rail_shows_the_tab_of_a_kind_and_the_chip_names_the_connection() => ui.Run(async () =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        Assert.False(window.FindControl<Button>("ConnectionChip")!.IsVisible);
+        await window.Model.ConnectAsync();
+        window.UpdateLayout();
+
+        Assert.True(window.FindControl<Button>("ConnectionChip")!.IsVisible);
+        Assert.Equal("Local Fuseki", window.Model.ConnectionName);
+        var before = window.Model.Documents.Count;
+        Click(window, "RailTypes");
+        Assert.Equal(DocumentKind.Types, window.Model.ActiveDocument!.Kind);
+        Assert.Contains("on", window.FindControl<Button>("RailTypes")!.Classes);
+        Assert.Equal(before, window.Model.Documents.Count);
+
+        Click(window, "RailSearch");
+        Assert.Contains("on", window.FindControl<Button>("RailSearch")!.Classes);
+        Assert.DoesNotContain("on", window.FindControl<Button>("RailTypes")!.Classes);
+
+        window.Model.CloseDocument(window.Model.Documents.First(d => d.Kind == DocumentKind.Types));
+        Click(window, "RailTypes");
+        Assert.Equal(DocumentKind.Types, window.Model.ActiveDocument!.Kind);
+        Assert.Equal(before, window.Model.Documents.Count);
+    });
+
+    [Fact]
     public Task Dragging_a_tab_header_onto_another_reorders_the_tabs() => ui.Run(async () =>
     {
         using var handler = new Handler(HttpStatusCode.OK);

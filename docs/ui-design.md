@@ -87,7 +87,8 @@ Eight hand-picked hues of even perceived lightness, each with a dark and a light
 - The left rail holds Canvas, Search, Reports, EQL and Types. Overview becomes the connection chip's popover.
 - Every page uses the same pattern: page toolbar, optional left panel, main area, optional inspector.
 - RobinSPARQL gets the same top bar (connection chip, Edit connection, History) and status bar, with Run as its one primary action and no rail.
-- Per-view status text moves to the one status bar.
+- Per-view status text moves to the one status bar (the window-level line moved in stage 3; each page's own line moves when that page is converted in stage 4).
+- Morse keeps its document tabs, since several canvases or searches can be open: the rail shows the first tab of a kind or opens one, and the compact tab strip lists what is open.
 
 Options considered: **A**, restyle in place (small, but leaves the tab nesting and the two unrelated apps); **C**, canvas-first with floating tools and a command palette (distinctive, but a large rewrite with custom layering in Avalonia and a poor fit for the form-heavy tabs). B was chosen; A's token layer is stages 0 and 1 of B, and C's command palette can be added on top of B later.
 

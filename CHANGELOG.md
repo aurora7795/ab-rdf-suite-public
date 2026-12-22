@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Morse: a shell around the tabs: a top bar with the connection chip (name, endpoint, green dot; click for the Overview) and the window actions, a left rail (Canvas, Search, Reports, EQL, Types) that shows the first tab of that kind or opens one, and a status bar at the bottom with the status line and the connection name. The tabs stay for several documents of a kind (#80, stage 3 of docs/ui-design.md).
 - UI: one curated, theme-aware colour per entity type (`EntityPalette`, eight hues; Person purple, Company teal, Project blue, City green) used for canvas boxes, the type list swatches, the search pattern and the SVG export; the old generated colours are gone (#79, stage 2 of docs/ui-design.md).
 - UI: the shared design system restyles every standard control in Morse and RobinSPARQL from tokens: Inter at 13px, 28px controls, button classes `primary`, `ghost` and `danger`, inputs, lists, compact tabs, data grids, splitters, scroll bars and tooltips, in both themes. `scripts/check-contrast.py` checks every text and icon pair against WCAG AA and runs in CI; a few token values were adjusted to pass (#78, stage 1 of docs/ui-design.md).
 - Docs: the GUI design review as [docs/ui-design.md](docs/ui-design.md) (workspace shell, shared design system, staged plan, decisions) and ADR 0011; the work is tracked in #77 to #86 (#87).
