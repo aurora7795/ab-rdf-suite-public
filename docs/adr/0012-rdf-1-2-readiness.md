@@ -12,7 +12,7 @@ What the suite depends on today (checked 2026-12-22 with a throwaway spike again
 | Input (Turtle) | Result |
 | --- | --- |
 | `<< :a :b :c >> :p 0.9 .` (RDF-star CG quoted triple) | Parses into a triple node. |
-| `:a :b :c {| :src :x |} .` (annotation) | Parses; yields the plain triple and a statement about a triple node. |
+| `:a :b :c {\| :src :x \|} .` (annotation) | Parses; yields the plain triple and a statement about a triple node. |
 | `:s :p <<( :a :b :c )>> .` (RDF 1.2 triple term) | Parse error. |
 | `"hi"@ar--rtl` (base direction) | Parse error. |
 | `VERSION "1.2"` | Parse error. |
