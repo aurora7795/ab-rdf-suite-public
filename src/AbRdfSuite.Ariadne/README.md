@@ -24,6 +24,20 @@ IStoreConnector store = new SparqlHttpConnector(http,
 var result = await store.QueryAsync("SELECT * WHERE { ?s ?p ?o } LIMIT 10");
 ```
 
+## Import and export
+
+`RdfTransfer` reads a Turtle, N-Quads or JSON-LD document into a store and writes the data of an entity type, or a whole graph, back out:
+
+```csharp
+using AbRdfSuite.Ariadne.Transfer;
+
+var transfer = new RdfTransfer(store);
+await transfer.ImportAsync(File.ReadAllText("people.ttl"), RdfFormat.Turtle, graph: new Uri("http://example.org/people"));
+var json = await transfer.ExportEntitiesAsync("http://example.org/ont#", "Person", RdfFormat.JsonLd);
+```
+
+Export needs a connector that can run CONSTRUCT queries (`IGraphQueryConnector`; both built-in connectors can).
+
 ## Links
 
 - [Repository](https://github.com/aurora7795/ab-rdf-suite-public) with the full API outline in `docs/api-outline.md` and the EQL grammar in `docs/eql-grammar.md`
