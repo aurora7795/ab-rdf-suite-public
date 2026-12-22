@@ -462,3 +462,12 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Press Link mode, Types and Properties | They show as tinted when on; Types and Properties hide and show their panes |
 | Look at Delete | It is red; deleting still works as before |
 | Check the view file name | It shows at the bottom right next to the status line |
+
+### UI: Search, Reports, EQL and Types page layout (#81) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Open Search | Search is the accent button; Add entity, Add link, Table and Add to canvas are plain; the pattern and results share the width in proportion, nothing is clipped at 1000 pixels wide |
+| Open Reports with an entity selected on a canvas | What it owns is the accent button, the title is at the right, the found list sits in a panel |
+| Open EQL, press Run | Run is the accent button; the status is at the right of the toolbar; results and the editor use the width |
+| Open Types, select a type | Name, Parent type and Attributes are labelled above their fields; Save is accent, Delete type is red |

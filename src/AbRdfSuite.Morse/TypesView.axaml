@@ -1,16 +1,21 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.TypesView"
              x:DataType="core:SchemaEditorViewModel">
-  <Grid RowDefinitions="Auto,*" Margin="8">
-    <DockPanel Margin="0,0,0,6">
-      <Button x:Name="RefreshButton" DockPanel.Dock="Left" Content="Refresh" IsEnabled="{Binding !IsBusy}" />
-      <TextBlock x:Name="StatusText" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding Status}" />
-    </DockPanel>
-    <TabControl Grid.Row="1">
+  <Grid RowDefinitions="Auto,*">
+    <ui:PageToolbar>
+      <ui:PageToolbar.RightContent>
+        <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="{DynamicResource UiText2}" TextTrimming="CharacterEllipsis" MaxWidth="500" Text="{Binding Status}" />
+      </ui:PageToolbar.RightContent>
+      <Button x:Name="RefreshButton" Classes="ghost" IsEnabled="{Binding !IsBusy}">
+        <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconRefresh}" /><TextBlock Text="Refresh" /></StackPanel>
+      </Button>
+    </ui:PageToolbar>
+    <TabControl Grid.Row="1" Margin="12,8,12,8">
       <TabItem Header="Entity types">
-        <Grid ColumnDefinitions="220,6,*">
+        <Grid ColumnDefinitions="220,6,*" Margin="0,8,0,0">
           <DockPanel>
             <Button x:Name="NewEntityButton" DockPanel.Dock="Bottom" Content="New entity type" Margin="0,6,0,0" HorizontalAlignment="Stretch" />
             <ListBox x:Name="EntityList" ItemsSource="{Binding EntityTypes}" SelectedItem="{Binding SelectedEntityType}">
@@ -21,11 +26,13 @@
               </ListBox.ItemTemplate>
             </ListBox>
           </DockPanel>
-          <GridSplitter Grid.Column="1" />
+          <GridSplitter Grid.Column="1" Background="Transparent" />
           <StackPanel Grid.Column="2" Spacing="6">
-            <TextBox x:Name="EntityNameBox" Text="{Binding EntityName}" PlaceholderText="Name (letters and digits)" />
-            <TextBox x:Name="EntityParentBox" Text="{Binding EntityParent}" PlaceholderText="Parent type (optional, only when creating)" />
-            <TextBlock Text="Attributes" FontWeight="SemiBold" />
+            <TextBlock Classes="field-label" Text="Name" />
+            <TextBox x:Name="EntityNameBox" Text="{Binding EntityName}" PlaceholderText="Letters and digits" />
+            <TextBlock Classes="field-label" Text="Parent type" />
+            <TextBox x:Name="EntityParentBox" Text="{Binding EntityParent}" PlaceholderText="Optional, only when creating" />
+            <TextBlock Classes="field-label" Text="Attributes" />
             <ItemsControl x:Name="AttributeList" ItemsSource="{Binding Attributes}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="core:AttributeRow">
@@ -38,15 +45,15 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button x:Name="SaveEntityButton" Classes="primary" Content="Save" IsEnabled="{Binding !IsBusy}" />
               <Button x:Name="AddAttributeButton" Content="Add attribute" />
-              <Button x:Name="SaveEntityButton" Content="Save" IsEnabled="{Binding !IsBusy}" />
-              <Button x:Name="DeleteEntityButton" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
+              <Button x:Name="DeleteEntityButton" Classes="ghost danger" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
             </StackPanel>
           </StackPanel>
         </Grid>
       </TabItem>
       <TabItem Header="Link types">
-        <Grid ColumnDefinitions="220,6,*">
+        <Grid ColumnDefinitions="220,6,*" Margin="0,8,0,0">
           <DockPanel>
             <Button x:Name="NewLinkButton" DockPanel.Dock="Bottom" Content="New link type" Margin="0,6,0,0" HorizontalAlignment="Stretch" />
             <ListBox x:Name="LinkList" ItemsSource="{Binding LinkTypes}" SelectedItem="{Binding SelectedLinkType}">
@@ -57,15 +64,18 @@
               </ListBox.ItemTemplate>
             </ListBox>
           </DockPanel>
-          <GridSplitter Grid.Column="1" />
+          <GridSplitter Grid.Column="1" Background="Transparent" />
           <StackPanel Grid.Column="2" Spacing="6">
-            <TextBox x:Name="LinkNameBox" Text="{Binding LinkName}" PlaceholderText="Name (letters and digits)" />
+            <TextBlock Classes="field-label" Text="Name" />
+            <TextBox x:Name="LinkNameBox" Text="{Binding LinkName}" PlaceholderText="Letters and digits" />
             <CheckBox x:Name="DirectionalBox" Content="Directional" IsChecked="{Binding LinkIsDirectional}" />
-            <TextBox x:Name="LinkDomainsBox" Text="{Binding LinkDomains}" PlaceholderText="From types, comma separated" />
-            <TextBox x:Name="LinkRangesBox" Text="{Binding LinkRanges}" PlaceholderText="To types, comma separated" />
+            <TextBlock Classes="field-label" Text="From types" />
+            <TextBox x:Name="LinkDomainsBox" Text="{Binding LinkDomains}" PlaceholderText="Comma separated" />
+            <TextBlock Classes="field-label" Text="To types" />
+            <TextBox x:Name="LinkRangesBox" Text="{Binding LinkRanges}" PlaceholderText="Comma separated" />
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <Button x:Name="SaveLinkButton" Content="Save" IsEnabled="{Binding !IsBusy}" />
-              <Button x:Name="DeleteLinkButton" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
+              <Button x:Name="SaveLinkButton" Classes="primary" Content="Save" IsEnabled="{Binding !IsBusy}" />
+              <Button x:Name="DeleteLinkButton" Classes="ghost danger" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
             </StackPanel>
           </StackPanel>
         </Grid>

@@ -2,29 +2,37 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="using:AbRdfSuite.AppCore"
              xmlns:local="using:AbRdfSuite.Morse"
+             xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.ReportView"
              x:DataType="core:ReportViewModel">
-  <DockPanel Margin="4">
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
-      <Button x:Name="OwnsButton" IsEnabled="{Binding CanRun}" Content="What it owns" ToolTip.Tip="Everything the entity selected on the canvas owns, directly or through others" />
-      <Button x:Name="OwnedByButton" IsEnabled="{Binding CanRun}" Content="Who owns it" />
-      <Button x:Name="AddToCanvasButton" IsEnabled="{Binding CanAdd}" Content="Add to canvas" />
-      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0" />
-    </StackPanel>
-    <TextBlock x:Name="SelectionText" DockPanel.Dock="Top" Text="{Binding Selection}" Opacity="0.8" Margin="0,6,0,0" TextWrapping="Wrap" />
-    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,4,0,0" />
-    <Grid ColumnDefinitions="320,6,*" Margin="0,6,0,0">
+  <DockPanel>
+    <ui:PageToolbar DockPanel.Dock="Top">
+      <ui:PageToolbar.RightContent>
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </ui:PageToolbar.RightContent>
+      <StackPanel Classes="group">
+        <Button x:Name="OwnsButton" Classes="primary" IsEnabled="{Binding CanRun}" Content="What it owns" ToolTip.Tip="Everything the entity selected on the canvas owns, directly or through others" />
+        <Button x:Name="OwnedByButton" IsEnabled="{Binding CanRun}" Content="Who owns it" />
+        <Border Classes="sep" />
+        <Button x:Name="AddToCanvasButton" Classes="ghost" IsEnabled="{Binding CanAdd}" Content="Add to canvas" />
+      </StackPanel>
+    </ui:PageToolbar>
+    <TextBlock x:Name="SelectionText" DockPanel.Dock="Top" Text="{Binding Selection}" Foreground="{DynamicResource UiText2}" Margin="12,8,12,0" TextWrapping="Wrap" />
+    <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="12,4" FontSize="{DynamicResource UiFontSizeSmall}" Foreground="{DynamicResource UiText2}" />
+    <Grid ColumnDefinitions="300,6,*" Margin="12,8,12,8">
+      <ui:PagePanel Header="Found">
       <ListBox x:Name="RowList" ItemsSource="{Binding Rows}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="core:ReportRow">
             <StackPanel>
               <TextBlock Text="{Binding Label}" />
-              <TextBlock Text="{Binding TypeName}" Opacity="0.6" FontSize="11" />
+              <TextBlock Text="{Binding TypeName}" Foreground="{DynamicResource UiText2}" FontSize="11" />
             </StackPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-      <GridSplitter Grid.Column="1" />
+      </ui:PagePanel>
+      <GridSplitter Grid.Column="1" Background="Transparent" />
       <ContentControl Grid.Column="2" Content="{Binding Graph}">
         <ContentControl.DataTemplates>
           <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
