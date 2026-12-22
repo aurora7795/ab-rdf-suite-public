@@ -37,6 +37,7 @@
         <Button x:Name="CommentButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Comment" ToolTip.Tip="Comment the selected lines (Ctrl+/)" />
         <Button x:Name="RunButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Run" />
         <Button x:Name="CancelButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Cancel" IsEnabled="False" />
+        <Button x:Name="HistoryButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="History…" />
         <ComboBox x:Name="HistoryBox" DockPanel.Dock="Right" Width="260" Margin="6,0,0,0" PlaceholderText="History" />
         <ComboBox x:Name="SyntaxBox" Width="200" />
       </DockPanel>

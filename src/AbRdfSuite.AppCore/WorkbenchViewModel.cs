@@ -16,6 +16,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly Func<ConnectionProfile, QueryWorkbench> workbenchFactory;
     private readonly WorkspaceStore? store;
     private readonly TabsStore? tabsStore;
+    private readonly RunHistoryStore? runStore;
     private readonly ProfileList profileList;
     private int tabCounter;
 
@@ -23,7 +24,12 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int HistorySize
     {
         get => maximumHistory;
-        set => maximumHistory = Math.Max(0, value);
+        set
+        {
+            maximumHistory = Math.Max(0, value);
+            Runs.Limit = maximumHistory;
+            Runs.Trim();
+        }
     }
 
     private EditorTabViewModel activeTab;
@@ -33,17 +39,21 @@ public sealed class WorkbenchViewModel : ObservableObject
     /// <param name="profile">The profile selected at start.</param>
     /// <param name="store">Where saved connections and history are kept; <see langword="null"/> keeps them in memory only.</param>
     /// <param name="tabsStore">Where the open tabs are kept; <see langword="null"/> starts with one tab and keeps none.</param>
+    /// <param name="runStore">Where the runs (time, connection, outcome) are kept; <see langword="null"/> keeps them in memory only.</param>
     public WorkbenchViewModel(
         Func<ConnectionProfile, QueryWorkbench> workbenchFactory,
         ConnectionProfile profile,
         WorkspaceStore? store = null,
-        TabsStore? tabsStore = null)
+        TabsStore? tabsStore = null,
+        RunHistoryStore? runStore = null)
     {
         ArgumentNullException.ThrowIfNull(workbenchFactory);
         ArgumentNullException.ThrowIfNull(profile);
         this.workbenchFactory = workbenchFactory;
         this.store = store;
         this.tabsStore = tabsStore;
+        this.runStore = runStore;
+        Runs = new RunHistory(runStore?.Load());
         var saved = store?.Load() ?? new Workspace([profile], []);
         profileList = new ProfileList(saved.Profiles);
         History = [.. saved.History];
@@ -69,6 +79,9 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     /// <summary>Gets the saved connections.</summary>
     public ObservableCollection<ConnectionProfile> Profiles => profileList.Items;
+
+    /// <summary>Gets the runs with their time, connection and outcome, newest first. See <see cref="RunHistory.Search"/>.</summary>
+    public RunHistory Runs { get; }
 
     /// <summary>Gets the statements run so far, newest first.</summary>
     public ObservableCollection<string> History { get; } = [];
@@ -204,7 +217,44 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void ClearHistory()
     {
         History.Clear();
+        Runs.Clear();
         Persist();
+        SaveRuns();
+    }
+
+    /// <summary>Removes one run from the history window, and its text from the statement list when no other run used it.</summary>
+    /// <param name="run">The run.</param>
+    /// <returns><see langword="true"/> when the run was in the history.</returns>
+    public bool DeleteRun(RunRecord run)
+    {
+        if (!Runs.Remove(run))
+        {
+            return false;
+        }
+
+        if (!Runs.Items.Any(r => r.Text == run.Text) && History.Remove(run.Text))
+        {
+            Persist();
+        }
+
+        SaveRuns();
+        return true;
+    }
+
+    /// <summary>Makes the connection of a run the active tab's connection, when it still exists.</summary>
+    /// <param name="run">The run.</param>
+    /// <returns><see langword="true"/> when the connection was found.</returns>
+    public bool UseConnectionOf(RunRecord run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        var found = profileList.Find(run.Connection);
+        if (found is null)
+        {
+            return false;
+        }
+
+        Profile = found;
+        return true;
     }
 
     /// <summary>Cancels the request in flight in the active tab, if any.</summary>
@@ -227,7 +277,15 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     private EditorTabViewModel MakeTab(string title, ConnectionProfile profile, string text, string syntax) =>
-        new(workbenchFactory, RecordHistory, title, profile, text, syntax);
+        new(workbenchFactory, RecordHistory, title, profile, text, syntax, RecordRun);
+
+    private void RecordRun(RunRecord run)
+    {
+        Runs.Add(run);
+        SaveRuns();
+    }
+
+    private void SaveRuns() => runStore?.Save(Runs.Items);
 
     private void RecordHistory(string text)
     {

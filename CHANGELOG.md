@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `docs/dependency-audit.md`: every direct dependency with its licence and verdict, how CI enforces the licence allowlist, and what became of the legacy binaries (#22).
+- RobinSPARQL: a History window lists every run with its time, connection, outcome and run time (failed and cancelled runs too), searchable by statement, connection or result, with Open (back into the editor, on the same connection) and Delete. Runs are kept in `run-history.json` and capped by the history size setting (#38).
 - RobinSPARQL: a connection can have a user name and password (HTTP Basic). The password goes to the credential store (the environment variable `ABRDF_SECRET_<KEY>` or memory for the session), never to the connections file; it is carried over when a connection is renamed and removed when it is deleted. `WorkbenchPool` in `AppCore` opens connections through `ConnectionFactory` as Morse does (#34).
 - `UPDATE ENTITY ... WHERE` and `DELETE ENTITY ... WHERE` work, in EQL and in the XML form: the Where clause runs as a tabular search for the UIDs, then each entity is updated or deleted (with its links). The answer says how many entities changed. A statement with no Where clause is refused (#31).
 - RobinSPARQL: SELECT and ASK results can be viewed and exported as SPARQL Results XML and JSON, with IRIs, literals, languages, datatypes and blank nodes kept typed. `QueryResult` and `WorkbenchResult` carry the typed `SparqlResultSet` (#53).
