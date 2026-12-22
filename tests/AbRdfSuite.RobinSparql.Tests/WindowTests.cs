@@ -332,6 +332,43 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public Task A_connection_with_a_user_name_keeps_its_password_in_the_credential_store_and_signs_in() => ui.Run(async () =>
+    {
+        var handler = new AuthHandler();
+        var credentials = new InMemoryCredentialStore();
+        var pool = new WorkbenchPool(new ConnectionFactory(credentials, handler));
+        var window = new MainWindow(pool.Get, credentials: credentials, pool: pool);
+        window.Show();
+        window.FindControl<TextBox>("NameBox")!.Text = "Secured";
+        window.FindControl<TextBox>("EndpointBox")!.Text = "http://store.test/sparql";
+        window.FindControl<TextBox>("UserBox")!.Text = "ada";
+        window.FindControl<TextBox>("PasswordBox")!.Text = "s3cret";
+
+        window.FindControl<Button>("SaveButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await window.RunAsync();
+
+        Assert.Equal("s3cret", credentials.GetSecret("robinsparql:Secured"));
+        Assert.Equal(string.Empty, window.FindControl<TextBox>("PasswordBox")!.Text);
+        Assert.Equal("ada", window.FindControl<TextBox>("UserBox")!.Text);
+        Assert.Equal(Convert.ToBase64String("ada:s3cret"u8.ToArray()), handler.Parameter);
+        window.Close();
+    });
+
+    private sealed class AuthHandler : HttpMessageHandler
+    {
+        public string? Parameter { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Parameter = request.Headers.Authorization?.Parameter;
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"head\":{\"vars\":[\"s\"]},\"results\":{\"bindings\":[]}}", System.Text.Encoding.UTF8, "application/sparql-results+json"),
+            });
+        }
+    }
+
     private sealed class FixedStore : IStoreConnector
     {
         private readonly QueryResult? result;
