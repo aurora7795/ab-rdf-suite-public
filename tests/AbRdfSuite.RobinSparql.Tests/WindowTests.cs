@@ -232,6 +232,40 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
     });
 
     [Fact]
+    public Task Import_and_Export_RDF_move_a_file_through_the_store_of_the_tab() => ui.Run(async () =>
+    {
+        using var local = new LocalStoreConnector();
+        var window = new MainWindow(_ => new QueryWorkbench(local));
+        window.Show();
+        var status = window.FindControl<TextBlock>("StatusText")!;
+        var folder = Directory.CreateTempSubdirectory("robin-rdf-").FullName;
+        try
+        {
+            var input = Path.Combine(folder, "in.ttl");
+            await File.WriteAllTextAsync(input, "<http://example.org/s> <http://example.org/p> \"one\" .");
+            window.FindControl<TextBox>("GraphBox")!.Text = "http://example.org/g";
+            await window.ImportRdfFileAsync(input);
+            Assert.Equal("Imported 1 triple from in.ttl into http://example.org/g.", status.Text);
+            Assert.Single((await local.QueryAsync("SELECT ?o WHERE { GRAPH <http://example.org/g> { ?s ?p ?o } }")).Rows);
+
+            var output = Path.Combine(folder, "out.nq");
+            await window.ExportRdfFileAsync(output);
+            Assert.Equal("Exported the data to out.nq.", status.Text);
+            Assert.Contains("one", await File.ReadAllTextAsync(output), StringComparison.Ordinal);
+
+            var bad = Path.Combine(folder, "bad.ttl");
+            await File.WriteAllTextAsync(bad, "<http://example.org/s> <http://example.org/p> \"oops .");
+            await window.ImportRdfFileAsync(bad);
+            Assert.StartsWith("Error: Could not read bad.ttl", status.Text, StringComparison.Ordinal);
+            Assert.Single((await local.QueryAsync("SELECT ?o WHERE { GRAPH ?g { ?s ?p ?o } }")).Rows);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    });
+
+    [Fact]
     public Task A_construct_result_can_be_viewed_as_turtle_rdf_xml_and_rdf_json_and_exported() => ui.Run(async () =>
     {
         using var local = new LocalStoreConnector();

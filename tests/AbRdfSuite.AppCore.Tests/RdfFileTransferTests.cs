@@ -1,0 +1,122 @@
+using AbRdfSuite.AppCore;
+using AbRdfSuite.Ariadne.Connectors;
+using Xunit;
+
+namespace AbRdfSuite.AppCore.Tests;
+
+public sealed class RdfFileTransferTests : IDisposable
+{
+    private const string Ns = "http://example.org/files#";
+    private readonly string folder = Directory.CreateTempSubdirectory("rdf-transfer-").FullName;
+
+    public static TheoryData<string, string> Documents => new()
+    {
+        { "data.ttl", "<http://example.org/s> <http://example.org/p> \"one\" ." },
+        { "data.nq", "<http://example.org/s> <http://example.org/p> \"one\" <http://example.org/named> ." },
+        { "data.jsonld", """{"@id":"http://example.org/s","http://example.org/p":"one"}""" },
+    };
+
+    public void Dispose() => Directory.Delete(folder, recursive: true);
+
+    private static async Task<string> CountAsync(LocalStoreConnector store) =>
+        (await store.QueryAsync("SELECT (COUNT(*) AS ?n) WHERE { { ?s ?p ?o } UNION { GRAPH ?g { ?s ?p ?o } } }")).Rows[0]["n"]!;
+
+    [Theory]
+    [MemberData(nameof(Documents))]
+    public async Task Each_format_is_imported_and_reports_the_triple_count(string name, string text)
+    {
+        var path = Path.Combine(folder, name);
+        await File.WriteAllTextAsync(path, text);
+        using var store = new LocalStoreConnector();
+
+        var outcome = await RdfFileTransfer.ImportAsync(store, path, null);
+
+        Assert.True(outcome.Succeeded, outcome.Message);
+        Assert.Contains("Imported 1 triple from " + name, outcome.Message, StringComparison.Ordinal);
+        Assert.Equal("1", await CountAsync(store));
+    }
+
+    [Fact]
+    public async Task A_chosen_graph_receives_the_triples()
+    {
+        var path = Path.Combine(folder, "g.ttl");
+        await File.WriteAllTextAsync(path, "<http://example.org/s> <http://example.org/p> \"one\" .");
+        using var store = new LocalStoreConnector();
+
+        var outcome = await RdfFileTransfer.ImportAsync(store, path, "http://example.org/chosen");
+
+        Assert.True(outcome.Succeeded, outcome.Message);
+        Assert.Contains("into http://example.org/chosen", outcome.Message, StringComparison.Ordinal);
+        var inGraph = await store.QueryAsync("SELECT ?o WHERE { GRAPH <http://example.org/chosen> { ?s ?p ?o } }");
+        Assert.Single(inGraph.Rows);
+    }
+
+    [Theory]
+    [InlineData("bad.ttl", "<http://example.org/s> <http://example.org/p> \"unterminated .")]
+    [InlineData("bad.nq", "this is not n-quads")]
+    [InlineData("bad.jsonld", "{ not json")]
+    public async Task A_malformed_file_reports_an_error_and_leaves_the_store_unchanged(string name, string text)
+    {
+        var path = Path.Combine(folder, name);
+        await File.WriteAllTextAsync(path, text);
+        using var store = new LocalStoreConnector();
+
+        var outcome = await RdfFileTransfer.ImportAsync(store, path, null);
+
+        Assert.False(outcome.Succeeded);
+        Assert.Contains("Nothing was imported", outcome.Message, StringComparison.Ordinal);
+        Assert.Equal("0", await CountAsync(store));
+    }
+
+    [Fact]
+    public async Task An_unknown_extension_a_missing_file_and_a_bad_graph_are_refused_without_a_change()
+    {
+        using var store = new LocalStoreConnector();
+        var other = Path.Combine(folder, "data.xyz");
+        await File.WriteAllTextAsync(other, "x");
+        var ttl = Path.Combine(folder, "ok.ttl");
+        await File.WriteAllTextAsync(ttl, "<http://example.org/s> <http://example.org/p> \"one\" .");
+
+        Assert.Contains(".ttl, .nq or .jsonld", (await RdfFileTransfer.ImportAsync(store, other, null)).Message, StringComparison.Ordinal);
+        Assert.False((await RdfFileTransfer.ImportAsync(store, Path.Combine(folder, "missing.ttl"), null)).Succeeded);
+        Assert.Contains("absolute IRI", (await RdfFileTransfer.ImportAsync(store, ttl, "not a graph")).Message, StringComparison.Ordinal);
+        Assert.Equal("0", await CountAsync(store));
+    }
+
+    [Theory]
+    [InlineData("out.ttl")]
+    [InlineData("out.nq")]
+    [InlineData("out.jsonld")]
+    public async Task The_data_of_an_entity_type_is_exported_and_reads_back(string name)
+    {
+        using var store = new LocalStoreConnector();
+        await store.UpdateAsync($"INSERT DATA {{ <{Ns}p1> a <{Ns}Person> ; <{Ns}name> \"Ann\" . <{Ns}c1> a <{Ns}Company> ; <{Ns}title> \"Acme\" . }}");
+        var path = Path.Combine(folder, name);
+
+        var outcome = await RdfFileTransfer.ExportEntityTypeAsync(store, path, Ns, "Person", null);
+
+        Assert.True(outcome.Succeeded, outcome.Message);
+        var text = await File.ReadAllTextAsync(path);
+        Assert.Contains("Ann", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Acme", text, StringComparison.Ordinal);
+        using var copy = new LocalStoreConnector();
+        Assert.True((await RdfFileTransfer.ImportAsync(copy, path, null)).Succeeded);
+        Assert.Equal("2", await CountAsync(copy));
+    }
+
+    [Fact]
+    public async Task A_whole_graph_is_exported_and_an_unknown_extension_is_refused()
+    {
+        using var store = new LocalStoreConnector();
+        await store.UpdateAsync("INSERT DATA { GRAPH <http://example.org/g> { <http://example.org/s> <http://example.org/p> \"in g\" } <http://example.org/s> <http://example.org/p> \"default\" }");
+        var path = Path.Combine(folder, "g.ttl");
+
+        var outcome = await RdfFileTransfer.ExportGraphAsync(store, path, "http://example.org/g");
+
+        Assert.True(outcome.Succeeded, outcome.Message);
+        var text = await File.ReadAllTextAsync(path);
+        Assert.Contains("in g", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("default", text, StringComparison.Ordinal);
+        Assert.False((await RdfFileTransfer.ExportGraphAsync(store, Path.Combine(folder, "g.xyz"), null)).Succeeded);
+    }
+}

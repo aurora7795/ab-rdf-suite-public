@@ -187,6 +187,23 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Reads an RDF file into the open connection's store and shows the outcome in <see cref="Status"/>.</summary>
+    /// <param name="path">The file (<c>.ttl</c>, <c>.nq</c> or <c>.jsonld</c>).</param>
+    /// <param name="graph">The graph IRI that receives every triple, or blank.</param>
+    /// <returns>A task that completes when the import has finished.</returns>
+    public async Task ImportFileAsync(string path, string? graph)
+    {
+        if (Session is not { } open)
+        {
+            Status = "Connect first.";
+            return;
+        }
+
+        Status = "Importing…";
+        var outcome = await RdfFileTransfer.ImportAsync(open.Connector, path, graph).ConfigureAwait(true);
+        Status = outcome.Succeeded ? outcome.Message : "Error: " + outcome.Message;
+    }
+
     /// <summary>Gets the name of the open connection, or an empty string.</summary>
     public string ConnectionName => Session?.Profile.Name ?? string.Empty;
 

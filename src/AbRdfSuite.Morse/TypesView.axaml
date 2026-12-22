@@ -9,9 +9,15 @@
       <ui:PageToolbar.RightContent>
         <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="{DynamicResource UiText2}" TextTrimming="CharacterEllipsis" MaxWidth="500" Text="{Binding Status}" />
       </ui:PageToolbar.RightContent>
-      <Button x:Name="RefreshButton" Classes="ghost" IsEnabled="{Binding !IsBusy}">
-        <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconRefresh}" /><TextBlock Text="Refresh" /></StackPanel>
-      </Button>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="RefreshButton" Classes="ghost" IsEnabled="{Binding !IsBusy}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconRefresh}" /><TextBlock Text="Refresh" /></StackPanel>
+        </Button>
+        <TextBox x:Name="ExportGraphBox" Width="170" PlaceholderText="Graph IRI (optional)" ToolTip.Tip="The graph to export from; blank exports from every graph" />
+        <Button x:Name="ExportTypeButton" Classes="ghost" IsEnabled="{Binding SelectedEntityType, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="Save the data of the selected entity type as Turtle, N-Quads or JSON-LD">
+          <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconExport}" /><TextBlock Text="Export type data…" /></StackPanel>
+        </Button>
+      </StackPanel>
     </ui:PageToolbar>
     <TabControl Grid.Row="1" Margin="12,8,12,8">
       <TabItem Header="Entity types">

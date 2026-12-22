@@ -62,6 +62,18 @@ dotnet run --project src/AbRdfSuite.Morse
 | Press Connect | The tabs appear (Overview shows the connection; EQL, Types and Network are placeholders). Disconnect returns to the manager |
 | Delete the selected connection | It leaves the list. The last connection cannot be deleted |
 
+### Morse: import and export RDF (#76) — pending
+
+Connect to a scratch store with an Ariadne namespace first.
+
+| Step | Expected result |
+| --- | --- |
+| Open the connection screen before connecting | Import RDF… is disabled |
+| Connect, leave the graph box blank and press Import RDF… with a `.ttl`, then a `.nq`, then a `.jsonld` file | Each status says "Imported N triples from name…"; the Canvas finds the entities |
+| Type a graph IRI in the graph box and import | The status ends "into <graph>." and the triples are in that graph |
+| Import a file with a syntax error | The status says "Error: Could not read …  Nothing was imported."; the store is unchanged |
+| On the Types tab select an entity type; Export type data… and save as `person.ttl` (then `.nq`, `.jsonld`) | The button is disabled until a type is selected; the status says "Exported Person to person.ttl."; the file holds only that type's entities, attributes and links |
+
 ### Morse: EQL tab
 
 Connect to a store first (see above). Use a connection with an Ariadne namespace, for example `http://example.org/ont#`,
@@ -328,6 +340,18 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Open a `.ru` file, then a `.ttl` file | The syntax changes to SPARQL Update, then Turtle |
 | Edit the text and press Save… | The dialog suggests `query.rq` (or `.ru`, `.ttl` for that syntax); the file holds the editor text |
 | Open a file you have no right to read | The status says it could not open it; the editor keeps its text |
+
+### RobinSPARQL: import and export RDF (#76) — pending
+
+Use a store you can lose data in (a scratch dataset), and keep a Turtle, an N-Quads and a JSON-LD file at hand.
+
+| Step | Expected result |
+| --- | --- |
+| Leave the graph box blank, press Import RDF… and pick a `.ttl` file | The picker lists `.ttl`, `.nq` and `.jsonld` files; the status says "Imported N triples from name.ttl."; a `SELECT * WHERE { ?s ?p ?o }` shows them in the default graph |
+| Type `http://example.org/g` in the graph box and import a `.nq` file, then a `.jsonld` file | The status ends "into http://example.org/g."; the triples are in that graph |
+| Import a file with a syntax error | The status says "Error: Could not read name.ttl: … Nothing was imported."; the store is unchanged |
+| Type `not a graph` in the graph box and import | The status says the graph must be an absolute IRI; nothing is sent |
+| Press Export RDF…, name the file `out.nq` | The status says "Exported the data to out.nq."; the file holds every graph; with a graph typed in the box, only that graph |
 
 ### RobinSPARQL: comment and completion (#124)
 

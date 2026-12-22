@@ -327,6 +327,36 @@ public sealed class SchemaEditorViewModel : ObservableObject
         LinkRanges = string.Join(", ", type.Ranges);
     }
 
+    /// <summary>Writes the data of the selected entity type to a file (Turtle, N-Quads or JSON-LD by extension) and shows the outcome in <see cref="Status"/>.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="graph">The graph IRI to read, or blank for every graph.</param>
+    /// <returns>A task that completes when the file is written.</returns>
+    public async Task ExportSelectedTypeAsync(string path, string? graph)
+    {
+        if (SelectedEntityType is not { } selected)
+        {
+            Status = "Select an entity type first.";
+            return;
+        }
+
+        if (IsBusy)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        Status = "Working…";
+        try
+        {
+            var outcome = await RdfFileTransfer.ExportEntityTypeAsync(editor.Connector, path, selected.Namespace, selected.Name, graph).ConfigureAwait(true);
+            Status = outcome.Succeeded ? outcome.Message : "Error: " + outcome.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     /// <summary>Runs an action, shows its message on success or the error text on failure, and says whether it worked.</summary>
     private async Task<bool> RunAsync(string pending, Func<Task<string>> action)
     {

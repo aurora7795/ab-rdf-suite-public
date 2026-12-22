@@ -111,6 +111,38 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task Import_RDF_loads_a_file_into_the_connected_store_and_reports_a_bad_file() => ui.Run(async () =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        Assert.False(window.FindControl<Button>("ImportRdfButton")!.IsEnabled);
+        await window.Model.ConnectAsync();
+        window.UpdateLayout();
+        Assert.True(window.FindControl<Button>("ImportRdfButton")!.IsEnabled);
+
+        var folder = Directory.CreateTempSubdirectory("morse-import-").FullName;
+        try
+        {
+            var good = Path.Combine(folder, "good.ttl");
+            await File.WriteAllTextAsync(good, "<http://example.org/s> <http://example.org/p> \"one\" .");
+            window.FindControl<TextBox>("ImportGraphBox")!.Text = "http://example.org/g";
+            await window.ImportRdfFileAsync(good);
+            Assert.Equal("Imported 1 triple from good.ttl into http://example.org/g.", window.Model.Status);
+
+            var bad = Path.Combine(folder, "bad.ttl");
+            await File.WriteAllTextAsync(bad, "<http://example.org/s> <http://example.org/p> \"oops .");
+            await window.ImportRdfFileAsync(bad);
+            Assert.StartsWith("Error: Could not read bad.ttl", window.Model.Status, StringComparison.Ordinal);
+            Assert.EndsWith("Nothing was imported.", window.Model.Status, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    });
+
+    [Fact]
     public Task The_rail_shows_the_tab_of_a_kind_and_the_chip_names_the_connection() => ui.Run(async () =>
     {
         using var handler = new Handler(HttpStatusCode.OK);

@@ -147,7 +147,16 @@ public sealed class RdfTransfer
                 new NQuadsParser().Load(store, reader);
                 break;
             case RdfFormat.JsonLd:
-                new JsonLdParser().Load(store, reader);
+                try
+                {
+                    new JsonLdParser().Load(store, reader);
+                }
+                catch (Newtonsoft.Json.JsonException ex)
+                {
+                    // The JSON-LD parser lets the JSON reader's exception through; callers expect RdfParseException for any bad document.
+                    throw new RdfParseException("The JSON is not valid: " + ex.Message, ex);
+                }
+
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(format));
