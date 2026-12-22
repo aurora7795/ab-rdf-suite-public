@@ -181,8 +181,49 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             if (SetProperty(ref session, value))
             {
                 OnPropertyChanged(nameof(IsConnected));
+                OnPropertyChanged(nameof(ConnectionName));
+                OnPropertyChanged(nameof(ConnectionDetail));
             }
         }
+    }
+
+    /// <summary>Gets the name of the open connection, or an empty string.</summary>
+    public string ConnectionName => Session?.Profile.Name ?? string.Empty;
+
+    /// <summary>Gets a short form of the open connection's endpoint (host and path, or the file name), or an empty string.</summary>
+    public string ConnectionDetail => Session is null ? string.Empty : DisplayEndpoint(Session.Profile.QueryEndpoint.IsFile ? Session.Profile.QueryEndpoint.LocalPath : Session.Profile.QueryEndpoint.ToString());
+
+    /// <summary>Shortens an endpoint or file path for display: <c>host:port/path</c> for a URL, the file name for a path.</summary>
+    /// <param name="endpoint">The endpoint or path.</param>
+    /// <returns>The short form.</returns>
+    public static string DisplayEndpoint(string? endpoint)
+    {
+        var text = (endpoint ?? string.Empty).Trim();
+        if (Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
+        {
+            return uri.Authority + uri.AbsolutePath.TrimEnd('/');
+        }
+
+        return text.Length == 0 ? text : Path.GetFileName(text.TrimEnd('/', '\\')) is { Length: > 0 } name ? name : text;
+    }
+
+    /// <summary>Brings the first tab of a kind to the front, or opens one when there is none.</summary>
+    /// <param name="kind">What kind of tab to show.</param>
+    /// <returns>The tab, or <see langword="null"/> when no connection is open.</returns>
+    public DocumentTab? ShowDocument(DocumentKind kind)
+    {
+        if (Session is null)
+        {
+            return null;
+        }
+
+        if (Documents.FirstOrDefault(d => d.Kind == kind) is { } existing)
+        {
+            ActiveDocument = existing;
+            return existing;
+        }
+
+        return OpenDocument(kind);
     }
 
     /// <summary>Gets the open tabs, in order.</summary>

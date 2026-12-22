@@ -59,6 +59,20 @@ public sealed partial class MainWindow : Window
         Tabs.AddHandler(PointerReleasedEvent, OnTabsReleased, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Deactivated += (_, _) => draggedTab = null;
         DisconnectButton.Click += (_, _) => model.Disconnect();
+        ConnectionChip.Click += (_, _) => model.ShowDocument(DocumentKind.Overview);
+        foreach (var button in new[] { RailCanvas, RailSearch, RailReports, RailEql, RailTypes })
+        {
+            button.Click += OnRailClicked;
+        }
+
+        model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(ShellViewModel.ActiveDocument) or nameof(ShellViewModel.IsConnected))
+            {
+                UpdateRail();
+            }
+        };
+        UpdateRail();
         SettingsButton.Click += async (_, _) => await EditSettingsAsync();
         ManagerSettingsButton.Click += async (_, _) => await EditSettingsAsync();
         FontSize = model.Settings.FontSize;
@@ -100,6 +114,23 @@ public sealed partial class MainWindow : Window
             }
         };
         Closed += (_, _) => model.Dispose();
+    }
+
+    private void OnRailClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string kind } && Enum.TryParse<DocumentKind>(kind, out var parsed))
+        {
+            model.ShowDocument(parsed);
+        }
+    }
+
+    private void UpdateRail()
+    {
+        var active = model.ActiveDocument?.Kind;
+        foreach (var button in new[] { RailCanvas, RailSearch, RailReports, RailEql, RailTypes })
+        {
+            button.Classes.Set("on", button.Tag is string kind && active is { } current && current.ToString() == kind);
+        }
     }
 
     private static DocumentTab? TabOf(object? sender) => (sender as Control)?.DataContext as DocumentTab
