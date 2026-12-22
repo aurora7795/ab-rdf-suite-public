@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Morse on Linux: tool tips and menus are drawn inside the window instead of in windows of their own. Under some compositors (Hyprland with blur) the entity tool tip appeared as a huge blurred window over the app and the click on the entity was lost.
 - Removed a private LAN address from the docs and tests (placeholders such as `http://fuseki.example:3030` now); a new CI check, `scripts/check-private-hosts.sh`, fails on private IPv4 addresses, internal host names and absolute home paths in tracked files (#66; whether to rewrite git history is #67).
 - Morse: links between the same two entities are drawn side by side instead of on top of each other, so each can be read and selected, on the canvas and in SVG export (part of #39).
 - Morse: the Reports tab says which entity is selected, keeps its buttons disabled until one is, says when nothing is found, and re-runs the last report when you select another entity on the Canvas (#162).

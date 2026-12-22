@@ -450,6 +450,13 @@ Use a store you can lose data in (a scratch dataset), and keep a Turtle, an N-Qu
 | Restart Morse and connect to the same store | The tabs come back in the order you left them |
 | Middle-click a header | The tab closes as before |
 
+### Morse on Linux: tool tips stay inside the window
+
+| Step | Expected result |
+| --- | --- |
+| On Linux (for example Hyprland or another Wayland compositor with blur), connect to Demo, open the Canvas, hover an entity box and click it | A small tool tip with the entity's address shows inside the window, no large blurred window appears, and the click selects the entity |
+| Open a context menu on a box | The menu shows inside the window |
+
 ### Morse: a tab in its own window (#55)
 
 | Step | Expected result |
