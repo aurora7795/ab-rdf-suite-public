@@ -87,13 +87,7 @@
     <GridSplitter x:Name="PropertiesSplitter" Grid.Row="1" Grid.Column="3" Background="Transparent" />
 
     <ui:PagePanel x:Name="PropertiesPane" Grid.Row="1" Grid.Column="4" Header="Properties" Margin="0,8,8,8">
-      <ScrollViewer>
-        <StackPanel Spacing="4">
-          <TextBlock x:Name="PropertiesTitle" FontSize="{DynamicResource UiFontSizeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
-          <TextBlock x:Name="PropertiesType" Foreground="{DynamicResource UiText2}" />
-          <ItemsControl x:Name="PropertiesList" />
-        </StackPanel>
-      </ScrollViewer>
+      <ui:EntityInspector x:Name="Inspector" />
     </ui:PagePanel>
 
     <DockPanel Grid.Row="2" Grid.ColumnSpan="5" Margin="12,4">

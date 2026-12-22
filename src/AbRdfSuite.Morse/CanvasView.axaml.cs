@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using AbRdfSuite.AppCore;
+using AbRdfSuite.Ui;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -863,30 +864,40 @@ public sealed partial class CanvasView : UserControl
 
     private void ShowProperties()
     {
-        PropertiesList.Items.Clear();
         if (model?.SelectedNode is { } node)
         {
-            PropertiesTitle.Text = node.Label;
-            PropertiesType.Text = node.TypeName;
-            foreach (var (name, value) in node.Attributes)
-            {
-                PropertiesList.Items.Add(new TextBlock { Text = $"{name}: {value}", TextWrapping = TextWrapping.Wrap });
-            }
-
-            PropertiesList.Items.Add(new TextBlock { Text = node.Id, Opacity = 0.6, FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+            var colour = CanvasConverters.TypeColour(node.TypeName);
+            Inspector.Title = node.Label;
+            Inspector.TypeText = node.TypeName;
+            Inspector.TypeBrush = new SolidColorBrush(colour);
+            Inspector.Attributes = node.Attributes.Select(a => new InspectorRow(a.Name, a.Value)).ToList();
+            Inspector.Links = LinksOf(node.Id);
+            Inspector.Identifier = node.Id;
         }
         else if (model?.SelectedEdge is { } edge)
         {
-            PropertiesTitle.Text = edge.LinkName;
-            PropertiesType.Text = "link";
-            PropertiesList.Items.Add(new TextBlock { Text = "from " + (model.Nodes.FirstOrDefault(n => n.Id == edge.FromId)?.Label ?? edge.FromId), TextWrapping = TextWrapping.Wrap });
-            PropertiesList.Items.Add(new TextBlock { Text = "to " + (model.Nodes.FirstOrDefault(n => n.Id == edge.ToId)?.Label ?? edge.ToId), TextWrapping = TextWrapping.Wrap });
+            Inspector.Title = edge.LinkName;
+            Inspector.TypeText = "link";
+            Inspector.TypeBrush = null;
+            Inspector.Attributes = new List<InspectorRow>
+            {
+                new("from", model.Nodes.FirstOrDefault(n => n.Id == edge.FromId)?.Label ?? edge.FromId),
+                new("to", model.Nodes.FirstOrDefault(n => n.Id == edge.ToId)?.Label ?? edge.ToId),
+            };
+            Inspector.Links = null;
+            Inspector.Identifier = null;
         }
         else
         {
-            PropertiesTitle.Text = "Nothing selected";
-            PropertiesType.Text = string.Empty;
+            Inspector.Clear();
         }
+    }
+
+    private List<InspectorRow> LinksOf(string id)
+    {
+        string LabelOf(string other) => model!.Nodes.FirstOrDefault(n => n.Id == other)?.Label ?? other;
+        return [.. model!.Edges.Where(e => e.FromId == id).Select(e => new InspectorRow("→ " + e.LinkName, LabelOf(e.ToId)))
+            .Concat(model.Edges.Where(e => e.ToId == id).Select(e => new InspectorRow("← " + e.LinkName, LabelOf(e.FromId))))];
     }
 }
 

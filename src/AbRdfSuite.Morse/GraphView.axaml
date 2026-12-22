@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.GraphView"
              x:DataType="core:GraphExplorer">
   <Grid ColumnDefinitions="200,6,*">
@@ -12,7 +13,7 @@
       </StackPanel>
       <StackPanel Spacing="4">
         <TextBlock x:Name="CountText" FontWeight="SemiBold" />
-        <TextBlock Text="Link types" Opacity="0.7" />
+        <TextBlock Text="Link types" Foreground="{DynamicResource UiText2}" />
         <ItemsControl x:Name="FilterList" ItemsSource="{Binding LinkTypes}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="core:LinkFilter">
@@ -20,9 +21,11 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <Border Height="1" Background="{DynamicResource UiBorder}" Margin="0,8" />
+        <ui:EntityInspector x:Name="Inspector" Height="190" />
       </StackPanel>
     </DockPanel>
-    <GridSplitter Grid.Column="1" />
+    <GridSplitter Grid.Column="1" Background="Transparent" />
     <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
       <Canvas x:Name="Surface" Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top" />
     </ScrollViewer>

@@ -43,6 +43,21 @@ public sealed partial class GraphView : UserControl
         }
 
         Redraw();
+        UpdateInspector();
+    }
+
+    private void UpdateInspector()
+    {
+        if (model?.Selected is not { } id)
+        {
+            Inspector.Clear();
+            return;
+        }
+
+        Inspector.Title = model.LabelOf(id);
+        Inspector.Identifier = id;
+        Inspector.Links = [.. model.Drawing.Edges.Where(e => e.FromId == id).Select(e => new AbRdfSuite.Ui.InspectorRow("→ " + e.Label, model.LabelOf(e.ToId)))
+            .Concat(model.Drawing.Edges.Where(e => e.ToId == id).Select(e => new AbRdfSuite.Ui.InspectorRow("← " + e.Label, model.LabelOf(e.FromId))))];
     }
 
     private void OnModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -50,6 +65,7 @@ public sealed partial class GraphView : UserControl
         if (e.PropertyName is nameof(GraphExplorer.Drawing) or nameof(GraphExplorer.Selected))
         {
             Redraw();
+            UpdateInspector();
         }
     }
 

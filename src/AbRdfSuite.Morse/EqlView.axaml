@@ -43,6 +43,8 @@
             <ScrollViewer x:Name="MessageScroll" IsVisible="False">
               <TextBox x:Name="MessageText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="{DynamicResource UiMonoFont}" />
             </ScrollViewer>
+            <ui:EmptyState x:Name="ResultsEmpty" Icon="{DynamicResource IconPlay}" Title="No results yet"
+                           Help="Type a statement above and press Run. Results appear here." />
           </Grid>
         </Grid>
       </TabItem>

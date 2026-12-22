@@ -480,3 +480,12 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Press Demo | The name and the file path appear in their labelled fields; Connect is the only accent button |
 | Resize the window to 1000 pixels wide | Nothing is clipped; the password hint fits |
 | Open the window in light and dark mode | Both readable |
+
+### Inspector and empty states (stage 6, #83) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Select an entity on the Canvas | Inspector shows name, a type chip in the type colour, attributes, links and identifier |
+| Clear the selection | Inspector shows 'Nothing selected' with one line of help |
+| Open the Overview tab | Card shows connection name, short endpoint (no file:/// URI) and namespace |
+| Open EQL before running anything | Results area says 'No results yet'; after a run it shows the table |
