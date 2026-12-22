@@ -51,3 +51,10 @@ tooling (they are not part of this repository). Their cases map to the new tests
 | `addEntityToDbTest`, `deleteEntityFromDbTest` | `AddEntity_*`, `DeleteEntity_RemovesItsLinksAndStatementsButNotOthers` |
 | `UIDExistsInDBTest_*`, `getNewEntityIDTest`, `getDataTypeFromDBTest` | `GetById_*`, `DefaultUidFactoryProducesDistinctGuids`, typed attributes in `AddEntity_StoresTypeLabelAndTypedAttributesInOneUpdate` |
 | `linkExistsInDbTest*`, `deleteLinkFromDbTest`, `getFromLinksForUIDTest`, `getToLinksForUIDTest` | `AddLink_TwiceThrowsDuplicateLinkWithTheLink`, `AddLink_StoresTheLinkAndListsItBothWays`, `DeleteLink_RemovesOnlyThatLink` |
+
+## Which operating systems CI runs on
+
+Every pull request builds and tests on Linux and Windows. macOS runs nightly, on version tags and on demand
+(`.github/workflows/macos.yml`), because its runner often queues for a quarter of an hour and would otherwise delay every
+merge. If you change something platform-specific (file paths, the credential store, windowing), start the **macOS**
+workflow by hand from the Actions tab before merging, or run `dotnet test AbRdfSuite.slnx` on a Mac.

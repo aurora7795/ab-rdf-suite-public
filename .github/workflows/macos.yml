@@ -1,0 +1,33 @@
+name: macOS
+
+# The macOS runner often queues for a quarter of an hour, so it does not run on every pull request.
+# It builds and tests nightly, on version tags and on demand. A red run here means main broke on macOS.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build and test (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore AbRdfSuite.slnx
+      - name: Build
+        run: dotnet build AbRdfSuite.slnx --no-restore -c Release
+      - name: Test
+        env:
+          # No Linux containers on the macOS runner, and the screen pictures are made on Linux.
+          ABRDF_TESTCONTAINERS: '0'
+          ABRDF_GOLDEN: '0'
+        run: dotnet test AbRdfSuite.slnx --no-build -c Release --logger "trx;LogFileName=results.trx"
