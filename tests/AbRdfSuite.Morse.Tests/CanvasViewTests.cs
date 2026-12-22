@@ -122,6 +122,7 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
         var layout = Assert.IsType<MenuItem>(Assert.Single(menu!.Items));
         Assert.Equal("Layout", layout.Header);
         layout.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        view.StepLayoutAnimation(TimeSpan.FromSeconds(1));
 
         Assert.NotEqual(400, model.Nodes[0].Y);
         Assert.NotEqual((model.Nodes[0].X, model.Nodes[0].Y), (model.Nodes[1].X, model.Nodes[1].Y));
@@ -332,6 +333,43 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
         Assert.Equal(200, panes.ColumnDefinitions[0].Width.Value);
         Assert.Equal(230, panes.ColumnDefinitions[4].Width.Value);
         Assert.Equal(6, panes.ColumnDefinitions[3].Width.Value);
+    });
+
+    [Fact]
+    public Task Laying_out_moves_the_boxes_to_their_places_over_time_and_a_press_stops_it_where_it_is() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var (view, model, window) = await OpenAsync(store);
+        model.SelectedType = model.Palette.Single(t => t.Name == "Person");
+        await view.AddEntityAsync(Fill(("name", "Ann"), ("age", "40")));
+        await view.AddEntityAsync(Fill(("name", "Bob"), ("age", "41")));
+        foreach (var node in model.Nodes)
+        {
+            node.X = 500;
+            node.Y = 400;
+        }
+
+        window.UpdateLayout();
+        var plan = model.PlanLayout();
+        var target = plan[0].X;
+        var start = plan[0].Node.X;
+
+        view.StartLayoutAnimation();
+        Assert.True(view.IsAnimatingLayout);
+        Assert.Equal(start, plan[0].Node.X);
+        view.StepLayoutAnimation(TimeSpan.FromMilliseconds(100));
+        var middle = plan[0].Node.X;
+        Assert.NotEqual(start, middle);
+        Assert.NotEqual(target, middle);
+
+        view.StopLayoutAnimation();
+        Assert.False(view.IsAnimatingLayout);
+        Assert.Equal(middle, plan[0].Node.X);
+
+        view.StartLayoutAnimation();
+        view.StepLayoutAnimation(TimeSpan.FromSeconds(2));
+        Assert.False(view.IsAnimatingLayout);
+        Assert.Equal(target, plan[0].Node.X, 3);
     });
 
     [Fact]

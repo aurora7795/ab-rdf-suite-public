@@ -681,22 +681,28 @@ public sealed class EntityCanvasViewModel : ObservableObject
     /// <summary>Moves the nodes into a tidy layout (MSAGL).</summary>
     public void Layout()
     {
+        foreach (var (node, x, y) in PlanLayout())
+        {
+            node.X = x;
+            node.Y = y;
+        }
+    }
+
+    /// <summary>Works out a tidy layout without moving anything, so that the move can be animated.</summary>
+    /// <returns>Each node with the place the layout gives it; empty when the canvas is empty.</returns>
+    public IReadOnlyList<(CanvasNode Node, double X, double Y)> PlanLayout()
+    {
         if (Nodes.Count == 0)
         {
-            return;
+            return [];
         }
 
         var entities = Nodes.Select(n => new NetworkResultEntity(n.Id, n.Label)).ToList();
         var links = Edges.Select(e => new NetworkResultLink(e.FromId, e.ToId, e.LinkName)).ToList();
         var drawing = GraphLayout.Layout([new NetworkSearchResult(entities, links)], GraphLayout.Options.Canvas);
-        foreach (var placed in drawing.Nodes)
-        {
-            var node = Nodes.First(n => n.Id == placed.Id);
-            node.X = placed.X + 70;
-            node.Y = placed.Y + 40;
-        }
-
+        var plan = drawing.Nodes.Select(placed => (Nodes.First(n => n.Id == placed.Id), placed.X + 70, placed.Y + 40)).ToList();
         Status = "Laid out " + Nodes.Count.ToString(CultureInfo.InvariantCulture) + " entities.";
+        return plan;
     }
 
     /// <summary>Selects an entity.</summary>
