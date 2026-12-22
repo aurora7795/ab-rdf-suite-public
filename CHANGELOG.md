@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Ariadne: `RdfTransfer` imports a Turtle, N-Quads or JSON-LD document into a graph and exports the data of an entity type, or a graph, in the same three syntaxes. Documents with blank nodes go in one request so the nodes stay joined; others go in batches. Round-trip tests cover every format. Menu entries in the clients are a follow-up (#20).
 - RobinSPARQL: a connection can have a user name and password (HTTP Basic). The password goes to the credential store (the environment variable `ABRDF_SECRET_<KEY>` or memory for the session), never to the connections file; it is carried over when a connection is renamed and removed when it is deleted. `WorkbenchPool` in `AppCore` opens connections through `ConnectionFactory` as Morse does (#34).
 - `UPDATE ENTITY ... WHERE` and `DELETE ENTITY ... WHERE` work, in EQL and in the XML form: the Where clause runs as a tabular search for the UIDs, then each entity is updated or deleted (with its links). The answer says how many entities changed. A statement with no Where clause is refused (#31).
 - RobinSPARQL: SELECT and ASK results can be viewed and exported as SPARQL Results XML and JSON, with IRIs, literals, languages, datatypes and blank nodes kept typed. `QueryResult` and `WorkbenchResult` carry the typed `SparqlResultSet` (#53).
