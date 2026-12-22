@@ -21,7 +21,7 @@ New dependencies must be open source under an OSI-approved licence compatible wi
 3. Open a pull request that references the issue (`Closes #n`). CI must be green.
 4. Record significant design choices as an ADR: copy `docs/adr/0000-template.md`.
 
-The project has no licence yet. Please open an issue to discuss before sending a pull request; contributions will be accepted once a licence is chosen.
+The project is released under the [MIT licence](LICENSE). By sending a pull request you agree that your contribution is licensed under the same terms. For anything large, please open an issue to discuss it first.
 
 ## Releases
 

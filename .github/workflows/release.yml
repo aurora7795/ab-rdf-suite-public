@@ -58,8 +58,6 @@ jobs:
         run: |
           [ "v${{ steps.version.outputs.version }}" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME gives version ${{ steps.version.outputs.version }}." >&2; exit 1; }
       - name: Verify the package
-        env:
-          REQUIRE_LICENCE: ${{ startsWith(github.ref, 'refs/tags/') && '1' || '0' }}
         run: scripts/verify-package.sh artifacts "${{ steps.version.outputs.version }}"
       - name: Release notes from CHANGELOG.md
         run: |

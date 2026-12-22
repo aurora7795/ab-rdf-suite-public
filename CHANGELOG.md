@@ -115,6 +115,7 @@ Shared inspector and empty states (Morse): a styled properties inspector on the 
 - Morse: entity type pictures are kept in the store (a `foaf:depiction` statement holding a `data:` URI, up to 192 KB) as well as in the local cache, so a picture set on one computer shows on any other that connects to the same store. Opening the Canvas fetches the store's pictures, and sends local pictures the store lacks, which migrates existing ones; clearing a picture clears it in the store (#40).
 - Morse: drag a tab's header well clear of the tab strip, or choose Open in new window from its menu, to give it a window of its own; closing that window puts the tab back at the end of the strip (#55). A tab in its own window is not kept in the saved layout until it is put back.
 - Importing a Turtle, N-Quads or JSON-LD document that holds an RDF-star quoted triple now fails before anything is written, with a message that names ADR 0012; before, earlier batches could already be in the store. The ADR records the RDF 1.2 go/no-go and what the pinned dotNetRdf can and cannot read (#18).
+- Licence: the project is released under the MIT licence (`LICENSE`); the NuGet package carries the `MIT` licence expression, the VS Code extension ships the licence file, and the release check now fails a package without it (#56).
 
 ### Changed
 
