@@ -367,3 +367,13 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | --- | --- |
 | Start Morse and RobinSPARQL after a build | Both start and look the same as before; this stage adds resources only |
 | Switch the operating system between light and dark | Both apps follow it, as before |
+
+### UI: restyled controls (#78) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Start Morse and RobinSPARQL in light and dark mode | Text is Inter at 13px, buttons are 28px high with a grey raised look, inputs and lists use one set of greys, nothing is clipped |
+| Hover and press a button, a list item and a tab | Each shows a hover and a pressed colour; a selected list row is tinted with the accent |
+| Tab to a text box and a combo box | A visible accent focus border |
+| Open the Log pane, a tooltip and a combo box drop-down | They use the panel colours in both themes |
+| Run a SELECT in RobinSPARQL | The results grid has a header row, hairline rows and a tinted selected row |

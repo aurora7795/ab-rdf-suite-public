@@ -36,11 +36,11 @@ A calm, dense, tool-like interface in which the data, not the chrome, carries th
 | `Bg1` panel | `#151A21` | `#FFFFFF` | Top bar, rail, side panels, cards |
 | `Bg2` raised | `#1C222B` | `#EEF1F5` | Inputs, secondary buttons, hover |
 | `Border` | `#2A323D` | `#D9DEE6` | 1px hairlines |
-| `Text` / `Text2` / `Text3` | `#E6EAF0` / `#9AA4B2` / `#6B7685` | `#151A21` / `#556070` / `#8791A0` | Primary, secondary, hints |
+| `Text` / `Text2` / `Text3` | `#E6EAF0` / `#9AA4B2` / `#8792A2` | `#151A21` / `#556070` / `#5C6878` | Primary, secondary, hints |
 | `Accent` | `#6C8CFF` | `#3F5BD9` | Primary button, selection, focus ring |
-| `Danger` / `Success` | `#F0616D` / `#4CC38A` | `#D13B4A` / `#1F9D63` | Delete and errors; connected, passes |
+| `Danger` / `Success` | `#F0616D` / `#4CC38A` | `#BE2E3D` / `#167A4D` | Delete and errors; connected, passes |
 
-These are a starting point. Stage 1 adds a script that checks every pairing against WCAG AA (4.5:1 for body text, 3:1 for large text and icons) and the values are adjusted until it passes.
+`scripts/check-contrast.py` checks every pairing against WCAG AA (4.5:1 for text, 3:1 for strokes and icons) in both themes and runs in CI. Stage 1 adjusted the values below, so they differ slightly from the first proposal: darker light-theme hints, danger, success and four type colours.
 
 ### Entity-type palette
 
@@ -49,10 +49,10 @@ Eight hand-picked hues of even perceived lightness, each with a dark and a light
 | Type | Dark | Light |
 | --- | --- | --- |
 | Person | `#B58CFF` | `#7C4DD6` |
-| Company | `#3CC4B4` | `#12877A` |
+| Company | `#3CC4B4` | `#0F7A6E` |
 | Project | `#5AA9F0` | `#1F6FBF` |
-| City | `#9BBF7A` | `#5E8A3A` |
-| Next four | `#F0A35E` `#E87FA6` `#E5C95A` `#8B96A5` | `#C0651A` `#B8467A` `#9A7B0A` `#5F6B7A` |
+| City | `#9BBF7A` | `#527A32` |
+| Next four | `#F0A35E` `#E87FA6` `#E5C95A` `#8B96A5` | `#A85414` `#B8467A` `#876B08` `#5F6B7A` |
 
 ### Type, spacing, shape
 

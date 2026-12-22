@@ -10,4 +10,5 @@
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Styles.Resources>
+  <StyleInclude Source="avares://AbRdfSuite.Ui/Controls.axaml" />
 </Styles>
