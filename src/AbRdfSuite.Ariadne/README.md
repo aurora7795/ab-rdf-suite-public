@@ -1,0 +1,30 @@
+# AbRdfSuite.Ariadne
+
+Ariadne is an entity and link layer over SPARQL 1.1 triple stores. Define entity types, link types and attributes, create and change data, and search it as tables or networks. All store access goes through the SPARQL 1.1 Protocol, so any conforming store works, for example Apache Jena Fuseki or Oxigraph. It can also run in process on dotNetRDF.
+
+The package also contains the EQL (Entity Query Language) parser and its translator to SPARQL.
+
+## Install
+
+```text
+dotnet add package AbRdfSuite.Ariadne --prerelease
+```
+
+Targets `net10.0` and `net11.0`. The package is pre-1.0: the public API can still change between `0.x` releases.
+
+## Example
+
+```csharp
+using AbRdfSuite.Ariadne.Connectors;
+
+using var http = new HttpClient();
+IStoreConnector store = new SparqlHttpConnector(http,
+    new Uri("http://localhost:3030/ds/sparql"),
+    new Uri("http://localhost:3030/ds/update"));
+var result = await store.QueryAsync("SELECT * WHERE { ?s ?p ?o } LIMIT 10");
+```
+
+## Links
+
+- [Repository](https://github.com/aurora7795/ab-rdf-suite-public) with the full API outline in `docs/api-outline.md` and the EQL grammar in `docs/eql-grammar.md`
+- Licence: MIT

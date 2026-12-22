@@ -1,0 +1,1 @@
+DELETE ENTITY Person WHERE name = 'Ada Lovelace';

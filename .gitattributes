@@ -1,0 +1,17 @@
+*.sln text eol=crlf
+*.cs text diff=csharp
+*.fs text
+*.dll binary
+*.exe binary
+*.png binary
+*.ico binary
+
+# Golden files are byte-exact parser output; never convert line endings
+tests/golden/inputs/* -text
+tests/golden/outputs/* -text
+# New solution: LF everywhere so dotnet format passes on every OS.
+src/** text eol=lf
+tests/AbRdfSuite.*/** text eol=lf
+*.slnx text eol=lf
+global.json text eol=lf
+Directory.*.props text eol=lf

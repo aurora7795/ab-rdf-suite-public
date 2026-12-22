@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>AbRdfSuite.AppCore</RootNamespace>
+    <Description>UI-agnostic application layer (view-models and services) shared by the AB RDF Suite clients.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AbRdfSuite.AppCore.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Msagl" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AbRdfSuite.Ariadne\AbRdfSuite.Ariadne.csproj" />
+  </ItemGroup>
+</Project>

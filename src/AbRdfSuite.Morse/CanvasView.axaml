@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:local="using:AbRdfSuite.Morse"
+             x:Class="AbRdfSuite.Morse.CanvasView"
+             x:DataType="core:EntityCanvasViewModel">
+  <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="200,6,*,6,230" Margin="8">
+    <WrapPanel Grid.ColumnSpan="5" Margin="0,0,0,6">
+      <Button x:Name="RefreshButton" Content="Refresh" Margin="0,0,6,0" />
+      <Button x:Name="AddButton" Content="Add entity" Margin="0,0,6,0" />
+      <ToggleButton x:Name="LinkModeButton" Content="Link mode" Margin="0,0,6,0" ToolTip.Tip="Drag from one entity to another to link them" />
+      <Button x:Name="EditButton" Content="Edit" Margin="0,0,6,0" />
+      <Button x:Name="ExpandButton" Content="Expand" Margin="0,0,6,0" />
+      <Button x:Name="DeleteButton" Content="Delete" Margin="0,0,6,0" />
+      <Button x:Name="LayoutButton" Content="Layout" Margin="0,0,6,0" />
+      <Button x:Name="ClearButton" Content="Clear canvas" Margin="0,0,16,0" />
+      <Button x:Name="OpenViewButton" Content="Open view…" Margin="0,0,6,0" />
+      <Button x:Name="SaveViewButton" Content="Save view" Margin="0,0,6,0" />
+      <Button x:Name="SaveViewAsButton" Content="Save view as…" Margin="0,0,6,0" />
+      <ComboBox x:Name="RecentBox" Width="220" PlaceholderText="Recent views" Margin="0,0,6,0">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="local:RecentView">
+            <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Path}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button x:Name="ExportButton" Content="Export ▾" Margin="0,0,6,0">
+        <Button.Flyout>
+          <MenuFlyout>
+            <MenuItem x:Name="ExportPngItem" Header="Picture (PNG)…" />
+            <MenuItem x:Name="ExportSvgItem" Header="Picture (SVG)…" />
+            <MenuItem x:Name="ExportTriplesItem" Header="Statements (N-Triples or CSV)…" />
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+      <TextBlock x:Name="ViewNameText" VerticalAlignment="Center" Opacity="0.7" />
+    </WrapPanel>
+
+    <DockPanel Grid.Row="1" Grid.Column="0">
+      <TextBlock DockPanel.Dock="Top" Text="Entity types" FontWeight="SemiBold" Margin="0,0,0,4" />
+      <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
+        <Button x:Name="SetImageButton" Content="Set image…" HorizontalAlignment="Stretch" />
+        <Button x:Name="ClearImageButton" Content="Remove image" HorizontalAlignment="Stretch" />
+      </StackPanel>
+      <ListBox x:Name="PaletteList" ItemsSource="{Binding Palette}" SelectedItem="{Binding SelectedType}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="core:EntityTypeInfo">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Grid Width="24" Height="24">
+                <Border CornerRadius="4" Background="{Binding ., Converter={x:Static local:CanvasConverters.Swatch}}" />
+                <Image Source="{Binding ., Converter={x:Static local:CanvasConverters.Picture}}" />
+              </Grid>
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+    <GridSplitter Grid.Row="1" Grid.Column="1" />
+
+    <ScrollViewer x:Name="Scroller" Grid.Row="1" Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#10808080">
+      <Grid>
+        <Canvas x:Name="Surface" Focusable="True" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" Opacity="0.5" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Text="Drag an entity type from the palette onto the canvas, or double-click one.&#10;Demo data: choose Recent views, then demo.morseview.json." />
+      </Grid>
+    </ScrollViewer>
+    <GridSplitter Grid.Row="1" Grid.Column="3" />
+
+    <ScrollViewer Grid.Row="1" Grid.Column="4">
+      <StackPanel Spacing="4" Margin="4">
+        <TextBlock Text="Properties" FontWeight="SemiBold" />
+        <TextBlock x:Name="PropertiesTitle" FontSize="15" TextWrapping="Wrap" />
+        <TextBlock x:Name="PropertiesType" Opacity="0.7" />
+        <ItemsControl x:Name="PropertiesList" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <TextBlock x:Name="StatusText" Grid.Row="2" Grid.ColumnSpan="5" Margin="0,6,0,0" Text="{Binding Status}" />
+  </Grid>
+</UserControl>

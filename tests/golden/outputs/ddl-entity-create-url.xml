@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8" ?><EntityDefinition><CreateEntityType><EntityTypeUrl>http://example.org/ns#Company</EntityTypeUrl><EntityAttributes><EntityAttribute name="http://example.org/ns#title" dataType="string"/><EntityAttribute name="score" dataType="double"/><EntityAttribute name="rating" dataType="float"/></EntityAttributes></CreateEntityType></EntityDefinition>

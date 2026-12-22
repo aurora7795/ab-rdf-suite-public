@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8" ?><EntityDefinition><CreateEntityType><EntityTypeUrl>Person</EntityTypeUrl><EntityAttributes><EntityAttribute name="name" dataType="string"/><EntityAttribute name="age" dataType="integer"/><EntityAttribute name="born" dataType="dateTime"/></EntityAttributes></CreateEntityType></EntityDefinition>

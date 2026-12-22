@@ -1,0 +1,1 @@
+CREATE ENTITY Person (name 'Ada Lovelace', height 1.65);

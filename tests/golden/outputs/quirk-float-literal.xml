@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8" ?><EntityManipulation><CreateEntity><EntityTypeUrl>Person</EntityTypeUrl><EntityAttributes><EntityAttribute name="name" value="'Ada Lovelace'"/><EntityAttribute name="height" value="1.65"/></EntityAttributes></CreateEntity></EntityManipulation>

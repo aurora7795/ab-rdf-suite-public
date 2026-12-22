@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  markdown-lint:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v19
+        with:
+          globs: |
+            README.md
+            CONTRIBUTING.md
+            docs/**/*.md
+
+  licence-check:
+    name: Licence allowlist (nuget-license)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore AbRdfSuite.slnx
+      - name: Install nuget-license
+        run: dotnet tool install --global nuget-license --version 4.0.21
+      - name: Check THIRD_PARTY_NOTICES.md is up to date
+        run: scripts/generate-third-party-notices.sh --check
+      - name: Check licences of all packages, direct and transitive
+        run: nuget-license -i AbRdfSuite.slnx -t -a licenses/allowed-licenses.json -override licenses/overrides.json -o Table
+
+  build-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore AbRdfSuite.slnx
+      - name: Build
+        run: dotnet build AbRdfSuite.slnx --no-restore -c Release
+      - name: Test
+        env:
+          # Only the Linux runner has Docker with Linux containers; the others skip the live store tests.
+          ABRDF_TESTCONTAINERS: ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }}
+        run: dotnet test AbRdfSuite.slnx --no-build -c Release --logger "trx;LogFileName=results.trx"
+      - name: Format check
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet format AbRdfSuite.slnx --verify-no-changes --no-restore

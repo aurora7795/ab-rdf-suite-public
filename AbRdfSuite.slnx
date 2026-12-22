@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AbRdfSuite.AppCore/AbRdfSuite.AppCore.csproj" />
+    <Project Path="src/AbRdfSuite.Ariadne/AbRdfSuite.Ariadne.csproj" />
+    <Project Path="src/AbRdfSuite.Morse/AbRdfSuite.Morse.csproj" />
+    <Project Path="src/AbRdfSuite.RobinSparql/AbRdfSuite.RobinSparql.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AbRdfSuite.AppCore.Tests/AbRdfSuite.AppCore.Tests.csproj" />
+    <Project Path="tests/AbRdfSuite.Ariadne.Tests/AbRdfSuite.Ariadne.Tests.csproj" />
+    <Project Path="tests/AbRdfSuite.Morse.Tests/AbRdfSuite.Morse.Tests.csproj" />
+    <Project Path="tests/AbRdfSuite.RobinSparql.Tests/AbRdfSuite.RobinSparql.Tests.csproj" />
+  </Folder>
+</Solution>

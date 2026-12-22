@@ -1,0 +1,39 @@
+# Backend stores for development and live checks: Apache Jena Fuseki (main store) and Oxigraph (second store).
+# No authentication: run this on a trusted network only. Data lives in named volumes and survives `docker compose down`.
+#
+#   docker compose -f docker/docker-compose.yml up -d
+#   docker/seed.sh http://localhost:3030 http://localhost:7879
+#
+# Endpoints (host ports are overridable, see docs/backend.md):
+#   Fuseki    query  http://HOST:3030/ds/sparql   update http://HOST:3030/ds/update   graph store http://HOST:3030/ds/data
+#   Oxigraph  query  http://HOST:7879/query       update http://HOST:7879/update      graph store http://HOST:7879/store
+name: abrdf
+
+services:
+  fuseki:
+    image: secoresearch/fuseki:6.4.0
+    container_name: abrdf-fuseki
+    restart: unless-stopped
+    ports:
+      - "${FUSEKI_PORT:-3030}:3030"
+    environment:
+      JAVA_OPTIONS: "-Xmx1g"
+    volumes:
+      - fuseki-databases:/fuseki-base/databases
+      - ./fuseki/ds.ttl:/fuseki-base/configuration/assembler.ttl:ro
+
+  oxigraph:
+    image: ghcr.io/oxigraph/oxigraph:0.5.14
+    container_name: abrdf-oxigraph
+    restart: unless-stopped
+    ports:
+      - "${OXIGRAPH_PORT:-7879}:7878"
+    command: ["serve", "--location", "/data", "--bind", "0.0.0.0:7878"]
+    volumes:
+      - oxigraph-data:/data
+
+volumes:
+  fuseki-databases:
+    name: abrdf-fuseki-databases
+  oxigraph-data:
+    name: abrdf-oxigraph-data

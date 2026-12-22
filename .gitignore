@@ -1,0 +1,56 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x86/
+x64/
+packages/
+*.pdb
+*.cache
+*.tlog
+*.log
+TestResults/
+# VS / user state
+.vs/
+*.suo
+*.user
+*.userosscache
+*.vspscc
+*.vssscc
+*.sdf
+*.opensdf
+*.ncb
+*.ipch
+_ReSharper*/
+*.nupkg
+# OS junk / macOS resource forks
+.DS_Store
+._*
+Thumbs.db
+# Archives and installers
+*.rar
+*.zip
+*.msi
+# Keys and secrets
+*.pfx
+*.snk
+*.pem
+*.key
+.env
+# IDEs and tooling
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.DotSettings.user
+node_modules/
+# New-solution build and test output
+artifacts/
+coverage/
+*.trx
+# Local secrets and connection overrides (never commit)
+secrets.json
+appsettings.*.local.json
+*.local.morse
+.env.*

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "EQL",
+  "scopeName": "source.eql",
+  "patterns": [
+    { "include": "#strings" },
+    { "include": "#urls" },
+    { "include": "#numbers" },
+    { "include": "#types" },
+    { "include": "#keywords" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "strings": {
+      "name": "string.quoted.single.eql",
+      "match": "'[^']*'"
+    },
+    "urls": {
+      "name": "string.other.url.eql",
+      "match": "http://[A-Za-z][A-Za-z0-9/.#_-]*"
+    },
+    "numbers": {
+      "name": "constant.numeric.eql",
+      "match": "-?\\b[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?\\b"
+    },
+    "types": {
+      "name": "support.type.eql",
+      "match": "\\b(?:STRING|INTEGER|DECIMAL|FLOAT|DOUBLE|BOOLEAN|DATETIME|DATE|UID|string|integer|decimal|float|double|boolean|datetime|date|uid)\\b"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.eql",
+          "match": "\\b(?:CREATE|ALTER|UPDATE|DELETE|SELECT|DESCRIBE|DESC|LIST|BEGIN|END|COMMIT|ROLLBACK|SET|create|alter|update|delete|select|describe|desc|list|begin|end|commit|rollback|set)\\b"
+        },
+        {
+          "name": "keyword.other.eql",
+          "match": "\\b(?:ADDATTRIBUTES|ADDDOMAIN|ADDRANGE|ALIAS|ALL_ENTITY_TYPES|ALL_LINK_TYPES|ALTER|AND|AS|ATTRIBUTE|ATTRIBUTEDATATYPECHANGE|BEGIN|BETWEEN|BOOLEAN|COMMIT|CREATE|DATE|DATETIME|DECIMAL|DELETE|DIRECTIONAL|DIRECTIONAL_LINK|DIRECTIONAL_LINK_TYPE|DOUBLE|DROPATTRIBUTES|DROPDOMAIN|DROPRANGE|ELASTICLINKFROM|ELASTICLINKTO|ELASTIC_LINK|END|ENTITY|ENTITY_TYPE|ERROR|FLOAT|FROM|HOPS|IN|INTEGER|IS|LIKE|LINK|LINKDIRECTION|LINKFROM|LINKTO|LINK_TYPE|LIST|MODIFYATTRIBUTES|MODIFY_DIRECTIONALITY|NAME_SPACE|NETWORK|NEW_LINKFROM|NEW_LINKNAME|NEW_LINKTO|NO|NON_DIRECTIONAL|NON_DIRECTIONAL_LINK|NON_DIRECTIONAL_LINK_TYPE|NOT|OR|QUERYAS|RENAMETO|ROLLBACK|SELECT|SET|SOUNDSLIKE|STRING|SUBCLASSOF|SUBPROPERTYOF|TO|TRANSACTION|TRANSACTION_END|TRANSACTION_START|UID|UPDATE|WARNING|WHERE|WITHIN|YES|addattributes|adddomain|addrange|alias|all_entity_types|all_link_types|alter|and|as|attribute|attributedatatypechange|begin|between|boolean|commit|create|date|datetime|decimal|delete|directional|directional_link|directional_link_type|double|dropattributes|dropdomain|droprange|elasticlinkfrom|elasticlinkto|elastic_link|end|entity|entity_type|error|float|from|hops|in|integer|is|like|link|linkdirection|linkfrom|linkto|link_type|list|modifyattributes|modify_directionality|name_space|network|new_linkfrom|new_linkname|new_linkto|no|non_directional|non_directional_link|non_directional_link_type|not|or|queryas|renameto|rollback|select|set|soundslike|string|subclassof|subpropertyof|to|transaction|transaction_end|transaction_start|uid|update|warning|where|within|yes)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.eql",
+      "match": "<=|>=|<>|!=|=|<|>|\\*|\\+|-|/|%"
+    }
+  }
+}

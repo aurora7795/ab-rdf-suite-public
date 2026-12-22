@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:AbRdfSuite.AppCore"
+             x:Class="AbRdfSuite.Morse.GraphView"
+             x:DataType="core:GraphExplorer">
+  <Grid ColumnDefinitions="200,6,*">
+    <DockPanel Margin="4">
+      <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
+        <Button x:Name="ExpandButton" Content="Expand selected" HorizontalAlignment="Stretch" />
+        <Button x:Name="ShowAllButton" Content="Show all" HorizontalAlignment="Stretch" />
+        <Button x:Name="ResetButton" Content="Reset" HorizontalAlignment="Stretch" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock x:Name="CountText" FontWeight="SemiBold" />
+        <TextBlock Text="Link types" Opacity="0.7" />
+        <ItemsControl x:Name="FilterList" ItemsSource="{Binding LinkTypes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="core:LinkFilter">
+              <CheckBox Content="{Binding Name}" IsChecked="{Binding IsEnabled}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DockPanel>
+    <GridSplitter Grid.Column="1" />
+    <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      <Canvas x:Name="Surface" Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top" />
+    </ScrollViewer>
+  </Grid>
+</UserControl>

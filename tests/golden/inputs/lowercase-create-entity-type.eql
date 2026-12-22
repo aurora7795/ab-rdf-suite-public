@@ -1,0 +1,1 @@
+create entity_type Person (name string, age integer);

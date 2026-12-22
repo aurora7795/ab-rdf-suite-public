@@ -1,0 +1,88 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Fixed
+
+- Morse: the Reports tab says which entity is selected, keeps its buttons disabled until one is, says when nothing is found, and re-runs the last report when you select another entity on the Canvas (#162).
+- Morse: the entity and link dialogs have a fixed, sensible size, are never maximised, scroll when long and open centred on the main window; on Windows the edit dialog had opened full size and hidden the main window (#158).
+- Morse: text on canvas boxes and graph boxes follows the light or dark theme, and EQL highlighting is readable in dark mode (#151).
+- Morse: editing an entity's name updates its label when the label was made from the name; the canvas stays at the top left when it is smaller than its pane; the view name is shown when a view is saved; the Recent views list shows file names; the empty canvas says how to add entities; choosing Demo opens the demo view when you connect.
+- The Morse and RobinSPARQL UI tests reported success whatever happened inside them; they now fail when an assertion fails (and Morse's draw with Skia, so PNG export and screenshots are real).
+- The canvas layout leaves room for the boxes as drawn, so they no longer overlap.
+
+### Added
+
+- ADR 0007: the suite stays one repository, Ariadne ships as a NuGet package from it, with the criteria for splitting later and a clean new repository for the public launch (#139).
+- Ariadne is a NuGet package, `AbRdfSuite.Ariadne`, targeting `net10.0` and `net11.0`, with a package readme, Source Link, symbol package (`snupkg`) and package validation. Projects are not packable unless they opt in; AppCore, the clients and the tests stay unpackaged. `Microsoft.Extensions.Logging.Abstractions` is now an explicit dependency (ADR 0008, #140).
+- RobinSPARQL: several editors in tabs, each with its own text, syntax, connection and result, and a Connections list with New editor (or double-click a connection). Open tabs and their text come back at the next start (#122).
+- Morse: right-click the empty background of the Canvas to lay the graph out automatically (#156).
+- Morse: the Search tab is a pattern you draw. Drag entity types from the palette onto it as boxes, join them with arrows (directional, non-directional, elastic), set conditions in the form below, and run it as a network search; the form stays as another view of the same pattern (#154, replaces the form-only search of #116).
+- Morse: drag an entity type from the palette onto the canvas to add an entity where it is dropped (#150).
+- `docs/running.md`: how to run Morse and RobinSPARQL from source or from a published zip, on Windows first.
+- Demo mode: `samples/demo.nq` (a small company network) with a saved canvas view, a Demo button in Morse that opens them with no server, step-by-step instructions in `docs/demo.md`, and a test that every tab works on the committed sample (#147).
+- Morse: export the canvas as a PNG or SVG picture, and the statements about its entities as N-Triples or CSV (#118). The animated GIF export and print of the legacy client are dropped on purpose.
+- Morse: a Search tab to build network searches in a form (entities, conditions, directional, non-directional and elastic links), see the EQL it makes, pick a network from the results, and add networks to the canvas (#116). Morse: a Reports tab for what the selected entity owns and who owns it, drawn as a graph and addable to the canvas (#117).
+- Morse: save, open and recent views (a JSON file of the entities on the canvas and where they sit; links are read from the store when it opens) (#115). Morse: a local file as the store, with no server (#119). Backed by `ViewFile`, `RecentFiles` and a file form of `ConnectionProfile` in `AppCore`.
+- Morse Canvas tab: a palette of entity types with colours and optional pictures, entities as draggable boxes, links drawn in link mode, dialogs to add and edit entities and choose a link type, expand, delete, layout and a properties panel (#112, #113, #114). Backed by `EntityCanvasViewModel`, `EntityFormViewModel` and `TypeImageStore` in `AppCore`. Replaces the empty Network placeholder tab.
+- Morse graph view for network search results: boxes and labelled arrows laid out with MSAGL, select, expand a node, show all, and switch link types on and off (#42). Backed by `GraphExplorer` in `AppCore`.
+- Morse Types tab: list, create, change and delete entity types (with attributes and a parent) and link types (direction, from and to) through the Ariadne DDL services (#41). Backed by `SchemaEditor` and `SchemaEditorViewModel` in `AppCore`.
+- `editors/vscode-eql`: a TextMate grammar and minimal VS Code extension for `.eql` files, with a sample of every valid golden statement (#35).
+
+- Tests that run every golden EQL statement through the whole path and parse each generated SPARQL query and update with dotNetRDF, in memory and on Fuseki and Oxigraph (#32).
+
+- `docs/testing.md`: test fixtures, what covers what, and how the legacy `AriadneUnitTests` map onto the new tests (#21, #22, #23).
+
+- `docs/connecting-stores.md`: how to connect Fuseki, Oxigraph, GraphDB and Virtuoso over the SPARQL Protocol, linked from the README (#61).
+- Live test: wildcard network search on Fuseki and Oxigraph, showing no reasoner is needed (#62).
+
+- The client live tests in `AppCore.Tests` use the same Fuseki and Oxigraph containers, so no live test is skipped in the Linux CI job (#104). Their closed-port check now uses `127.0.0.1` instead of a LAN address.
+
+- Live store tests start Fuseki and Oxigraph in Docker with Testcontainers when Docker is available, so `dotnet test` needs only Docker; CI runs them on the Linux runner against both stores. Environment variables still take precedence (#20, #25).
+
+- `docs/api-outline.md`: outline of the public API of `AbRdfSuite.Ariadne` (#15).
+- Logging test showing the connector logs through `Microsoft.Extensions.Logging` (#18).
+
+- Morse EQL tab: script editor with EQL highlighting, Run, Check syntax, Cancel, a result per statement (table, message or description), the SPARQL generated for each statement, and a problems list with line and column (#40). Backed by `EqlConsole` and `EqlConsoleViewModel` in `AppCore`.
+- `docker/docker-compose.yml`: Fuseki 6.4 (TDB2, persistent) and Oxigraph 0.5 with a seed script and test dataset; deployed on the Intel NUC. See `docs/backend.md`.
+- Live tests (skipped unless `ABRDF_LIVE_FUSEKI` or `ABRDF_LIVE_OXIGRAPH` is set) for the connector, the Ariadne EQL path and the client logic, passing on both stores.
+- `AbRdfSuite.Morse`: Avalonia shell with a connection manager (create, edit, delete, test, connect) and placeholder tabs for the EQL, type and network views (#39).
+- Credentials without plaintext secrets: `ICredentialStore` with environment-variable, in-memory and chained stores, and HTTP Basic authentication from them; see `docs/credentials.md` (#19, partly).
+- `ConnectionProfile` gained `Username` and `AriadneNamespace`.
+- RobinSPARQL on Avalonia: saved connections (JSON workspace file, no secrets), editor syntax choice, Cancel, query history and Copy as CSV (#95).
+- `docs/manual_testing.md`: checks that need a real store or display.
+- ADR 0006: Avalonia is the client technology (#37).
+- `AbRdfSuite.AppCore`: UI-free connection profiles, `QueryWorkbench`, `WorkbenchViewModel` and `GraphLayout` (Microsoft.Msagl, MIT).
+- `AbRdfSuite.RobinSparql`: spike of RobinSPARQL on Avalonia with AvaloniaEdit and the legacy `.xshd` highlighting, a results grid and headless UI tests (#38).
+- Dependabot configuration for NuGet and GitHub Actions, weekly (#71).
+- `THIRD_PARTY_NOTICES.md`, generated by `scripts/generate-third-party-notices.sh` and checked in CI (#57).
+- CI job `licence-check`: `nuget-license` fails on any package outside the OSI allowlist in `licenses/allowed-licenses.json`, with reviewed overrides in `licenses/overrides.json` (#56).
+- `EqlParser`, `EqlTranslator` and `EqlSyntaxException`: a hand-written EQL parser that reproduces the legacy parser's XML for all 46 golden cases, with line and column in errors and a few deliberate fixes (decimal literals, chained queries, link lists). `AriadneSession` runs EQL with it. See ADR 0005 and `docs/eql-grammar.md` (#28, #29, #30, #31, #34, #88).
+- `AriadneOperator.NotEquality`, for `NOT =` in searches.
+- `NetworkSearchService`: network search over `IStoreConnector` (fixed and elastic links, non-directional links, attribute conditions), replacing the legacy `NetworkSearchEngine`, `SeElasticProcessor`, `SeNonDirectionalProcessor` and the generated lexer. Network search XML (EQL form and the older `MorseEntity` form) runs through `AriadneXmlExecutor` (#78). See ADR 0004 for the differences from the legacy engine.
+- `AriadneXmlExecutor`, `AriadneSession`, `IEqlTranslator` and `EqlStatements`: run the legacy Ariadne XML (DDL, DML, describe, tabular search) and EQL scripts, with transactions held per session instead of in statics (#73). See ADR 0004.
+- `LocalStoreConnector`: an `IStoreConnector` over an in-process quad store, optionally persisted to an N-Quads file, for offline use, demos and tests. It replaces the legacy `CsvFileDbConnector`, which despite its name held N-Triples (#80).
+- `StoreTransaction`: buffered transactions over the SPARQL Protocol (commit sends the updates as one request, rollback discards them), and `ReportService` with owned and owner reports that terminate on cycles; semantics documented in `docs/ddl-port-notes.md` (#79).
+- `TabularSearchService`: builds and runs tabular searches (one row per entity) from a `SimpleSearchQuery`, with typed comparisons, escaped values and results as `QueryResult`; snapshot and behaviour tests included (#77). Differences from the legacy engine are in `docs/ddl-port-notes.md`.
+- `DescribeService` and `DescribeXml`: read entity types, link types and attribute types back as model objects and render them in the legacy XML shapes, with snapshot tests (#76).
+- `DmlService`: async DML for entities, attribute values and links over `IStoreConnector`, with domain and range checks, duplicate-link detection (including symmetric link types) and tests that run every generated update through a real SPARQL 1.1 engine. Differences from the legacy engine are in `docs/ddl-port-notes.md` (#75).
+- `DdlService`: async DDL for entity types, link types and attribute types over `IStoreConnector` (create, delete, rename, alter, bind and unbind), with tests that run every generated update through a real SPARQL 1.1 engine. Behaviour changes from the legacy engine are listed in `docs/ddl-port-notes.md` (#74).
+- Ariadne model classes (`AriadneEntity`, `AriadneEntityType`, `AriadneAttributeType`, `AriadneLink`, `AriadneLinkType`, `AriadneEntityAttribute`, search query and filter types, `SemanticUri`, `AriadneOperator`) and exception types (`AriadneGeneralException` and five subclasses) in `AbRdfSuite.Ariadne`, with nullable annotations, argument validation, message text and unit tests (#72). The legacy `triple` class is covered by `Sparql.Triple`; `AriadneSearchLink` moves with the network search port (#78).
+- Async SPARQL-over-HTTP connector layer on dotNetRDF, and SPARQL 1.1 term and Update builders with IRI helpers (#73).
+- Golden files for the legacy EQL parser: 46 inputs and the exact XML or error each produces, with a `GoldenRunner` to regenerate and verify them, in `tests/golden/` (#11).
+- ADR 0002 recording the canonical source tree decision and what was dropped (#4).
+
+### Changed
+
+- The new solution now targets net11.0 with the .NET 11 SDK (ADR 0003).
+- AriadneEngine.csproj now references the committed dlls/NLog.dll via a HintPath, so MasterProject.sln builds again (#10).
+- Replaced internal hostnames, TFS server names, AD usernames and a machine name in config, test sources, solution files and docs with placeholders such as `localhost` and `example.org`; `DefaultConnections.morse` is now a single sample connection (#3).
+
+### Removed
+
+- `AriadneInfo` placeholder and its smoke test, superseded by the real library and its tests.
+

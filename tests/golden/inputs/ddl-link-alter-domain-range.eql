@@ -1,0 +1,1 @@
+ALTER LINK_TYPE worksfor ADDDOMAIN Employee, DROPRANGE Company;

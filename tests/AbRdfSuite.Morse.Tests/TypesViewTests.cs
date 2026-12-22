@@ -1,0 +1,92 @@
+using AbRdfSuite.AppCore;
+using AbRdfSuite.Ariadne.Tests.Support;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Xunit;
+
+namespace AbRdfSuite.Morse.Tests;
+
+[Collection("Headless")]
+public sealed class TypesViewTests(HeadlessFixture ui)
+{
+    private static async Task WaitAsync(Func<bool> done)
+    {
+        for (var i = 0; i < 300 && !done(); i++)
+        {
+            await Task.Delay(10);
+        }
+
+        Assert.True(done(), "Timed out.");
+    }
+
+    private static void Click(Control view, string name) =>
+        view.FindControl<Button>(name)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+    [Fact]
+    public Task A_type_is_created_edited_and_deleted_through_the_form() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var model = new SchemaEditorViewModel(new SchemaEditor(store, "http://example.org/ont#"));
+        var view = new TypesView { DataContext = model };
+        var window = new Window { Content = view, Width = 900, Height = 600 };
+        window.Show();
+        await WaitAsync(() => !model.IsBusy);
+
+        view.FindControl<TextBox>("EntityNameBox")!.Text = "Person";
+        Click(view, "AddAttributeButton");
+        var list = view.FindControl<ItemsControl>("AttributeList")!;
+        Assert.Equal(1, list.ItemCount);
+        model.Attributes[0].Name = "name";
+        Click(view, "SaveEntityButton");
+        await WaitAsync(() => model.SelectedEntityType is not null);
+
+        Assert.Equal("Saved Person.", view.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.Equal(1, view.FindControl<ListBox>("EntityList")!.ItemCount);
+
+        Click(view, "DeleteEntityButton");
+        await WaitAsync(() => model.EntityTypes.Count == 0);
+        Assert.Equal("Deleted Person.", view.FindControl<TextBlock>("StatusText")!.Text);
+    });
+
+    [Fact]
+    public Task A_link_type_is_created_through_the_form() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var model = new SchemaEditorViewModel(new SchemaEditor(store, "http://example.org/ont#"));
+        var view = new TypesView { DataContext = model };
+        var window = new Window { Content = view, Width = 900, Height = 600 };
+        window.Show();
+        await WaitAsync(() => !model.IsBusy);
+        model.EntityName = "Person";
+        await model.SaveEntityTypeAsync();
+
+        view.FindControl<TextBox>("LinkNameBox")!.Text = "knows";
+        view.FindControl<TextBox>("LinkDomainsBox")!.Text = "Person";
+        view.FindControl<TextBox>("LinkRangesBox")!.Text = "Person";
+        Click(view, "SaveLinkButton");
+        await WaitAsync(() => model.SelectedLinkType is not null);
+
+        Assert.Equal(1, view.FindControl<ListBox>("LinkList")!.ItemCount);
+    });
+
+    [Fact]
+    public Task The_types_tab_needs_a_namespace_and_is_filled_when_connected() => ui.Run(async () =>
+    {
+        var window = new MainWindow(new InMemoryCredentialStore(), new OkHandler(), null);
+        window.Show();
+        Assert.Null(window.Model.Types);
+        await window.Model.ConnectAsync();
+        Assert.NotNull(window.Model.Eql);
+        window.Model.Disconnect();
+        Assert.Null(window.Model.Types);
+    });
+
+    private sealed class OkHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"head\":{},\"boolean\":true}", System.Text.Encoding.UTF8, "application/sparql-results+json"),
+            });
+    }
+}

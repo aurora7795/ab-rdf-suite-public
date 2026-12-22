@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ae="using:AvaloniaEdit"
+             xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:local="using:AbRdfSuite.Morse"
+             x:Class="AbRdfSuite.Morse.EqlView"
+             x:DataType="core:EqlConsoleViewModel">
+  <Grid RowDefinitions="Auto,*,6,*" Margin="8">
+    <DockPanel Grid.Row="0" Margin="0,0,0,6">
+      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6">
+        <Button x:Name="RunButton" Content="Run" IsEnabled="{Binding !IsRunning}" />
+        <Button x:Name="CheckButton" Content="Check syntax" />
+        <Button x:Name="CancelButton" Content="Cancel" IsEnabled="{Binding IsRunning}" />
+      </StackPanel>
+      <TextBlock x:Name="StatusText" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding Status}" />
+    </DockPanel>
+
+    <ae:TextEditor x:Name="Editor" Grid.Row="1" FontFamily="Menlo,Consolas,monospace" ShowLineNumbers="True" />
+    <GridSplitter Grid.Row="2" />
+
+    <TabControl Grid.Row="3">
+      <TabItem Header="Results">
+        <Grid ColumnDefinitions="300,6,*">
+          <ListBox x:Name="OutcomeList" Grid.Column="0" ItemsSource="{Binding Outcomes}" SelectedItem="{Binding Selected}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="core:EqlOutcome">
+                <StackPanel>
+                  <TextBlock Text="{Binding Statement}" TextTrimming="CharacterEllipsis" FontFamily="Menlo,Consolas,monospace" FontSize="11" />
+                  <TextBlock Text="{Binding Kind}" Opacity="0.6" FontSize="11" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <GridSplitter Grid.Column="1" />
+          <Grid Grid.Column="2">
+            <DataGrid x:Name="ResultsGrid" IsReadOnly="True" AutoGenerateColumns="False" />
+            <ScrollViewer x:Name="MessageScroll" IsVisible="False">
+              <TextBox x:Name="MessageText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Menlo,Consolas,monospace" />
+            </ScrollViewer>
+          </Grid>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Graph" IsVisible="{Binding Graph, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <ContentControl x:Name="GraphHost" Content="{Binding Graph}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+      </TabItem>
+      <TabItem Header="Generated SPARQL">
+        <TextBox x:Name="SparqlText" IsReadOnly="True" AcceptsReturn="True" FontFamily="Menlo,Consolas,monospace" Text="{Binding GeneratedSparql, Mode=OneWay}" />
+      </TabItem>
+      <TabItem Header="Problems">
+        <ListBox x:Name="ProblemList" ItemsSource="{Binding Problems}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="core:EqlDiagnostic">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Line}" FontWeight="SemiBold" />
+                <TextBlock Text=":" />
+                <TextBlock Text="{Binding Column}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Message}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

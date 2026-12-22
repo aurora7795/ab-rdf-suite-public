@@ -1,0 +1,10 @@
+@prefix ex:   <http://example.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex:ada      a ex:Person ; rdfs:label "Ada Lovelace"  ; ex:born "1815-12-10"^^xsd:date ; ex:worksFor ex:engine .
+ex:charles  a ex:Person ; rdfs:label "Charles Babbage" ; ex:born "1791-12-26"^^xsd:date ; ex:worksFor ex:engine ; ex:knows ex:ada .
+ex:alan     a ex:Person ; rdfs:label "Alan Turing"   ; ex:born "1912-06-23"^^xsd:date ; ex:worksFor ex:bletchley .
+ex:grace    a ex:Person ; rdfs:label "Grace Hopper"  ; ex:born "1906-12-09"^^xsd:date ; ex:knows ex:alan .
+ex:engine     a ex:Organisation ; rdfs:label "Analytical Engine Project" .
+ex:bletchley  a ex:Organisation ; rdfs:label "Bletchley Park" .

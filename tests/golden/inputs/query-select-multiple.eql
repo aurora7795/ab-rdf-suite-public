@@ -1,0 +1,1 @@
+SELECT name FROM Person, SELECT title FROM Company;

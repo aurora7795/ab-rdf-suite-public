@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>AbRdfSuite.Morse</RootNamespace>
+    <Description>Morse on Avalonia: connection manager and application shell for Ariadne (#39).</Description>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AbRdfSuite.Morse.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AbRdfSuite.AppCore\AbRdfSuite.AppCore.csproj" />
+    <EmbeddedResource Include="Highlighting\*.xshd" />
+    <Content Include="..\..\samples\demo.*" Link="samples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

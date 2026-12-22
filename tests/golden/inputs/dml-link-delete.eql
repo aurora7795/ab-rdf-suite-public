@@ -1,0 +1,1 @@
+DELETE LINK worksfor LINKFROM p1, LINKTO c1;

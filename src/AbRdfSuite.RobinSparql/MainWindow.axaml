@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ae="using:AvaloniaEdit"
+        x:Class="AbRdfSuite.RobinSparql.MainWindow"
+        Title="RobinSPARQL" Width="1100" Height="760">
+  <DockPanel Margin="8">
+    <DockPanel DockPanel.Dock="Left" Width="190" Margin="0,0,8,0">
+      <TextBlock DockPanel.Dock="Top" Text="Connections" FontWeight="SemiBold" Margin="0,0,0,4" />
+      <Button x:Name="NewEditorButton" DockPanel.Dock="Bottom" Margin="0,6,0,0" HorizontalAlignment="Stretch" Content="New editor" />
+      <ListBox x:Name="ConnectionList" />
+    </DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+      <TabStrip x:Name="TabHeaders" />
+      <DockPanel>
+        <TextBlock Text="This tab uses" VerticalAlignment="Center" Width="80" />
+        <Button x:Name="DeleteButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Delete" />
+        <Button x:Name="SaveButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Save as" />
+        <TextBox x:Name="NameBox" DockPanel.Dock="Right" Width="160" Margin="6,0,0,0" PlaceholderText="Name" />
+        <ComboBox x:Name="ProfileBox" HorizontalAlignment="Stretch" />
+      </DockPanel>
+      <DockPanel>
+        <TextBlock Text="Query" VerticalAlignment="Center" Width="80" />
+        <TextBox x:Name="EndpointBox" PlaceholderText="SPARQL query endpoint, for example http://localhost:3030/ds/sparql" />
+      </DockPanel>
+      <DockPanel>
+        <TextBlock Text="Update" VerticalAlignment="Center" Width="80" />
+        <TextBox x:Name="UpdateEndpointBox" PlaceholderText="SPARQL update endpoint (blank: same as query)" />
+      </DockPanel>
+      <DockPanel>
+        <TextBlock Text="Syntax" VerticalAlignment="Center" Width="80" />
+        <Button x:Name="RunButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Run" />
+        <Button x:Name="CancelButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Cancel" IsEnabled="False" />
+        <ComboBox x:Name="HistoryBox" DockPanel.Dock="Right" Width="260" Margin="6,0,0,0" PlaceholderText="History" />
+        <ComboBox x:Name="SyntaxBox" Width="200" />
+      </DockPanel>
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <Button x:Name="CopyCsvButton" DockPanel.Dock="Right" Content="Copy as CSV" IsEnabled="False" />
+      <TextBlock x:Name="StatusText" VerticalAlignment="Center" />
+    </DockPanel>
+    <Grid RowDefinitions="*,6,*">
+      <ae:TextEditor x:Name="Editor" Grid.Row="0" FontFamily="Menlo,Consolas,monospace" ShowLineNumbers="True" />
+      <GridSplitter Grid.Row="1" />
+      <DataGrid x:Name="ResultsGrid" Grid.Row="2" IsReadOnly="True" AutoGenerateColumns="False" />
+    </Grid>
+  </DockPanel>
+</Window>

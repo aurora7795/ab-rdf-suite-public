@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:local="using:AbRdfSuite.Morse"
+             x:Class="AbRdfSuite.Morse.SearchView"
+             x:DataType="core:SearchBuilderViewModel">
+  <Grid ColumnDefinitions="720,6,*">
+    <DockPanel Margin="4">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
+        <Button x:Name="AddEntityButton" Content="Add entity (any type)" />
+        <Button x:Name="AddLinkButton" Content="Add link" />
+        <Button x:Name="SearchButton" Content="Search" FontWeight="SemiBold" />
+        <Button x:Name="AddToCanvasButton" Content="Add to canvas" />
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,4,0,0" />
+      <TextBox DockPanel.Dock="Bottom" x:Name="EqlBox" Text="{Binding Eql}" IsReadOnly="True" TextWrapping="Wrap" Height="70" PlaceholderText="The EQL for this search appears here after Search" Margin="0,4,0,0" />
+      <Grid RowDefinitions="2*,4,*">
+      <local:PatternView Grid.Row="0" Margin="0,6,0,0" />
+      <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" />
+      <ScrollViewer Grid.Row="2">
+        <StackPanel Spacing="8" Margin="0,6,0,0">
+          <TextBlock Text="The same pattern as a form" FontWeight="SemiBold" Opacity="0.7" />
+          <TextBlock Text="Entities" FontWeight="SemiBold" />
+          <ItemsControl x:Name="EntityList" ItemsSource="{Binding Entities}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="core:SearchEntityRow">
+                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="3" Padding="6" Margin="0,0,0,6">
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{Binding Alias}" FontWeight="Bold" VerticalAlignment="Center" Width="20" />
+                      <ComboBox Width="170" ItemsSource="{Binding $parent[UserControl].((core:SearchBuilderViewModel)DataContext).EntityTypes}" SelectedItem="{Binding EntityType}" />
+                      <Button Content="+ Condition" Click="OnAddCondition" />
+                      <Button Content="Remove" Click="OnRemoveEntity" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Conditions}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="core:SearchConditionRow">
+                          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,2">
+                            <TextBox Text="{Binding Attribute}" Width="110" PlaceholderText="attribute" />
+                            <ComboBox ItemsSource="{x:Static core:SearchConditionRow.Comparisons}" SelectedItem="{Binding Comparison}" Width="90" />
+                            <TextBox Text="{Binding Value}" Width="120" PlaceholderText="value" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="Links" FontWeight="SemiBold" />
+          <ItemsControl x:Name="LinkList" ItemsSource="{Binding Links}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="core:SearchLinkRow">
+                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,2">
+                  <TextBox Text="{Binding From}" Width="36" />
+                  <TextBlock Text="to" VerticalAlignment="Center" />
+                  <TextBox Text="{Binding To}" Width="36" />
+                  <ComboBox ItemsSource="{x:Static core:SearchLinkRow.Kinds}" SelectedItem="{Binding Kind}" Width="130" />
+                  <ComboBox ItemsSource="{Binding $parent[UserControl].((core:SearchBuilderViewModel)DataContext).LinkTypeNames}" SelectedItem="{Binding LinkType}" Width="110" />
+                  <NumericUpDown IsVisible="{Binding IsElastic}" Value="{Binding Hops}" Minimum="1" Maximum="6" Width="80" ToolTip.Tip="Most links an elastic link may chain" />
+                  <Button Content="Remove" Click="OnRemoveLink" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+      </Grid>
+    </DockPanel>
+    <GridSplitter Grid.Column="1" />
+    <DockPanel Grid.Column="2" Margin="4">
+      <ComboBox x:Name="NetworkBox" DockPanel.Dock="Top" ItemsSource="{Binding Networks}" SelectedItem="{Binding SelectedNetwork}" PlaceholderText="All networks together" HorizontalAlignment="Stretch" Margin="0,0,0,4">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="core:NetworkItem">
+            <TextBlock Text="{Binding Summary}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <ContentControl Content="{Binding Graph}">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
+    </DockPanel>
+  </Grid>
+</UserControl>

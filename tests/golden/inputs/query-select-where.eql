@@ -1,0 +1,1 @@
+SELECT name, age FROM Person WHERE age > 30, name LIKE 'A';

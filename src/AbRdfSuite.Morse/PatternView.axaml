@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:local="using:AbRdfSuite.Morse"
+             x:Class="AbRdfSuite.Morse.PatternView"
+             x:DataType="core:SearchBuilderViewModel">
+  <Grid ColumnDefinitions="130,4,*">
+    <DockPanel Margin="2">
+      <TextBlock DockPanel.Dock="Top" Text="Entity types" FontWeight="SemiBold" Margin="0,0,0,2" />
+      <ListBox x:Name="TypeList">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="local:PaletteEntry">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Border Width="14" Height="14" CornerRadius="3" Background="{Binding Colour}" />
+              <TextBlock Text="{Binding Caption}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+    <GridSplitter Grid.Column="1" />
+    <DockPanel Grid.Column="2">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,2,0,4">
+        <ToggleButton x:Name="LinkModeButton" Content="Link mode" ToolTip.Tip="Drag from one box to another to join them" />
+        <Button x:Name="RemoveButton" Content="Delete selected" />
+        <TextBlock Text="Drag a type in; join boxes with arrows." Opacity="0.6" VerticalAlignment="Center" />
+      </StackPanel>
+      <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#10808080">
+        <Grid>
+          <Canvas x:Name="Surface" Focusable="True" Background="Transparent" Width="1200" Height="800" HorizontalAlignment="Left" VerticalAlignment="Top" />
+          <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" Opacity="0.5" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Text="Drag an entity type here to start a search pattern.&#10;Boxes are entities to find; arrows are the links between them." />
+        </Grid>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+</UserControl>

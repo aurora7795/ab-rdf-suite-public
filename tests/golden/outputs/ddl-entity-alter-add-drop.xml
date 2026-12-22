@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8" ?><EntityDefinition><AlterEntityType><EntityTypeUrl>Person</EntityTypeUrl><AddAttributes><EntityAttribute name="email" dataType="string"/></AddAttributes><DropAttributes><EntityAttribute name="age" dataType="integer"/></DropAttributes></AlterEntityType></EntityDefinition>

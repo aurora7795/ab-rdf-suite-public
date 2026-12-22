@@ -1,0 +1,757 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
+using AbRdfSuite.AppCore;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
+using IoPath = System.IO.Path;
+
+namespace AbRdfSuite.Morse;
+
+/// <summary>
+/// The Canvas tab: entities as boxes, links as arrows, a palette of entity types, and a properties panel. It draws
+/// <see cref="EntityCanvasViewModel"/> and turns mouse and button input into calls on it.
+/// </summary>
+public sealed partial class CanvasView : UserControl
+{
+    private const double NodeHeight = 46;
+
+    private readonly List<CanvasNode> watched = [];
+    private EntityCanvasViewModel? model;
+    private CanvasNode? dragging;
+    private Point dragOffset;
+    private CanvasNode? linkFrom;
+    private Line? rubber;
+    private bool refreshingRecent;
+    private PointerPressedEventArgs? dragStart;
+    private Point dragOrigin;
+
+    /// <summary>The data format that carries an entity type name from the palette to the canvas.</summary>
+    internal static readonly DataFormat<string> TypeFormat = DataFormat.CreateStringApplicationFormat("abrdf-entity-type");
+
+    /// <summary>Initializes a new instance of the <see cref="CanvasView"/> class.</summary>
+    public CanvasView()
+    {
+        InitializeComponent();
+        RefreshButton.Click += async (_, _) => await Run(m => m.RefreshAsync());
+        AddButton.Click += async (_, _) => await AddEntityAsync();
+        EditButton.Click += async (_, _) => await EditSelectedAsync();
+        ExpandButton.Click += async (_, _) => await ExpandSelectedAsync();
+        DeleteButton.Click += async (_, _) => await Run(m => m.DeleteSelectedAsync());
+        LayoutButton.Click += (_, _) => model?.Layout();
+        ClearButton.Click += (_, _) => model?.Clear();
+        var layoutItem = new MenuItem { Name = "LayoutMenuItem", Header = "Layout" };
+        layoutItem.Click += (_, _) => model?.Layout();
+        Scroller.ContextMenu = new ContextMenu { ItemsSource = new[] { layoutItem } };
+        SetImageButton.Click += async (_, _) => await ChooseImageAsync();
+        ClearImageButton.Click += (_, _) => ClearImage();
+        OpenViewButton.Click += async (_, _) => await ChooseViewToOpenAsync();
+        SaveViewButton.Click += async (_, _) => await SaveViewAsync(askForFile: false);
+        SaveViewAsButton.Click += async (_, _) => await SaveViewAsync(askForFile: true);
+        RecentBox.SelectionChanged += async (_, _) =>
+        {
+            if (!refreshingRecent && RecentBox.SelectedItem is RecentView { Path: var path })
+            {
+                await OpenViewFileAsync(path);
+            }
+        };
+        ExportPngItem.Click += async (_, _) => await ExportAsync("Export picture", "canvas.png", "png", "PNG picture", "*.png", ExportPng);
+        ExportSvgItem.Click += async (_, _) => await ExportAsync("Export picture", "canvas.svg", "svg", "SVG picture", "*.svg", path => model?.ExportSvg(path) ?? false);
+        ExportTriplesItem.Click += async (_, _) => await ExportTriplesAsync();
+        PaletteList.DoubleTapped += async (_, _) => await AddEntityAsync();
+        PaletteList.AddHandler(PointerPressedEvent, OnPalettePressed, RoutingStrategies.Tunnel);
+        PaletteList.AddHandler(PointerMovedEvent, OnPaletteMoved, RoutingStrategies.Tunnel);
+        PaletteList.AddHandler(PointerReleasedEvent, (_, _) => dragStart = null, RoutingStrategies.Tunnel);
+        DragDrop.SetAllowDrop(Scroller, true);
+        DragDrop.AddDragOverHandler(Scroller, OnDragOver);
+        DragDrop.AddDropHandler(Scroller, OnDrop);
+        Surface.PointerPressed += (_, e) =>
+        {
+            if (e.Source == Surface)
+            {
+                model?.Select((CanvasNode?)null);
+            }
+
+            Surface.Focus();
+        };
+        Surface.PointerMoved += OnPointerMoved;
+        Surface.PointerReleased += OnPointerReleased;
+        Surface.KeyDown += async (_, e) =>
+        {
+            if (e.Key is Key.Delete or Key.Back)
+            {
+                await Run(m => m.DeleteSelectedAsync());
+            }
+        };
+        DataContextChanged += async (_, _) =>
+        {
+            Attach(DataContext as EntityCanvasViewModel);
+            if (model is not null && model.Palette.Count == 0)
+            {
+                await model.RefreshAsync();
+            }
+        };
+    }
+
+    internal Canvas Drawing => Surface;
+
+    private async Task<bool> ShowAsync(Window dialog)
+    {
+        if (TopLevel.GetTopLevel(this) is Window owner)
+        {
+            return await dialog.ShowDialog<bool>(owner);
+        }
+
+        return false;
+    }
+
+    private void OnPalettePressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(PaletteList).Properties.IsLeftButtonPressed)
+        {
+            dragStart = e;
+            dragOrigin = e.GetPosition(PaletteList);
+        }
+    }
+
+    private async void OnPaletteMoved(object? sender, PointerEventArgs e)
+    {
+        if (dragStart is not { } pressed || !e.GetCurrentPoint(PaletteList).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        var now = e.GetPosition(PaletteList);
+        if (Math.Abs(now.X - dragOrigin.X) + Math.Abs(now.Y - dragOrigin.Y) < 8)
+        {
+            return;
+        }
+
+        dragStart = null;
+        var item = (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>();
+        if (item?.DataContext is not EntityTypeInfo type)
+        {
+            return;
+        }
+
+        model!.SelectedType = type;
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(TypeFormat, type.Name));
+        await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+    }
+
+    private static void OnDragOver(object? sender, DragEventArgs e) =>
+        e.DragEffects = e.DataTransfer.Contains(TypeFormat) ? DragDropEffects.Copy : DragDropEffects.None;
+
+    private async void OnDrop(object? sender, DragEventArgs e)
+    {
+        if (e.DataTransfer.TryGetValue(TypeFormat) is { } name)
+        {
+            var at = e.GetPosition(Surface);
+            await DropTypeAsync(name, Math.Max(40, at.X), Math.Max(30, at.Y));
+        }
+    }
+
+    /// <summary>Asks for the values of a new entity of the named type and creates it where it was dropped.</summary>
+    /// <param name="typeName">The entity type name.</param>
+    /// <param name="x">The drop position on the canvas, horizontally.</param>
+    /// <param name="y">The drop position on the canvas, vertically.</param>
+    /// <param name="runner">Shows the dialog; tests pass their own.</param>
+    /// <returns>A task that completes when the dialog is closed and the store has answered.</returns>
+    internal async Task DropTypeAsync(string typeName, double x, double y, Func<Window, Task<bool>>? runner = null)
+    {
+        if (model?.Palette.FirstOrDefault(t => t.Name == typeName) is not { } type)
+        {
+            return;
+        }
+
+        model.SelectedType = type;
+        await AddEntityAsync(runner, x, y);
+    }
+
+    /// <summary>Asks for the values of an entity of the type picked in the palette and creates it.</summary>
+    /// <returns>A task that completes when the dialog is closed and the store has answered.</returns>
+    internal async Task AddEntityAsync(Func<Window, Task<bool>>? runner = null, double? x = null, double? y = null)
+    {
+        if (model is null)
+        {
+            return;
+        }
+
+        if (model.SelectedType is not { } type)
+        {
+            model.Tell("Pick an entity type in the palette first.");
+            return;
+        }
+
+        var dialog = new EntityDialog(new EntityFormViewModel(type));
+        if (await (runner ?? ShowAsync)(dialog))
+        {
+            await model.AddEntityAsync(dialog.Form, x, y);
+        }
+    }
+
+    /// <summary>Asks for new values of the selected entity and saves them.</summary>
+    /// <returns>A task that completes when the dialog is closed and the store has answered.</returns>
+    internal async Task EditSelectedAsync(Func<Window, Task<bool>>? runner = null)
+    {
+        if (model?.SelectedNode is not { } node || model.TypeOf(node) is not { } type)
+        {
+            return;
+        }
+
+        var dialog = new EntityDialog(new EntityFormViewModel(type, node));
+        if (await (runner ?? ShowAsync)(dialog))
+        {
+            await model.UpdateEntityAsync(dialog.Form);
+        }
+    }
+
+    /// <summary>Asks which link type joins two entities and creates the link.</summary>
+    /// <param name="from">The entity the link starts at.</param>
+    /// <param name="to">The entity it ends at.</param>
+    /// <param name="runner">Shows the dialog; defaults to a real modal dialog.</param>
+    /// <returns>A task that completes when the dialog is closed and the store has answered.</returns>
+    internal async Task LinkWithDialogAsync(CanvasNode from, CanvasNode to, Func<Window, Task<bool>>? runner = null)
+    {
+        if (model is null)
+        {
+            return;
+        }
+
+        var options = model.LinkChoices(from, to);
+        if (options.Count == 0)
+        {
+            model.ReportNoLink(from, to);
+            return;
+        }
+
+        var dialog = new LinkDialog(from, to, options);
+        if (await (runner ?? ShowAsync)(dialog) && dialog.Chosen is { } chosen)
+        {
+            await model.LinkAsync(from, to, chosen);
+        }
+    }
+
+    /// <summary>Opens a view file on the canvas and refreshes the recent list.</summary>
+    /// <param name="path">The view file.</param>
+    /// <returns>A task that completes when the canvas is filled.</returns>
+    internal async Task OpenViewFileAsync(string path)
+    {
+        if (model is not null)
+        {
+            await model.OpenViewAsync(path);
+            ShowViewState();
+        }
+    }
+
+    private async Task ChooseViewToOpenAsync()
+    {
+        if (TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Open view",
+            AllowMultiple = false,
+            FileTypeFilter = [ViewFileType],
+        });
+        if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
+        {
+            await OpenViewFileAsync(path);
+        }
+    }
+
+    private async Task SaveViewAsync(bool askForFile)
+    {
+        if (model is null)
+        {
+            return;
+        }
+
+        var path = askForFile ? null : model.CurrentViewPath;
+        if (path is null)
+        {
+            if (TopLevel.GetTopLevel(this) is not { } top)
+            {
+                return;
+            }
+
+            var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Save view",
+                SuggestedFileName = "view.morseview.json",
+                DefaultExtension = "json",
+                FileTypeChoices = [ViewFileType],
+            });
+            path = file?.TryGetLocalPath();
+        }
+
+        if (path is not null)
+        {
+            model.SaveView(path);
+            ShowViewState();
+        }
+    }
+
+    /// <summary>Draws the canvas into a PNG file.</summary>
+    /// <param name="path">The file.</param>
+    /// <returns><see langword="true"/> when the file was written.</returns>
+    internal bool ExportPng(string path)
+    {
+        try
+        {
+            var width = Math.Max(1, (int)Math.Ceiling(Drawing.Bounds.Width));
+            var height = Math.Max(1, (int)Math.Ceiling(Drawing.Bounds.Height));
+            Drawing.Measure(new Size(width, height));
+            Drawing.Arrange(new Rect(0, 0, width, height));
+            using var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(width, height));
+            bitmap.Render(Drawing);
+            bitmap.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            model?.Tell("Exported the canvas to " + IoPath.GetFileName(path) + ".");
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            model?.Tell("Error: " + ex.Message);
+            return false;
+        }
+    }
+
+    private async Task ExportAsync(string title, string suggested, string extension, string typeName, string pattern, Func<string, bool> write)
+    {
+        if (model is null || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggested,
+            DefaultExtension = extension,
+            FileTypeChoices = [new FilePickerFileType(typeName) { Patterns = [pattern] }],
+        });
+        if (file?.TryGetLocalPath() is { } path)
+        {
+            write(path);
+        }
+    }
+
+    private async Task ExportTriplesAsync()
+    {
+        if (model is null || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export statements",
+            SuggestedFileName = "canvas.nt",
+            DefaultExtension = "nt",
+            FileTypeChoices = [new FilePickerFileType("N-Triples") { Patterns = ["*.nt"] }, new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],
+        });
+        if (file?.TryGetLocalPath() is { } path)
+        {
+            await model.ExportTriplesAsync(path);
+        }
+    }
+
+    private static FilePickerFileType ViewFileType { get; } = new("Morse views") { Patterns = ["*.json"] };
+
+    private void ShowViewState()
+    {
+        refreshingRecent = true;
+        RecentBox.ItemsSource = model?.Recents?.Items.Select(f => new RecentView(f)).ToList();
+        refreshingRecent = false;
+        ViewNameText.Text = model?.CurrentViewPath is { } path ? IoPath.GetFileName(path) : string.Empty;
+    }
+
+    private async Task ExpandSelectedAsync()
+    {
+        if (model?.SelectedNode is { } node)
+        {
+            await model.ExpandAsync(node);
+        }
+    }
+
+    private async Task Run(Func<EntityCanvasViewModel, Task> action)
+    {
+        if (model is not null)
+        {
+            await action(model);
+        }
+    }
+
+    private async Task ChooseImageAsync()
+    {
+        if (model?.Images is not { } store || model.SelectedType is not { } type || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Picture for " + type.Name,
+            AllowMultiple = false,
+            FileTypeFilter = [FilePickerFileTypes.ImageAll],
+        });
+        if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
+        {
+            store.Set(type.Namespace + type.Name, path);
+            RefreshPictures();
+        }
+    }
+
+    private void ClearImage()
+    {
+        if (model?.Images is { } store && model.SelectedType is { } type)
+        {
+            store.Remove(type.Namespace + type.Name);
+            RefreshPictures();
+        }
+    }
+
+    private void RefreshPictures()
+    {
+        PaletteList.ItemsSource = null;
+        PaletteList.ItemsSource = model?.Palette;
+        Redraw();
+    }
+
+    private void Attach(EntityCanvasViewModel? next)
+    {
+        if (model is not null)
+        {
+            model.Nodes.CollectionChanged -= OnNodesChanged;
+            model.Edges.CollectionChanged -= OnEdgesChanged;
+            model.PropertyChanged -= OnModelChanged;
+        }
+
+        model = next;
+        CanvasConverters.Store = model?.Images;
+        if (model is not null)
+        {
+            model.Nodes.CollectionChanged += OnNodesChanged;
+            model.Edges.CollectionChanged += OnEdgesChanged;
+            model.PropertyChanged += OnModelChanged;
+        }
+
+        Watch();
+        Redraw();
+        ShowViewState();
+    }
+
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(EntityCanvasViewModel.SelectedNode) or nameof(EntityCanvasViewModel.SelectedEdge))
+        {
+            Redraw();
+        }
+        else if (e.PropertyName == nameof(EntityCanvasViewModel.CurrentViewPath))
+        {
+            ShowViewState();
+        }
+    }
+
+    private void OnNodesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        Watch();
+        Redraw();
+    }
+
+    private void OnEdgesChanged(object? sender, NotifyCollectionChangedEventArgs e) => Redraw();
+
+    private void Watch()
+    {
+        foreach (var node in watched)
+        {
+            node.PropertyChanged -= OnNodeChanged;
+        }
+
+        watched.Clear();
+        if (model is null)
+        {
+            return;
+        }
+
+        foreach (var node in model.Nodes)
+        {
+            node.PropertyChanged += OnNodeChanged;
+            watched.Add(node);
+        }
+    }
+
+    private void OnNodeChanged(object? sender, PropertyChangedEventArgs e) => Redraw();
+
+    private static double WidthOf(CanvasNode node) => Math.Max(96, (node.Label.Length * 7.5) + 30);
+
+    private static Point EdgePoint(Point centre, Point other, double width, double height)
+    {
+        var dx = other.X - centre.X;
+        var dy = other.Y - centre.Y;
+        if (dx == 0 && dy == 0)
+        {
+            return centre;
+        }
+
+        var scale = Math.Min(dx == 0 ? double.MaxValue : (width / 2) / Math.Abs(dx), dy == 0 ? double.MaxValue : (height / 2) / Math.Abs(dy));
+        return new Point(centre.X + (dx * scale), centre.Y + (dy * scale));
+    }
+
+    private void Redraw()
+    {
+        Surface.Children.Clear();
+        rubber = null;
+        EmptyHint.IsVisible = model is null || model.Nodes.Count == 0;
+        if (model is null)
+        {
+            ShowProperties();
+            return;
+        }
+
+        var right = 400.0;
+        var bottom = 300.0;
+        foreach (var node in model.Nodes)
+        {
+            right = Math.Max(right, node.X + (WidthOf(node) / 2) + 40);
+            bottom = Math.Max(bottom, node.Y + (NodeHeight / 2) + 40);
+        }
+
+        Surface.Width = right;
+        Surface.Height = bottom;
+        foreach (var edge in model.Edges)
+        {
+            DrawEdge(edge);
+        }
+
+        foreach (var node in model.Nodes)
+        {
+            DrawNode(node);
+        }
+
+        ShowProperties();
+    }
+
+    private void DrawEdge(CanvasEdge edge)
+    {
+        var from = model!.Nodes.FirstOrDefault(n => n.Id == edge.FromId);
+        var to = model.Nodes.FirstOrDefault(n => n.Id == edge.ToId);
+        if (from is null || to is null)
+        {
+            return;
+        }
+
+        var a = new Point(from.X, from.Y);
+        var b = new Point(to.X, to.Y);
+        var start = EdgePoint(a, b, WidthOf(from), NodeHeight);
+        var end = EdgePoint(b, a, WidthOf(to), NodeHeight);
+        var selected = edge == model.SelectedEdge;
+        var brush = selected ? Brushes.DodgerBlue : Brushes.Gray;
+        var line = new Line { StartPoint = start, EndPoint = end, Stroke = brush, StrokeThickness = selected ? 3 : 1.5 };
+        var hit = new Line { StartPoint = start, EndPoint = end, Stroke = Brushes.Transparent, StrokeThickness = 12, Tag = edge };
+        hit.PointerPressed += (_, e) =>
+        {
+            model.SelectEdge(edge);
+            Surface.Focus();
+            e.Handled = true;
+        };
+        var angle = Math.Atan2(end.Y - start.Y, end.X - start.X);
+        var head = new Polygon
+        {
+            Fill = brush,
+            Points =
+            [
+                end,
+                new Point(end.X - (10 * Math.Cos(angle - 0.4)), end.Y - (10 * Math.Sin(angle - 0.4))),
+                new Point(end.X - (10 * Math.Cos(angle + 0.4)), end.Y - (10 * Math.Sin(angle + 0.4))),
+            ],
+        };
+        var text = new TextBlock { Text = edge.LinkName, FontSize = 11, Foreground = brush, IsHitTestVisible = false };
+        Canvas.SetLeft(text, ((start.X + end.X) / 2) + 4);
+        Canvas.SetTop(text, ((start.Y + end.Y) / 2) - 16);
+        Surface.Children.Add(line);
+        Surface.Children.Add(head);
+        Surface.Children.Add(text);
+        Surface.Children.Add(hit);
+    }
+
+    private void DrawNode(CanvasNode node)
+    {
+        var width = WidthOf(node);
+        var selected = node == model!.SelectedNode;
+        var colour = Color.Parse(TypeImageStore.ColourFor(node.TypeName));
+        var picture = CanvasConverters.LoadPicture(NodeTypeIri(node));
+        var text = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                new TextBlock { Text = node.Label, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = node.TypeName, FontSize = 10, Opacity = 0.7 },
+            },
+        };
+        var inner = new DockPanel { LastChildFill = true };
+        if (picture is not null)
+        {
+            var image = new Image { Source = picture, Width = 28, Height = 28, Margin = new Thickness(0, 0, 6, 0) };
+            DockPanel.SetDock(image, Dock.Left);
+            inner.Children.Add(image);
+        }
+
+        inner.Children.Add(text);
+        var box = new Border
+        {
+            Width = width,
+            Height = NodeHeight,
+            CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(8, 2),
+            BorderThickness = new Thickness(selected ? 3 : 1),
+            BorderBrush = selected ? Brushes.DodgerBlue : new SolidColorBrush(colour),
+            Background = new SolidColorBrush(Color.FromArgb(70, colour.R, colour.G, colour.B)),
+            Tag = node,
+            Child = inner,
+            Cursor = new Cursor(StandardCursorType.Hand),
+        };
+        ToolTip.SetTip(box, node.Id);
+        box.ContextMenu = BuildMenu(node);
+        box.PointerPressed += (_, e) => OnNodePressed(node, e);
+        Canvas.SetLeft(box, node.X - (width / 2));
+        Canvas.SetTop(box, node.Y - (NodeHeight / 2));
+        Surface.Children.Add(box);
+    }
+
+    private string NodeTypeIri(CanvasNode node) => model?.TypeOf(node) is { } type ? type.Namespace + type.Name : node.Namespace + node.TypeName;
+
+    private ContextMenu BuildMenu(CanvasNode node)
+    {
+        var edit = new MenuItem { Header = "Edit…" };
+        edit.Click += async (_, _) =>
+        {
+            model!.Select(node);
+            await EditSelectedAsync();
+        };
+        var expand = new MenuItem { Header = "Expand" };
+        expand.Click += async (_, _) => await model!.ExpandAsync(node);
+        var delete = new MenuItem { Header = "Delete" };
+        delete.Click += async (_, _) =>
+        {
+            model!.Select(node);
+            await model.DeleteSelectedAsync();
+        };
+        return new ContextMenu { ItemsSource = new[] { edit, expand, delete } };
+    }
+
+    private void OnNodePressed(CanvasNode node, PointerPressedEventArgs e)
+    {
+        var point = e.GetCurrentPoint(Surface);
+        if (!point.Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        model!.Select(node);
+        Surface.Focus();
+        if (e.ClickCount == 2)
+        {
+            _ = model.ExpandAsync(node);
+            e.Handled = true;
+            return;
+        }
+
+        var position = point.Position;
+        if (LinkModeButton.IsChecked == true)
+        {
+            linkFrom = node;
+            rubber = new Line { StartPoint = new Point(node.X, node.Y), EndPoint = position, Stroke = Brushes.DodgerBlue, StrokeThickness = 2, StrokeDashArray = [4, 3] };
+            Surface.Children.Add(rubber);
+        }
+        else
+        {
+            dragging = node;
+            dragOffset = new Point(position.X - node.X, position.Y - node.Y);
+        }
+
+        e.Pointer.Capture(Surface);
+        e.Handled = true;
+    }
+
+    private void OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        var position = e.GetPosition(Surface);
+        if (dragging is { } node)
+        {
+            node.X = Math.Max(WidthOf(node) / 2, position.X - dragOffset.X);
+            node.Y = Math.Max(NodeHeight / 2, position.Y - dragOffset.Y);
+        }
+        else if (rubber is not null)
+        {
+            rubber.EndPoint = position;
+        }
+    }
+
+    private async void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        var position = e.GetPosition(Surface);
+        var from = linkFrom;
+        dragging = null;
+        linkFrom = null;
+        e.Pointer.Capture(null);
+        if (from is null || model is null)
+        {
+            return;
+        }
+
+        Redraw();
+        var target = model.Nodes.FirstOrDefault(n => n != from && Math.Abs(position.X - n.X) <= WidthOf(n) / 2 && Math.Abs(position.Y - n.Y) <= NodeHeight / 2);
+        if (target is not null)
+        {
+            await LinkWithDialogAsync(from, target);
+        }
+    }
+
+    private void ShowProperties()
+    {
+        PropertiesList.Items.Clear();
+        if (model?.SelectedNode is { } node)
+        {
+            PropertiesTitle.Text = node.Label;
+            PropertiesType.Text = node.TypeName;
+            foreach (var (name, value) in node.Attributes)
+            {
+                PropertiesList.Items.Add(new TextBlock { Text = $"{name}: {value}", TextWrapping = TextWrapping.Wrap });
+            }
+
+            PropertiesList.Items.Add(new TextBlock { Text = node.Id, Opacity = 0.6, FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+        }
+        else if (model?.SelectedEdge is { } edge)
+        {
+            PropertiesTitle.Text = edge.LinkName;
+            PropertiesType.Text = "link";
+            PropertiesList.Items.Add(new TextBlock { Text = "from " + (model.Nodes.FirstOrDefault(n => n.Id == edge.FromId)?.Label ?? edge.FromId), TextWrapping = TextWrapping.Wrap });
+            PropertiesList.Items.Add(new TextBlock { Text = "to " + (model.Nodes.FirstOrDefault(n => n.Id == edge.ToId)?.Label ?? edge.ToId), TextWrapping = TextWrapping.Wrap });
+        }
+        else
+        {
+            PropertiesTitle.Text = "Nothing selected";
+            PropertiesType.Text = string.Empty;
+        }
+    }
+}
+
+/// <summary>A recent view file as the list shows it: the file name, with the whole path as the tip.</summary>
+/// <param name="Path">The full path.</param>
+internal sealed record RecentView(string Path)
+{
+    /// <summary>Gets the file name.</summary>
+    public string Name => System.IO.Path.GetFileName(Path);
+}

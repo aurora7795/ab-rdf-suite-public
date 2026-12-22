@@ -1,0 +1,1 @@
+SELECT p.name, p.age FROM Person WHERE p.age < 65;

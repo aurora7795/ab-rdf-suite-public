@@ -1,0 +1,255 @@
+using AbRdfSuite.AppCore;
+using AbRdfSuite.Ariadne.Connectors;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.VisualTree;
+using Xunit;
+
+namespace AbRdfSuite.RobinSparql.Tests;
+
+public sealed class TestApp : Application
+{
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+}
+
+/// <summary>One headless Avalonia session for all tests; the UI runs on its own thread, so each test dispatches into it.</summary>
+public sealed class HeadlessFixture : IDisposable
+{
+    private readonly HeadlessUnitTestSession session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
+
+    /// <summary>Runs a test body on the UI thread and waits for all of it, so a failed assertion fails the test.</summary>
+    /// <param name="test">The body.</param>
+    /// <returns>A task that fails when the body fails.</returns>
+    public Task Run(Func<Task> test) => session.Dispatch(
+        async () =>
+        {
+            await test();
+            return true;
+        },
+        CancellationToken.None);
+
+    public void Dispose() => session.Dispose();
+}
+
+public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixture>
+{
+    [Fact]
+    public Task Running_a_query_fills_the_grid_and_the_status_line() => ui.Run(async () =>
+    {
+        var store = new FixedStore(new QueryResult(["s", "n"], [
+            new Dictionary<string, string?> { ["s"] = "http://example.org/a", ["n"] = "1" },
+            new Dictionary<string, string?> { ["s"] = "http://example.org/b", ["n"] = "2" },
+        ]));
+        var window = new MainWindow(_ => new QueryWorkbench(store));
+        window.Show();
+
+        await window.RunAsync();
+
+        var grid = window.FindControl<DataGrid>("ResultsGrid")!;
+        Assert.Equal(["s", "n"], grid.Columns.Select(c => c.Header?.ToString()));
+        Assert.Equal(2, ((IReadOnlyCollection<object>)grid.ItemsSource!).Count);
+        Assert.StartsWith("2 row(s).", window.FindControl<TextBlock>("StatusText")!.Text, StringComparison.Ordinal);
+        Assert.Contains("SELECT", store.LastQuery, StringComparison.Ordinal);
+    });
+
+    [Fact]
+    public Task The_editor_highlights_sparql_from_the_ported_xshd() => ui.Run(() =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+        window.Show();
+
+        var editor = window.FindControl<AvaloniaEdit.TextEditor>("Editor")!;
+        Assert.NotNull(editor.SyntaxHighlighting);
+        Assert.Contains("Sparql", editor.SyntaxHighlighting!.Name, StringComparison.OrdinalIgnoreCase);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task An_error_is_shown_without_a_dialog_and_the_grid_is_cleared() => ui.Run(async () =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(new StoreException("endpoint down"))));
+        window.Show();
+
+        await window.RunAsync();
+
+        Assert.Equal("Error: endpoint down", window.FindControl<TextBlock>("StatusText")!.Text);
+        Assert.Empty(window.FindControl<DataGrid>("ResultsGrid")!.Columns);
+    });
+
+    [Fact]
+    public Task Every_ported_highlighting_loads_including_the_ones_that_import_others() => ui.Run(() =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+        window.Show();
+        foreach (var name in MainWindow.SyntaxNames)
+        {
+            var definition = AvaloniaEdit.Highlighting.HighlightingManager.Instance.GetDefinition(name);
+            Assert.NotNull(definition);
+            Assert.NotNull(definition.MainRuleSet);
+        }
+
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Choosing_a_syntax_changes_the_editor_highlighting() => ui.Run(() =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+        window.Show();
+        var editor = window.FindControl<AvaloniaEdit.TextEditor>("Editor")!;
+
+        window.FindControl<ComboBox>("SyntaxBox")!.SelectedItem = "Turtle";
+
+        Assert.Equal("Turtle", editor.SyntaxHighlighting!.Name);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task A_connection_can_be_saved_picked_and_deleted_and_survives_a_restart() => ui.Run(() =>
+    {
+        var path = Path.Combine(Path.GetTempPath(), "abrdf-ui-" + Guid.NewGuid().ToString("N"), "workspace.json");
+        try
+        {
+            var store = new WorkspaceStore(path);
+            var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)), store);
+            window.Show();
+            var profiles = window.FindControl<ComboBox>("ProfileBox")!;
+            window.FindControl<TextBox>("NameBox")!.Text = "Oxigraph";
+            window.FindControl<TextBox>("EndpointBox")!.Text = "http://localhost:7878/query";
+            window.FindControl<TextBox>("UpdateEndpointBox")!.Text = "http://localhost:7878/update";
+
+            window.FindControl<Button>("SaveButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+
+            Assert.Equal(2, profiles.ItemCount);
+            Assert.Equal("Oxigraph", ((ConnectionProfile)profiles.SelectedItem!).Name);
+
+            var restarted = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)), store);
+            restarted.Show();
+            Assert.Equal(2, restarted.FindControl<ComboBox>("ProfileBox")!.ItemCount);
+
+            profiles.SelectedIndex = 0;
+            Assert.Equal("http://localhost:3030/ds/sparql", window.FindControl<TextBox>("EndpointBox")!.Text);
+
+            profiles.SelectedItem = ((IEnumerable<ConnectionProfile>)profiles.ItemsSource!).First(p => p.Name == "Oxigraph");
+            window.FindControl<Button>("DeleteButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(1, profiles.ItemCount);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Cancel_is_enabled_only_while_running_and_a_table_enables_copy_as_csv() => ui.Run(async () =>
+    {
+        var store = new FixedStore(new QueryResult(["x"], [new Dictionary<string, string?> { ["x"] = "1" }]));
+        var window = new MainWindow(_ => new QueryWorkbench(store));
+        window.Show();
+        var cancel = window.FindControl<Button>("CancelButton")!;
+        var copy = window.FindControl<Button>("CopyCsvButton")!;
+        Assert.False(cancel.IsEnabled);
+        Assert.False(copy.IsEnabled);
+
+        await window.RunAsync();
+
+        Assert.False(cancel.IsEnabled);
+        Assert.True(copy.IsEnabled);
+    });
+
+    [Fact]
+    public Task Two_tabs_on_two_stores_run_side_by_side_and_each_keeps_its_text_and_result() => ui.Run(async () =>
+    {
+        var path = Path.Combine(Path.GetTempPath(), "abrdf-ui-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var fuseki = new FixedStore(new QueryResult(["x"], [new Dictionary<string, string?> { ["x"] = "fuseki" }]));
+            var oxigraph = new FixedStore(new QueryResult(["x"], [new Dictionary<string, string?> { ["x"] = "oxigraph" }]));
+            var workspace = new WorkspaceStore(Path.Combine(path, "workspace.json"));
+            var tabs = new TabsStore(Path.Combine(path, "tabs.json"));
+            workspace.Save(new Workspace([ConnectionProfile.LocalFuseki, new ConnectionProfile("Oxigraph", new Uri("http://localhost:7878/query"))], []));
+            QueryWorkbench Make(ConnectionProfile p) => new(p.Name == "Oxigraph" ? oxigraph : fuseki);
+            var window = new MainWindow(Make, workspace, tabs);
+            window.Show();
+            var editor = window.FindControl<AvaloniaEdit.TextEditor>("Editor")!;
+            var headers = window.FindControl<TabStrip>("TabHeaders")!;
+            var grid = window.FindControl<DataGrid>("ResultsGrid")!;
+
+            editor.Text = "SELECT ?x { first }";
+            await window.RunAsync();
+            window.FindControl<ListBox>("ConnectionList")!.SelectedItem = ((IEnumerable<ConnectionProfile>)window.FindControl<ListBox>("ConnectionList")!.ItemsSource!).Last();
+            window.FindControl<Button>("NewEditorButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+
+            Assert.Equal(2, headers.ItemCount);
+            Assert.Equal(AbRdfSuite.AppCore.EditorTabViewModel.DefaultText, editor.Text);
+            Assert.Empty(grid.Columns);
+            editor.Text = "SELECT ?x { second }";
+            await window.RunAsync();
+            Assert.Contains("SELECT ?x { second }", oxigraph.LastQuery, StringComparison.Ordinal);
+            Assert.Contains("SELECT ?x { first }", fuseki.LastQuery, StringComparison.Ordinal);
+
+            headers.SelectedIndex = 0;
+            Assert.Equal("SELECT ?x { first }", editor.Text);
+            Assert.Equal("fuseki", ((IReadOnlyList<IReadOnlyList<string>>)grid.ItemsSource!)[0][0]);
+            Assert.Equal(ConnectionProfile.LocalFuseki, window.FindControl<ComboBox>("ProfileBox")!.SelectedItem);
+
+            headers.SelectedIndex = 1;
+            Assert.Equal("oxigraph", ((IReadOnlyList<IReadOnlyList<string>>)grid.ItemsSource!)[0][0]);
+
+            window.Close();
+            var restarted = new MainWindow(Make, workspace, tabs);
+            restarted.Show();
+            Assert.Equal(2, restarted.FindControl<TabStrip>("TabHeaders")!.ItemCount);
+            Assert.Equal("SELECT ?x { second }", restarted.FindControl<AvaloniaEdit.TextEditor>("Editor")!.Text);
+        }
+        finally
+        {
+            Directory.Delete(path, recursive: true);
+        }
+    });
+
+    [Fact]
+    public Task Closing_a_tab_through_its_button_keeps_the_last_one() => ui.Run(() =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+        window.Show();
+        window.FindControl<Button>("NewEditorButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        var headers = window.FindControl<TabStrip>("TabHeaders")!;
+        Assert.Equal(2, headers.ItemCount);
+
+        foreach (var close in window.GetVisualDescendants().OfType<Button>().Where(b => Equals(b.Content, "×")).ToList())
+        {
+            close.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        }
+
+        Assert.Equal(1, headers.ItemCount);
+        return Task.CompletedTask;
+    });
+
+    private sealed class FixedStore : IStoreConnector
+    {
+        private readonly QueryResult? result;
+        private readonly Exception? failure;
+
+        public FixedStore(QueryResult result) => this.result = result;
+
+        public FixedStore(Exception failure) => this.failure = failure;
+
+        public Uri? DefaultGraph => null;
+
+        public string LastQuery { get; private set; } = string.Empty;
+
+        public Task<QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default)
+        {
+            LastQuery = sparqlQuery;
+            return failure is null ? Task.FromResult(result!) : Task.FromException<QueryResult>(failure);
+        }
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "vscode-eql",
+  "displayName": "EQL (Ariadne)",
+  "description": "Syntax highlighting for the Ariadne Entity Query Language",
+  "version": "0.1.0",
+  "publisher": "ab-rdf-suite",
+  "license": "MIT",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "eql",
+        "aliases": ["EQL", "eql"],
+        "extensions": [".eql"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "eql", "scopeName": "source.eql", "path": "./syntaxes/eql.tmLanguage.json" }
+    ]
+  }
+}

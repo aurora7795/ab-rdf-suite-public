@@ -1,0 +1,9 @@
+[
+  { "Id": "J2N", "Version": "2.1.0", "License": "Apache-2.0", "LicenseUrl": "https://github.com/NightOwl888/J2N/blob/main/LICENSE.txt" },
+  { "Id": "Lucene.Net", "Version": "4.8.0-beta00017", "License": "Apache-2.0", "LicenseUrl": "https://github.com/apache/lucenenet/blob/master/LICENSE.txt" },
+  { "Id": "Lucene.Net.Analysis.Common", "Version": "4.8.0-beta00017", "License": "Apache-2.0", "LicenseUrl": "https://github.com/apache/lucenenet/blob/master/LICENSE.txt" },
+  { "Id": "Lucene.Net.Queries", "Version": "4.8.0-beta00017", "License": "Apache-2.0", "LicenseUrl": "https://github.com/apache/lucenenet/blob/master/LICENSE.txt" },
+  { "Id": "Lucene.Net.QueryParser", "Version": "4.8.0-beta00017", "License": "Apache-2.0", "LicenseUrl": "https://github.com/apache/lucenenet/blob/master/LICENSE.txt" },
+  { "Id": "Lucene.Net.Sandbox", "Version": "4.8.0-beta00017", "License": "Apache-2.0", "LicenseUrl": "https://github.com/apache/lucenenet/blob/master/LICENSE.txt" },
+  { "Id": "xunit.abstractions", "Version": "2.0.3", "License": "Apache-2.0", "LicenseUrl": "https://github.com/xunit/xunit/blob/master/license.txt" }
+]

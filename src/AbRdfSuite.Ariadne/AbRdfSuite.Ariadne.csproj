@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>AbRdfSuite.Ariadne</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>AbRdfSuite.Ariadne</PackageId>
+    <PackageTags>rdf;sparql;triple-store;fuseki;oxigraph;entity-graph;eql</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <Description>Ariadne: entity/link engine over SPARQL 1.1 triple stores.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="dotNetRdf" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>

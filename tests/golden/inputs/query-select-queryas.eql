@@ -1,0 +1,1 @@
+SELECT name FROM Person QUERYAS q1;

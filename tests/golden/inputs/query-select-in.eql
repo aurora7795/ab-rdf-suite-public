@@ -1,0 +1,1 @@
+SELECT name FROM Person WHERE age IN (20, 30, 40);

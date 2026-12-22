@@ -1,0 +1,1 @@
+CREATE ENTITY_TYPE http://example.org/ns#Company (http://example.org/ns#title STRING, score DOUBLE, rating FLOAT);

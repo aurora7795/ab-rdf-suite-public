@@ -1,0 +1,74 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:AbRdfSuite.AppCore"
+        xmlns:local="using:AbRdfSuite.Morse"
+        x:Class="AbRdfSuite.Morse.MainWindow"
+        x:DataType="core:ShellViewModel"
+        Title="Morse" Width="1000" Height="640">
+  <DockPanel Margin="8">
+    <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,8,0,0" Text="{Binding Status}" />
+
+    <!-- Connection manager: shown until a connection is open. -->
+    <Grid x:Name="ManagerPanel" ColumnDefinitions="260,12,*" IsVisible="{Binding !IsConnected}">
+      <DockPanel Grid.Column="0">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+          <Button x:Name="NewButton" Content="New" />
+          <Button x:Name="DeleteButton" Content="Delete" />
+        </StackPanel>
+        <ListBox x:Name="ProfileList" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="core:ConnectionProfile">
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding QueryEndpoint}" Opacity="0.7" FontSize="11" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+
+      <ScrollViewer Grid.Column="2">
+        <StackPanel Spacing="8" MaxWidth="620" HorizontalAlignment="Left">
+          <TextBlock Text="Connection" FontSize="18" FontWeight="SemiBold" />
+          <TextBox x:Name="NameBox" Text="{Binding Name}" PlaceholderText="Name" />
+          <TextBox x:Name="QueryBox" Text="{Binding QueryEndpoint}" PlaceholderText="Query endpoint, e.g. http://localhost:3030/ds/sparql, or the path of a local file" />
+          <TextBox x:Name="UpdateBox" Text="{Binding UpdateEndpoint}" PlaceholderText="Update endpoint (blank: same as query)" />
+          <TextBox x:Name="GraphBox" Text="{Binding DefaultGraph}" PlaceholderText="Default graph (optional)" />
+          <TextBox x:Name="NamespaceBox" Text="{Binding AriadneNamespace}" PlaceholderText="Ariadne namespace for bare type names (optional)" />
+          <TextBox x:Name="UserBox" Text="{Binding Username}" PlaceholderText="User name (optional)" />
+          <TextBox x:Name="PasswordBox" Text="{Binding Password}" PasswordChar="●" PlaceholderText="Password (kept in the credential store, never in the profile file)" />
+          <TextBlock x:Name="PasswordNote" TextWrapping="Wrap" Opacity="0.7" FontSize="11" IsVisible="{Binding !CanStorePassword}"
+                     Text="This system has no writable credential store. Set the password in the environment variable named after the connection (shown after Save)." />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="DemoButton" Content="Demo" ToolTip.Tip="Use the sample data, no server needed" />
+            <Button x:Name="OpenFileButton" Content="Open file…" ToolTip.Tip="Use a local file as the store, no server needed" />
+            <Button x:Name="NewFileButton" Content="New file…" />
+            <Button x:Name="SaveButton" Content="Save" />
+            <Button x:Name="TestButton" Content="Test" />
+            <Button x:Name="ConnectButton" Content="Connect" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- Shell: shown while connected. The tabs are filled in by #40, #41 and #42. -->
+    <DockPanel x:Name="ShellPanel" IsVisible="{Binding IsConnected}">
+      <Button x:Name="DisconnectButton" DockPanel.Dock="Top" HorizontalAlignment="Right" Content="Disconnect" />
+      <TabControl x:Name="Tabs">
+        <TabItem Header="Overview">
+          <StackPanel Margin="12" Spacing="6">
+            <TextBlock x:Name="ConnectedName" FontSize="18" FontWeight="SemiBold" Text="{Binding Session.Profile.Name}" />
+            <TextBlock Text="{Binding Session.Profile.QueryEndpoint}" />
+            <TextBlock Text="{Binding Session.Profile.AriadneNamespace}" />
+          </StackPanel>
+        </TabItem>
+        <TabItem Header="Canvas"><Grid><TextBlock Margin="12" IsVisible="{Binding Canvas, Converter={x:Static ObjectConverters.IsNull}}" Text="Set an Ariadne namespace on the connection (for example http://example.org/ont#) to use the canvas." /><ContentControl Content="{Binding Canvas}"><ContentControl.DataTemplates><DataTemplate DataType="core:EntityCanvasViewModel"><local:CanvasView /></DataTemplate></ContentControl.DataTemplates></ContentControl></Grid></TabItem>
+        <TabItem Header="Search"><Grid><TextBlock Margin="12" IsVisible="{Binding Search, Converter={x:Static ObjectConverters.IsNull}}" Text="Set an Ariadne namespace on the connection (for example http://example.org/ont#) to use the search builder." /><ContentControl Content="{Binding Search}"><ContentControl.DataTemplates><DataTemplate DataType="core:SearchBuilderViewModel"><local:SearchView /></DataTemplate></ContentControl.DataTemplates></ContentControl></Grid></TabItem>
+        <TabItem Header="Reports"><Grid><TextBlock Margin="12" IsVisible="{Binding Reports, Converter={x:Static ObjectConverters.IsNull}}" Text="Set an Ariadne namespace on the connection (for example http://example.org/ont#) to use reports." /><ContentControl Content="{Binding Reports}"><ContentControl.DataTemplates><DataTemplate DataType="core:ReportViewModel"><local:ReportView /></DataTemplate></ContentControl.DataTemplates></ContentControl></Grid></TabItem>
+        <TabItem Header="EQL"><local:EqlView DataContext="{Binding Eql}" /></TabItem>
+        <TabItem Header="Types"><Grid><TextBlock Margin="12" IsVisible="{Binding Types, Converter={x:Static ObjectConverters.IsNull}}" Text="Set an Ariadne namespace on the connection (for example http://example.org/ont#) to edit types." /><ContentControl Content="{Binding Types}"><ContentControl.DataTemplates><DataTemplate DataType="core:SchemaEditorViewModel"><local:TypesView /></DataTemplate></ContentControl.DataTemplates></ContentControl></Grid></TabItem>
+        
+      </TabControl>
+    </DockPanel>
+  </DockPanel>
+</Window>

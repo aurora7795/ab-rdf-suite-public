@@ -1,0 +1,1 @@
+SELECT NETWORK IN http://example.org/graph FROM Person p, Company c WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksfor;

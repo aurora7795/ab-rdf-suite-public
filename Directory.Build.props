@@ -1,0 +1,28 @@
+<Project>
+  <!-- Applies to the new solution only (projects named AbRdfSuite.*). Legacy trees and tests/golden are untouched. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('AbRdfSuite.'))">
+    <!-- Apps and tests target net11.0. A multi-targeted library clears TargetFramework and sets TargetFrameworks (ADR 0008). -->
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Authors>Martin Bradford Gago</Authors>
+    <RepositoryUrl>https://github.com/aurora7795/ab-rdf-suite-public</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/aurora7795/ab-rdf-suite-public</PackageProjectUrl>
+    <Copyright>Copyright (c) Martin Bradford Gago</Copyright>
+    <!-- Packages are opt-in: a project sets IsPackable to true (ADR 0008). -->
+    <IsPackable>false</IsPackable>
+    <!-- Source Link (built into the SDK) and symbol packages. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>

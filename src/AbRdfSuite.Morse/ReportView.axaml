@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:local="using:AbRdfSuite.Morse"
+             x:Class="AbRdfSuite.Morse.ReportView"
+             x:DataType="core:ReportViewModel">
+  <DockPanel Margin="4">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
+      <Button x:Name="OwnsButton" IsEnabled="{Binding CanRun}" Content="What it owns" ToolTip.Tip="Everything the entity selected on the canvas owns, directly or through others" />
+      <Button x:Name="OwnedByButton" IsEnabled="{Binding CanRun}" Content="Who owns it" />
+      <Button x:Name="AddToCanvasButton" IsEnabled="{Binding CanAdd}" Content="Add to canvas" />
+      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0" />
+    </StackPanel>
+    <TextBlock x:Name="SelectionText" DockPanel.Dock="Top" Text="{Binding Selection}" Opacity="0.8" Margin="0,6,0,0" TextWrapping="Wrap" />
+    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,4,0,0" />
+    <Grid ColumnDefinitions="320,6,*" Margin="0,6,0,0">
+      <ListBox x:Name="RowList" ItemsSource="{Binding Rows}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="core:ReportRow">
+            <StackPanel>
+              <TextBlock Text="{Binding Label}" />
+              <TextBlock Text="{Binding TypeName}" Opacity="0.6" FontSize="11" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <GridSplitter Grid.Column="1" />
+      <ContentControl Grid.Column="2" Content="{Binding Graph}">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
+    </Grid>
+  </DockPanel>
+</UserControl>

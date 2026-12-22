@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="dotNetRdf" />
+    <PackageReference Include="Testcontainers" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- A real SPARQL 1.1 engine over memory, shared with the Ariadne tests. -->
+    <Compile Include="..\AbRdfSuite.Ariadne.Tests\Support\InMemoryStoreConnector.cs" Link="Support\InMemoryStoreConnector.cs" />
+    <!-- Docker containers for the live tests (Fuseki and Oxigraph), shared with the Ariadne tests. -->
+    <Compile Include="..\AbRdfSuite.Ariadne.Tests\Live\StoreContainers.cs" Link="Live\StoreContainers.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AbRdfSuite.AppCore\AbRdfSuite.AppCore.csproj" />
+  </ItemGroup>
+</Project>

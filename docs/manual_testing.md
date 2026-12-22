@@ -1,0 +1,231 @@
+# Manual testing
+
+Checks that automated tests cannot cover: a real triple store and a real display. Run them before a release and after
+changes to a client. Automated coverage is described in each section so you can skip what a test already proves.
+
+## RobinSPARQL (Avalonia)
+
+Needs a SPARQL 1.1 endpoint. Start the project's stores (see [backend](backend.md)):
+
+```bash
+docker compose -f docker/docker-compose.yml up -d
+docker/seed.sh http://localhost:3030 http://localhost:7879
+```
+
+Fuseki is then at `http://localhost:3030/ds/sparql` and Oxigraph at `http://localhost:7879/query`. The dataset has 21
+triples, so `SELECT * WHERE { ?s ?p ?o }` returns 21 rows.
+
+Run the client from the repository root:
+
+```bash
+dotnet run --project src/AbRdfSuite.RobinSparql
+```
+
+| Step | Expected result |
+| --- | --- |
+| Start the app with no saved settings | One connection, "Local Fuseki", with the query endpoint `http://localhost:3030/ds/sparql`, and a starter query in the editor with highlighting |
+| Choose `SparqlUpdate11` in Syntax, enter `INSERT DATA { <urn:a> <urn:p> "one" }`, press Run | Status shows "Update completed." |
+| Choose `SparqlQuery11`, enter `SELECT * WHERE { ?s ?p ?o }`, press Run | A grid with columns `s`, `p`, `o` and one row, and a status such as "1 row(s). (12 ms)" |
+| Press "Copy as CSV", paste into a text editor | Header row plus one line per row, commas and quotes escaped |
+| Stop Fuseki and press Run | Status starts with "Error:", no crash and no dialog |
+| Run a slow query and press Cancel | Status shows "Error: Cancelled." and Run is enabled again |
+| Enter a name, change the endpoint, press "Save as", restart the app | The connection is in the list with the endpoint you saved |
+| Delete a saved connection | It leaves the list. The last remaining connection cannot be deleted |
+| Run two different queries, pick the first from History | It is loaded into the editor. Running a query again moves it to the top |
+| Switch the operating system between light and dark | The window follows. Highlighting colours stay readable (known gap, see #95) |
+
+Saved connections and history are in `workspace.json` under the user's application data folder (`AbRdfSuite`). The file
+holds no passwords. Delete it to start fresh.
+
+Live checks of what these windows do against real Fuseki and Oxigraph are automated (see [backend](backend.md)); the
+remaining manual part is looking at the real window. Automated: `AbRdfSuite.RobinSparql.Tests` drives the real window headlessly (run, error display, highlighting, syntax
+choice, saving and restoring connections, Cancel and Copy button state). `AbRdfSuite.AppCore.Tests` covers the store,
+history, cancel and export. Not covered: a live endpoint, the clipboard and real rendering.
+
+## Morse (Avalonia)
+
+Run it from the repository root:
+
+```bash
+dotnet run --project src/AbRdfSuite.Morse
+```
+
+| Step | Expected result |
+| --- | --- |
+| Start the app | Connection manager with "Local Fuseki" selected and its fields filled in |
+| With Fuseki stopped, press Test | Status starts with "Failed:" and the app stays responsive |
+| Start Fuseki and press Test | Status "OK: Connected to localhost." |
+| Press New, fill in a name and endpoint, press Save | The connection appears in the list. Restart the app and it is still there |
+| Enter a user name and a password, press Save | The password box empties. Open `workspace.json` and confirm the password is not in it |
+| Set `ABRDF_SECRET_MORSE_<NAME>` and restart | Connect to a store that needs Basic authentication works without typing the password |
+| Type `nope` as the query endpoint and press Save | Status explains that the endpoint must be an http or https URL |
+| Press Connect | The tabs appear (Overview shows the connection; EQL, Types and Network are placeholders). Disconnect returns to the manager |
+| Delete the selected connection | It leaves the list. The last connection cannot be deleted |
+
+### Morse: EQL tab
+
+Connect to a store first (see above). Use a connection with an Ariadne namespace, for example `http://example.org/ont#`,
+so that bare type names such as `Person` resolve.
+
+| Step | Expected result |
+| --- | --- |
+| Open the EQL tab | An editor with `LIST ALL_ENTITY_TYPES;` and keywords in colour |
+| Replace the text with the script below and press Run | One result per statement in the list on the left. Status "6 statement(s) run." |
+| Select `SELECT name, age FROM Person WHERE age > 18;` | A grid with columns `name` and `age` and one row, `Ann`, `40` |
+| Select `CREATE ENTITY_TYPE ...` | The message "Person added" |
+| Open the Generated SPARQL tab | The SPARQL sent for the selected statement (an `INSERT` for a create, a `SELECT` for a search) |
+| Select `DESCRIBE ENTITY_TYPE Person;` | The description of the type as indented XML |
+| Add a typo (`name BLOB`) and press Check syntax | The Problems tab shows the line and column. Selecting the problem puts the caret there. Nothing ran |
+| Press Run on a script with an error in statement 3 | Statements 1 and 2 ran, the list stops at the error, and the status says so |
+| Run `BEGIN TRANSACTION IN http://example.org/g;` and a `CREATE ENTITY`, then `END TRANSACTION;` in a second run | Nothing is written until the end statement (check Generated SPARQL: one `INSERT` at the end) |
+
+```text
+CREATE ENTITY_TYPE Person (name STRING, age INTEGER);
+CREATE ENTITY Person (name 'Ann', age 40);
+CREATE ENTITY Person (name 'Bob', age 12);
+SELECT name, age FROM Person WHERE age > 18;
+DESCRIBE ENTITY_TYPE Person;
+LIST ALL_ENTITY_TYPES;
+```
+
+### Morse: canvas
+
+Needs a connection with an Ariadne namespace such as `http://example.org/ont#`, and at least two entity types and one
+link type (create them in the Types tab).
+
+| Step | Expected result |
+| --- | --- |
+| Open Canvas | The palette lists the entity types, each with a colour swatch |
+| Drag `Person` from the palette onto the canvas | The same dialog opens, and the new entity is placed where you dropped it |
+| Pick `Person` and press Add entity (or double-click it) | A dialog with one field per attribute and a label. A whole number field refuses text |
+| Fill it in and press OK | A box with the label and type appears and is selected. The properties panel lists its values |
+| Add a second entity, drag its box | It follows the mouse. Arrows follow it |
+| Turn on Link mode, drag from one box to another | A dialog offers the link types that fit. After OK an arrow with the type name appears |
+| Drag between a pair no link type fits | The status line says that no link type joins them |
+| Click an arrow, press Delete | The link is removed from the store and the canvas |
+| Select an entity, press Edit, change a value | The box and the properties panel update |
+| Double-click a box, or right-click and choose Expand | Its neighbours are fetched and drawn |
+| Clear canvas, then Expand again after adding the entity back | Entities are loaded from the store, not kept in the app |
+| Layout | The boxes are arranged by MSAGL |
+| Right-click the empty background of the canvas, choose Layout | The same automatic arrangement as the Layout button |
+| Set image… with a PNG | The palette and every box of that type show the picture. The file is copied to the application data folder under `AbRdfSuite/type-images`. Remove image goes back to the swatch |
+
+Delete on an entity removes its links from the store too. Several links between the same two entities are drawn on top
+of each other.
+
+### Morse: views and local file store
+
+| Step | Expected result |
+| --- | --- |
+| In the connection manager press New file…, pick a name such as `scratch.nq` | The form fills in with the file path as the query endpoint. Set an Ariadne namespace, Save, Connect |
+| Create a type in Types, add entities on the Canvas | Works with no server running. The file appears next to the name you chose and grows with each change |
+| Disconnect, connect again | The types and entities are still there |
+| Open file… on an existing `.nq` or `.nt` file | The data in it can be browsed. The file is rewritten as N-Quads after every change, so keep a copy of an `.nt` file you care about |
+| Canvas: arrange some entities, Save view as… | A `.json` file is written. The name shows next to the buttons |
+| Clear canvas, pick the view in Recent views | The entities come back in the same places, with the links between them |
+| Delete one of the entities in the EQL tab, open the view again | The rest opens and the status says how many no longer exist |
+| Open a file that is not a view | A message says so and the canvas is untouched |
+
+### Morse: search by drawing, and reports
+
+| Step | Expected result |
+| --- | --- |
+| Connect with an Ariadne namespace, open Search | An empty pattern canvas with a palette of entity types (and Any type) on its left, and the same pattern as a form below it |
+| Drag `Person` from the palette onto the pattern | A box `a: Person` appears where you dropped it. Double-clicking a type in the palette also adds one |
+| Drag `Company` onto the pattern, then drag the boxes around | Boxes follow the mouse |
+| Switch on Link mode and drag from `a` to `b` | An arrow `any link` joins them. Click an arrow or a box to select it (blue); Delete selected, or the Delete key, removes it |
+| In the form below, press + Condition under `a`, fill in attribute `role`, comparison `=` and value `Engineer` | The box shows `role = Engineer` as you type |
+| In the form, change the link's type to `worksFor`; choose Non-directional or Elastic (hops) | The arrow caption changes. Elastic arrows are dashed, non-directional ones have two heads |
+| Press Search | The status says how many networks were found, the EQL box shows the same pattern as a `SELECT NETWORK` statement, and the graph on the right draws the networks |
+| Pick one network in the chooser above the graph | Only that network is drawn. Clear the choice to see them all together |
+| Add to canvas | The entities of the chosen network (or all of them) and their links appear on the Canvas tab |
+| Draw an arrow, remove one of its boxes, or leave a condition with no attribute name, then Search | A message explains what is wrong and nothing runs |
+| Open Reports with nothing selected | The buttons are disabled and a line says to click an entity on the Canvas tab |
+| Select an entity on the Canvas tab, open Reports, press What it owns | The entities it owns directly or through others are listed with their types, and drawn as a graph |
+| Select another entity on the Canvas tab and return to Reports | The last report is re-run for the new entity |
+| Press What it owns on an entity that owns nothing (a City in the demo) | The status says nothing was found |
+| Press Who owns it | The entity itself comes first, then everything that owns it |
+| Add to canvas | The listed entities appear on the canvas |
+
+### Morse: demo with no server
+
+Follow [demo.md](demo.md) from the top on a computer with no store running; [running.md](running.md) says how to start the program.
+
+| Step | Expected result |
+| --- | --- |
+| Press Demo, Save, Connect | The status says Connected to Demo. No server is needed |
+| Canvas → Recent views → `demo.morseview.json` | 15 entities and 21 links appear, laid out |
+| Search for Engineers who work for a Company | Two networks, with the EQL shown |
+| Reports → What it owns on Nova Energy | Smart grid and Vision model are listed and drawn |
+| Edit an entity, close Morse, start it again and connect to Demo | The change is still there. Press Demo again: it does not overwrite your copy |
+
+### Morse: exports
+
+| Step | Expected result |
+| --- | --- |
+| Put a few linked entities on the canvas, Export ▾ → Picture (PNG)… | A PNG of the canvas opens in an image viewer and shows the same boxes and lines |
+| Export ▾ → Picture (SVG)… | The SVG opens in a browser, with a box per entity and the link names on the lines |
+| Export ▾ → Statements, save as `.nt` | Every statement about the entities on the canvas, one per line. Loading the file into a store gives the same statements |
+| Export ▾ → Statements, save as `.csv` | A spreadsheet opens it with columns subject, predicate, object, kind, datatype and language |
+| Choose a folder you cannot write to | The status line shows an error and nothing crashes |
+
+### Morse: network graph
+
+In the EQL tab, create two entity types, a link type and a few entities and links (see the EQL steps above), then run a
+network search with the link namespace as the `IN` URL, for example
+`SELECT NETWORK IN http://example.org/ont# FROM Person p, Company c WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksfor;`.
+
+| Step | Expected result |
+| --- | --- |
+| Select the network search in the result list | A Graph tab appears next to Results |
+| Open Graph | Boxes for the entities, arrows labelled with the link type, "N of N entities" |
+| Click a box | A blue outline marks it |
+| Untick a link type on the left | Its arrows disappear |
+| With more than 40 entities in the result | Only the best-connected one is shown. Select a box and press Expand selected (or double-click it) to reveal neighbours. Show all and Reset work as named |
+
+### Morse: Types tab
+
+Needs a connection with an Ariadne namespace such as `http://example.org/ont#`. Without one the tab says so.
+
+| Step | Expected result |
+| --- | --- |
+| Connect and open Types | The lists fill in. Status "N entity type(s), M link type(s)." |
+| Entity types: New entity type, name `Person`, Add attribute `name` (string), Save | Status "Saved Person." and it appears in the list, selected |
+| Add attribute `age` with data type integer, Save | The type now has both attributes |
+| Rename the attribute `age` to `years` and change its type, Save | Works while no entity has a value for it. Otherwise the status explains why not |
+| Remove an attribute row, Save | The attribute leaves the type |
+| Change the name to `Human`, Save | The type is renamed |
+| New entity type `Employee` with parent `Person` | Created as a subclass. The parent can only be set when creating |
+| Link types: New link type `worksFor`, from `Person`, to `Company`, Directional ticked, Save | Created and selected. Editing changes direction, name, from and to |
+| Delete type | It leaves the list. A type name such as `1st` or `my_type` is refused with a message |
+| Open EQL and run `DESCRIBE ENTITY_TYPE Person;` | Shows what the Types tab created |
+
+Not supported yet, and reported as such: `UPDATE ENTITY`, `UPDATE LINK` and `DELETE ENTITY` (#87), parameters (#86).
+
+Automated: `AbRdfSuite.Morse.Tests` drives the real window headlessly, and `AbRdfSuite.AppCore.Tests` covers validation,
+credentials (including that no password reaches the workspace file) and connection tests against a stubbed endpoint.
+Not covered: a live endpoint, a real Oxigraph, and Basic authentication against a real server.
+
+### Morse: light and dark theme
+
+| Step | Expected result |
+| --- | --- |
+| Set the system to dark mode, start Morse, open the Demo | Entity box labels are light on the dark fill, with the type name dimmer below. Link labels, the graph boxes in Search and Reports, and the EQL keywords are all readable |
+| Switch the system to light mode | The same screens, with dark text on light fills |
+| In EQL type `LIST ALL_ENTITY_TYPES;` | The keyword is coloured in both themes and stays readable on the editor background |
+
+### RobinSPARQL: several editors in tabs (#122)
+
+| Step | Expected result |
+| --- | --- |
+| Start RobinSPARQL. On the left is a Connections list, above the editor a tab strip with one tab, "Query 1 · Local Fuseki" | One tab, its connection named on the header |
+| Fill the fields and press Save as to add a second connection (for example Oxigraph `http://192.168.1.30:7879/query`) | It appears in the Connections list |
+| Select Oxigraph in the list and press New editor (or double-click it) | A tab "Query 2 · Oxigraph" opens in front with the default query. "This tab uses" shows Oxigraph |
+| Run in Query 2, switch to Query 1 and run there against Fuseki (`http://192.168.1.30:3030/ds/sparql`) | Each tab shows its own result and status; switching tabs switches the text, syntax, connection and grid. A run in one tab keeps going while you look at another |
+| Type in one tab, press Ctrl+Z, switch tabs and back | Undo applies per tab |
+| Change a tab's syntax to Turtle | Only that tab changes |
+| Press the × on a tab | The tab closes; the last tab cannot be closed |
+| Close the window and start it again | The same tabs, text, syntax and connections are back, with the same tab in front. Results are not kept |
+| Light and dark theme (system setting) | Tab headers, connection list and editor text follow the theme |
+
+Automated: `EditorTabsTests` (AppCore) and the two tab tests in `AbRdfSuite.RobinSparql.Tests`.

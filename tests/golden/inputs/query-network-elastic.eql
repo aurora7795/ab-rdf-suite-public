@@ -1,0 +1,1 @@
+SELECT NETWORK IN http://example.org/graph FROM Person p, Person q WHERE * LINKFROM ELASTIC_LINK p TO q WITHIN 3 HOPS;

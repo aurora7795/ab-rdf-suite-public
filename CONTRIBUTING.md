@@ -1,0 +1,27 @@
+# Contributing
+
+Thanks for your interest. Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) first.
+
+## Ground rules
+
+- **No secrets, ever.** Do not commit passwords, tokens, keys or internal hostnames. CI runs gitleaks on every push and pull request. Use environment variables or the OS credential store (see [docs/credentials.md](docs/credentials.md)), and keep local overrides in git-ignored files.
+- **Standards first.** New code talks to triple stores through SPARQL 1.1 (Query, Update, Protocol) only. No store-specific extensions without an ADR in `docs/adr/`.
+- **Cross-platform.** New code must build and test on Windows, Linux and macOS.
+- Work in `src/` and `tests/` (solution `AbRdfSuite.slnx`, .NET 11 SDK; see [ADR 0003](docs/adr/0003-solution-layout-and-toolchain.md)). Build and test with `dotnet test AbRdfSuite.slnx`; see [docs/testing.md](docs/testing.md).
+
+## Dependency policy
+
+New dependencies must be open source under an OSI-approved licence compatible with MIT (for example MIT, Apache-2.0, BSD, MPL-2.0). Do not add proprietary or commercial libraries, including free-to-use binaries without source. Say in the pull request what the licence is. Copyleft licences (GPL/LGPL/AGPL) need an ADR first. CI checks every package against `licenses/allowed-licenses.json` and requires `THIRD_PARTY_NOTICES.md` to be regenerated (`scripts/generate-third-party-notices.sh`).
+
+## Workflow
+
+1. Open or pick an issue and comment that you are on it.
+2. Fork, then branch from `main`, and keep changes focused.
+3. Open a pull request that references the issue (`Closes #n`). CI must be green.
+4. Record significant design choices as an ADR: copy `docs/adr/0000-template.md`.
+
+The project has no licence yet. Please open an issue to discuss before sending a pull request; contributions will be accepted once a licence is chosen.
+
+## Style
+
+`.editorconfig` defines formatting. `dotnet format AbRdfSuite.slnx --verify-no-changes` is enforced in CI.
