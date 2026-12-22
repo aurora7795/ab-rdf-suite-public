@@ -1,0 +1,13 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Entry point of the shared design system (ADR 0011): an app includes this one file after FluentTheme.
+       <StyleInclude Source="avares://AbRdfSuite.Ui/SuiteTheme.axaml" /> -->
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://AbRdfSuite.Ui/Tokens.axaml" />
+        <ResourceInclude Source="avares://AbRdfSuite.Ui/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+</Styles>

@@ -1,0 +1,81 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Design tokens. Use them with {DynamicResource ...}; never hard-code a colour, size or margin in a view.
+       Starting values from docs/ui-design.md; stage 1 checks every text and icon pairing for WCAG AA. -->
+
+  <!-- Typography -->
+  <FontFamily x:Key="UiFont">avares://Avalonia.Fonts.Inter/Assets#Inter</FontFamily>
+  <FontFamily x:Key="UiMonoFont">Cascadia Mono, Menlo, Consolas, monospace</FontFamily>
+  <x:Double x:Key="UiFontSizeCaption">11</x:Double>
+  <x:Double x:Key="UiFontSizeSmall">12</x:Double>
+  <x:Double x:Key="UiFontSizeBody">13</x:Double>
+  <x:Double x:Key="UiFontSizeTitle">15</x:Double>
+  <x:Double x:Key="UiFontSizeHeading">20</x:Double>
+
+  <!-- Spacing: a 4-point scale -->
+  <x:Double x:Key="UiSpace1">4</x:Double>
+  <x:Double x:Key="UiSpace2">8</x:Double>
+  <x:Double x:Key="UiSpace3">12</x:Double>
+  <x:Double x:Key="UiSpace4">16</x:Double>
+  <x:Double x:Key="UiSpace5">24</x:Double>
+  <Thickness x:Key="UiPadPanel">12</Thickness>
+  <Thickness x:Key="UiPadPage">16</Thickness>
+
+  <!-- Shape and size (compact density) -->
+  <CornerRadius x:Key="UiRadiusSm">4</CornerRadius>
+  <CornerRadius x:Key="UiRadiusMd">6</CornerRadius>
+  <CornerRadius x:Key="UiRadiusLg">10</CornerRadius>
+  <x:Double x:Key="UiControlHeight">28</x:Double>
+  <x:Double x:Key="UiToolbarHeight">44</x:Double>
+  <x:Double x:Key="UiStatusBarHeight">24</x:Double>
+  <x:Double x:Key="UiRailWidth">52</x:Double>
+  <x:Double x:Key="UiIconSize">18</x:Double>
+
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="UiBg0" Color="#0E1116" />
+      <SolidColorBrush x:Key="UiBg1" Color="#151A21" />
+      <SolidColorBrush x:Key="UiBg2" Color="#1C222B" />
+      <SolidColorBrush x:Key="UiBorder" Color="#2A323D" />
+      <SolidColorBrush x:Key="UiText" Color="#E6EAF0" />
+      <SolidColorBrush x:Key="UiText2" Color="#9AA4B2" />
+      <SolidColorBrush x:Key="UiText3" Color="#6B7685" />
+      <SolidColorBrush x:Key="UiAccent" Color="#6C8CFF" />
+      <SolidColorBrush x:Key="UiAccentFg" Color="#0B0F1A" />
+      <SolidColorBrush x:Key="UiAccentSoft" Color="#296C8CFF" />
+      <SolidColorBrush x:Key="UiDanger" Color="#F0616D" />
+      <SolidColorBrush x:Key="UiSuccess" Color="#4CC38A" />
+      <!-- Entity-type palette; node fill is the colour at 16 percent (stage 2) -->
+      <SolidColorBrush x:Key="UiType1" Color="#B58CFF" />
+      <SolidColorBrush x:Key="UiType2" Color="#3CC4B4" />
+      <SolidColorBrush x:Key="UiType3" Color="#5AA9F0" />
+      <SolidColorBrush x:Key="UiType4" Color="#9BBF7A" />
+      <SolidColorBrush x:Key="UiType5" Color="#F0A35E" />
+      <SolidColorBrush x:Key="UiType6" Color="#E87FA6" />
+      <SolidColorBrush x:Key="UiType7" Color="#E5C95A" />
+      <SolidColorBrush x:Key="UiType8" Color="#8B96A5" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="UiBg0" Color="#F4F6F9" />
+      <SolidColorBrush x:Key="UiBg1" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="UiBg2" Color="#EEF1F5" />
+      <SolidColorBrush x:Key="UiBorder" Color="#D9DEE6" />
+      <SolidColorBrush x:Key="UiText" Color="#151A21" />
+      <SolidColorBrush x:Key="UiText2" Color="#556070" />
+      <SolidColorBrush x:Key="UiText3" Color="#8791A0" />
+      <SolidColorBrush x:Key="UiAccent" Color="#3F5BD9" />
+      <SolidColorBrush x:Key="UiAccentFg" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="UiAccentSoft" Color="#1A3F5BD9" />
+      <SolidColorBrush x:Key="UiDanger" Color="#D13B4A" />
+      <SolidColorBrush x:Key="UiSuccess" Color="#1F9D63" />
+      <SolidColorBrush x:Key="UiType1" Color="#7C4DD6" />
+      <SolidColorBrush x:Key="UiType2" Color="#12877A" />
+      <SolidColorBrush x:Key="UiType3" Color="#1F6FBF" />
+      <SolidColorBrush x:Key="UiType4" Color="#5E8A3A" />
+      <SolidColorBrush x:Key="UiType5" Color="#C0651A" />
+      <SolidColorBrush x:Key="UiType6" Color="#B8467A" />
+      <SolidColorBrush x:Key="UiType7" Color="#9A7B0A" />
+      <SolidColorBrush x:Key="UiType8" Color="#5F6B7A" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

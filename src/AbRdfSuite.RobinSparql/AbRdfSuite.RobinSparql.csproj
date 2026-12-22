@@ -18,6 +18,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AbRdfSuite.AppCore\AbRdfSuite.AppCore.csproj" />
+    <ProjectReference Include="..\AbRdfSuite.Ui\AbRdfSuite.Ui.csproj" />
     <EmbeddedResource Include="Highlighting\*.xshd" />
   </ItemGroup>
 </Project>
