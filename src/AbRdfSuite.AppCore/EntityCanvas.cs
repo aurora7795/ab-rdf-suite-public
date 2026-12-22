@@ -197,8 +197,71 @@ public sealed class EntityCanvasViewModel : ObservableObject
 
         SelectedType = Palette.FirstOrDefault(t => t.Name == keep);
         OnPropertyChanged(nameof(LinkTypes));
-        return string.Create(CultureInfo.InvariantCulture, $"{Palette.Count} entity type(s), {snapshot.LinkTypes.Count} link type(s).");
+        var pictures = await SyncPicturesAsync().ConfigureAwait(true);
+        return string.Create(CultureInfo.InvariantCulture, $"{Palette.Count} entity type(s), {snapshot.LinkTypes.Count} link type(s).") + pictures;
     });
+
+    /// <summary>Gives an entity type a picture, on this computer and in the store.</summary>
+    /// <param name="type">The entity type.</param>
+    /// <param name="picturePath">The picture file.</param>
+    /// <returns><see langword="true"/> when the picture was set; the store may refuse a large one, in which case the picture is not set anywhere.</returns>
+    public async Task<bool> SetTypeImageAsync(EntityTypeInfo type, string picturePath)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (Images is not { } images)
+        {
+            return false;
+        }
+
+        try
+        {
+            await TypeImageSync.PushAsync(connector, type.Namespace + type.Name, picturePath).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is FormatException or IOException or StoreException or HttpRequestException)
+        {
+            Status = "Error: " + ex.Message;
+            return false;
+        }
+
+        images.Set(type.Namespace + type.Name, picturePath);
+        Status = $"Picture set for {type.Name}, and kept in the store.";
+        return true;
+    }
+
+    /// <summary>Removes the picture of an entity type, on this computer and in the store.</summary>
+    /// <param name="type">The entity type.</param>
+    /// <returns>A task that completes when the picture is gone.</returns>
+    public async Task ClearTypeImageAsync(EntityTypeInfo type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        Images?.Remove(type.Namespace + type.Name);
+        try
+        {
+            await TypeImageSync.RemoveAsync(connector, type.Namespace + type.Name).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is StoreException or HttpRequestException)
+        {
+            Status = "The picture was removed here, but the store did not answer: " + ex.Message;
+        }
+    }
+
+    private async Task<string> SyncPicturesAsync()
+    {
+        if (Images is not { } images)
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            var (fetched, sent) = await TypeImageSync.SyncAsync(connector, images, Palette.Select(t => t.Namespace + t.Name)).ConfigureAwait(true);
+            return fetched + sent == 0 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $" Pictures: {fetched} fetched from the store, {sent} sent to it.");
+        }
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or IOException)
+        {
+            return " Pictures were not synchronised: " + ex.Message;
+        }
+    }
 
     /// <summary>Creates an entity in the store and puts it on the canvas.</summary>
     /// <param name="form">The filled-in form.</param>

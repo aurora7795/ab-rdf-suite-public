@@ -46,5 +46,5 @@ A test opens the committed files and checks that every tab works on them, so a s
 
 ## Not in the demo yet
 
-Entity type pictures are kept on each computer, not in the file (#129), so the sample has no pictures. Release builds
+Entity type pictures are kept in the store as `foaf:depiction` statements on the type (up to 192 KB each) and cached on each computer (#40), but the sample file has none, so the demo shows coloured boxes. Release builds
 that bundle the runtime, so a demo machine needs nothing installed, are #43.
