@@ -294,3 +294,12 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Type `rd` and press Ctrl+Space | `rdf:` and `rdfs:` are offered; choosing `rdfs:` adds `PREFIX rdfs: <...>` at the top |
 | Type `LIM` and press Ctrl+Space | `LIMIT` is offered |
 | Light and dark theme | The popup is readable in both |
+
+### Morse: links between the same two entities (#39)
+
+| Step | Expected result |
+| --- | --- |
+| On the Canvas add two entities of types that two link types can join (or one link type in both directions) and link them twice | Two arrows run side by side between the boxes, each with its own label, none on top of another |
+| Click each arrow in turn | Each is selected on its own and the properties show its link name |
+| Drag one box around | The arrows follow and stay apart |
+| Export as SVG and open the file | The arrows are apart in the picture too |
