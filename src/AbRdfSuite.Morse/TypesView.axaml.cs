@@ -19,6 +19,9 @@ public sealed partial class TypesView : UserControl
         NewLinkButton.Click += (_, _) => Model?.NewLinkType();
         SaveLinkButton.Click += async (_, _) => await Run(m => m.SaveLinkTypeAsync());
         DeleteLinkButton.Click += async (_, _) => await Run(m => m.DeleteLinkTypeAsync());
+        BuildColourRow();
+        ActualThemeVariantChanged += (_, _) => PaintColourRow();
+        ResetColourButton.Click += (_, _) => ChooseColour(null);
         DataContextChanged += async (_, _) =>
         {
             if (Model is { } model)
@@ -43,6 +46,37 @@ public sealed partial class TypesView : UserControl
         if (sender is Button { Tag: AttributeRow row })
         {
             Model?.RemoveAttribute(row);
+        }
+    }
+
+    private void BuildColourRow()
+    {
+        for (var i = 0; i < EntityPalette.Count; i++)
+        {
+            var hue = i;
+            var swatch = new Button { Name = "Colour" + hue, Width = 22, Height = 22, MinHeight = 22, Padding = new Avalonia.Thickness(0), Margin = new Avalonia.Thickness(0, 0, 4, 4) };
+            ToolTip.SetTip(swatch, "Use this colour for the selected type");
+            swatch.Click += (_, _) => ChooseColour(hue);
+            ColourRow.Children.Add(swatch);
+        }
+
+        PaintColourRow();
+    }
+
+    private void PaintColourRow()
+    {
+        for (var i = 0; i < ColourRow.Children.Count; i++)
+        {
+            ((Button)ColourRow.Children[i]).Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(EntityPalette.Hue(i, CanvasConverters.IsDark)));
+        }
+    }
+
+    private void ChooseColour(int? hue)
+    {
+        if (Model?.SelectedEntityType is { } type)
+        {
+            EntityPalette.Choose(type.Name, hue);
+            PaintColourRow();
         }
     }
 }
