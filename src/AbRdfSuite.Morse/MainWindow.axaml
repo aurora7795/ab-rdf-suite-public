@@ -2,14 +2,57 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="using:AbRdfSuite.AppCore"
         xmlns:local="using:AbRdfSuite.Morse"
+        xmlns:ui="using:AbRdfSuite.Ui"
         x:Class="AbRdfSuite.Morse.MainWindow"
         x:DataType="core:ShellViewModel"
         Title="Morse" Width="1000" Height="640">
-  <DockPanel Margin="8">
-    <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,8,0,0" Text="{Binding Status}" />
+  <DockPanel>
+    <!-- Top bar: the app, the open connection and the window-level actions. -->
+    <Border x:Name="TopBar" DockPanel.Dock="Top" Height="{DynamicResource UiToolbarHeight}" Background="{DynamicResource UiBg1}"
+            BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,0,0,1">
+      <DockPanel Margin="12,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding IsConnected}">
+          <Button x:Name="NewDocumentButton" Content="New tab ▾" Classes="ghost" ToolTip.Tip="Open another canvas, search, report, EQL console or type editor">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="Canvas" Tag="Canvas" Click="OnNewDocument" />
+                <MenuItem Header="Search" Tag="Search" Click="OnNewDocument" />
+                <MenuItem Header="Reports" Tag="Reports" Click="OnNewDocument" />
+                <MenuItem Header="EQL" Tag="Eql" Click="OnNewDocument" />
+                <MenuItem Header="Types" Tag="Types" Click="OnNewDocument" />
+                <MenuItem Header="Overview" Tag="Overview" Click="OnNewDocument" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button x:Name="SettingsButton" Content="Settings" Classes="ghost" />
+          <Button x:Name="DisconnectButton" Content="Disconnect" Classes="ghost danger" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="Morse" FontSize="{DynamicResource UiFontSizeTitle}" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button x:Name="ConnectionChip" Classes="chip" IsVisible="{Binding IsConnected}" ToolTip.Tip="Show the connection overview">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource UiSuccess}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ConnectionName}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding ConnectionDetail}" Foreground="{DynamicResource UiText2}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Status bar: the one place for what just happened. -->
+    <Border x:Name="StatusBar" DockPanel.Dock="Bottom" Height="{DynamicResource UiStatusBarHeight}" Background="{DynamicResource UiBg1}"
+            BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,1,0,0">
+      <DockPanel Margin="12,0">
+        <TextBlock DockPanel.Dock="Right" Text="{Binding ConnectionName}" IsVisible="{Binding IsConnected}"
+                   FontSize="{DynamicResource UiFontSizeCaption}" Foreground="{DynamicResource UiText2}" VerticalAlignment="Center" />
+        <TextBlock x:Name="StatusText" Text="{Binding Status}" FontSize="{DynamicResource UiFontSizeCaption}"
+                   Foreground="{DynamicResource UiText2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
 
     <!-- Log and errors: every status line the client has shown, with the errors one click away. -->
-    <Expander x:Name="LogPanel" DockPanel.Dock="Bottom" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+    <Expander x:Name="LogPanel" DockPanel.Dock="Bottom" Margin="8,0,8,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
       <Expander.Header>
         <StackPanel Orientation="Horizontal" Spacing="8">
           <TextBlock Text="Log" FontWeight="SemiBold" />
@@ -33,7 +76,7 @@
     </Expander>
 
     <!-- Connection manager: shown until a connection is open. -->
-    <Grid x:Name="ManagerPanel" ColumnDefinitions="260,12,*" IsVisible="{Binding !IsConnected}">
+    <Grid x:Name="ManagerPanel" Margin="16" ColumnDefinitions="260,12,*" IsVisible="{Binding !IsConnected}">
       <DockPanel Grid.Column="0">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
           <Button x:Name="NewButton" Content="New" />
@@ -80,22 +123,27 @@
 
     <!-- Shell: shown while connected. The tabs are filled in by #40, #41 and #42. -->
     <DockPanel x:Name="ShellPanel" IsVisible="{Binding IsConnected}">
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
-        <Button x:Name="NewDocumentButton" Content="New tab ▾" ToolTip.Tip="Open another canvas, search, report, EQL console or type editor">
-          <Button.Flyout>
-            <MenuFlyout>
-              <MenuItem Header="Canvas" Tag="Canvas" Click="OnNewDocument" />
-              <MenuItem Header="Search" Tag="Search" Click="OnNewDocument" />
-              <MenuItem Header="Reports" Tag="Reports" Click="OnNewDocument" />
-              <MenuItem Header="EQL" Tag="Eql" Click="OnNewDocument" />
-              <MenuItem Header="Types" Tag="Types" Click="OnNewDocument" />
-              <MenuItem Header="Overview" Tag="Overview" Click="OnNewDocument" />
-            </MenuFlyout>
-          </Button.Flyout>
-        </Button>
-        <Button x:Name="SettingsButton" Content="Settings" />
-        <Button x:Name="DisconnectButton" Content="Disconnect" />
-      </StackPanel>
+      <!-- Rail: a click shows the first tab of that kind, or opens one. -->
+      <Border x:Name="Rail" DockPanel.Dock="Left" Width="{DynamicResource UiRailWidth}" Background="{DynamicResource UiBg1}"
+              BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,0,1,0">
+        <StackPanel Spacing="4" Margin="0,8" HorizontalAlignment="Center">
+          <Button x:Name="RailCanvas" Classes="ghost rail" Tag="Canvas" ToolTip.Tip="Canvas">
+            <StackPanel><ui:Icon Data="{DynamicResource IconCanvas}" HorizontalAlignment="Center" /><TextBlock Classes="rail-caption" Text="Canvas" /></StackPanel>
+          </Button>
+          <Button x:Name="RailSearch" Classes="ghost rail" Tag="Search" ToolTip.Tip="Search">
+            <StackPanel><ui:Icon Data="{DynamicResource IconSearch}" HorizontalAlignment="Center" /><TextBlock Classes="rail-caption" Text="Search" /></StackPanel>
+          </Button>
+          <Button x:Name="RailReports" Classes="ghost rail" Tag="Reports" ToolTip.Tip="Reports">
+            <StackPanel><ui:Icon Data="{DynamicResource IconReports}" HorizontalAlignment="Center" /><TextBlock Classes="rail-caption" Text="Reports" /></StackPanel>
+          </Button>
+          <Button x:Name="RailEql" Classes="ghost rail" Tag="Eql" ToolTip.Tip="EQL">
+            <StackPanel><ui:Icon Data="{DynamicResource IconEql}" HorizontalAlignment="Center" /><TextBlock Classes="rail-caption" Text="EQL" /></StackPanel>
+          </Button>
+          <Button x:Name="RailTypes" Classes="ghost rail" Tag="Types" ToolTip.Tip="Types">
+            <StackPanel><ui:Icon Data="{DynamicResource IconTypes}" HorizontalAlignment="Center" /><TextBlock Classes="rail-caption" Text="Types" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
       <TabControl x:Name="Tabs" ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}">
         <TabControl.ItemTemplate>
           <DataTemplate x:DataType="core:DocumentTab">
