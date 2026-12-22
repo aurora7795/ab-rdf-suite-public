@@ -59,6 +59,16 @@
     <Setter Property="Opacity" Value="0.55" />
   </Style>
 
+  <!-- Toggle buttons: checked is the soft accent. -->
+  <Style Selector="ToggleButton:checked">
+    <Setter Property="Foreground" Value="{DynamicResource UiAccent}" />
+  </Style>
+  <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource UiAccentSoft}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource UiAccent}" />
+  </Style>
+
   <!-- Shell pieces: the connection chip and the rail buttons. -->
   <Style Selector="Button.chip">
     <Setter Property="MinHeight" Value="26" />
