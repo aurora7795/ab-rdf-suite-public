@@ -516,3 +516,10 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Close and reopen Morse | The colour is still chosen |
 | Press Use the default colour | The type goes back to its palette colour |
 | Export the canvas as SVG | The boxes use the chosen colour |
+
+### Empty states on Search and Reports — pending
+
+| Step | Expected result |
+| --- | --- |
+| Open Search before running | The right side says No results yet and what to do; after Search the network appears |
+| Open Reports before running | The right side says No report yet and what to do |

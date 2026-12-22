@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+Empty states on Search and Reports: before the first run the result area says what to do instead of staying blank.
 Choose a colour for an entity type: pick one of the eight palette colours in the Canvas type list; it shows on the canvas, swatches, Search, Reports and the SVG export, is kept between runs and can be reset (#99).
 Visual regression check: CI compares the Morse Canvas and Search screens and the RobinSPARQL window, in both themes, with stored pictures (`tests/ui-golden`, update with `scripts/update-golden.sh`); `docs/ui-style.md` is the style guide and CI rejects hard-coded colours in views (#86).
 RobinSPARQL uses the shared look: top bar with the connection chip, Run as the one accent button, readable syntax names, a status bar, and syntax colours that stay readable in dark and light (they were stuck on the dark values after a theme change) (#84).

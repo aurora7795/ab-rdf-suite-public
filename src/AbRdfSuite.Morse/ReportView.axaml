@@ -33,11 +33,16 @@
       </ListBox>
       </ui:PagePanel>
       <GridSplitter Grid.Column="1" Background="Transparent" />
-      <ContentControl Grid.Column="2" Content="{Binding Graph}">
-        <ContentControl.DataTemplates>
-          <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
-        </ContentControl.DataTemplates>
-      </ContentControl>
+      <Panel Grid.Column="2">
+        <ui:EmptyState x:Name="ResultsEmpty" Icon="{DynamicResource IconReports}" Title="No report yet"
+                       Help="Select an entity on the Canvas, then press What it owns or Who owns it."
+                       IsVisible="{Binding Graph, Converter={x:Static ObjectConverters.IsNull}}" />
+        <ContentControl Content="{Binding Graph}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+      </Panel>
     </Grid>
   </DockPanel>
 </UserControl>
