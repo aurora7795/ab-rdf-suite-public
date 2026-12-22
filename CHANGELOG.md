@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Docs: the GUI design review as [docs/ui-design.md](docs/ui-design.md) (workspace shell, shared design system, staged plan, decisions) and ADR 0011; the work is tracked in #77 to #86 (#87).
 - Ariadne: `RdfTransfer` imports a Turtle, N-Quads or JSON-LD document into a graph and exports the data of an entity type, or a graph, in the same three syntaxes. Documents with blank nodes go in one request so the nodes stay joined; others go in batches. Round-trip tests cover every format. Menu entries in the clients are a follow-up (#20).
 - RobinSPARQL: a History window lists every run with its time, connection, outcome and run time (failed and cancelled runs too), searchable by statement, connection or result, with Open (back into the editor, on the same connection) and Delete. Runs are kept in `run-history.json` and capped by the history size setting (#38).
 - RobinSPARQL: a connection can have a user name and password (HTTP Basic). The password goes to the credential store (the environment variable `ABRDF_SECRET_<KEY>` or memory for the session), never to the connections file; it is carried over when a connection is renamed and removed when it is deleted. `WorkbenchPool` in `AppCore` opens connections through `ConnectionFactory` as Morse does (#34).

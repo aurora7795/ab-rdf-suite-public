@@ -44,7 +44,7 @@ More in [docs/running.md](docs/running.md), [docs/testing.md](docs/testing.md) a
 | Reference stores | Apache Jena Fuseki (primary), Oxigraph (second conformance target) |
 | Other stores | Any SPARQL 1.1 endpoint, best effort; see [docs/connecting-stores.md](docs/connecting-stores.md) |
 
-Design decisions are recorded as [ADRs](docs/adr/README.md).
+Design decisions are recorded as [ADRs](docs/adr/README.md). The planned look of the clients is described in [docs/ui-design.md](docs/ui-design.md).
 
 ## Licence
 
