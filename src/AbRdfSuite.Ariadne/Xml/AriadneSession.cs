@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using AbRdfSuite.Ariadne.Connectors;
+using AbRdfSuite.Ariadne.Eql;
 using AbRdfSuite.Ariadne.Transactions;
 
 namespace AbRdfSuite.Ariadne.Xml;
@@ -24,7 +25,7 @@ public sealed class AriadneSession
 
     /// <summary>Initializes a new instance of the <see cref="AriadneSession"/> class.</summary>
     /// <param name="connector">The store.</param>
-    /// <param name="translator">Translates EQL to XML. Without one, only XML scripts can be run.</param>
+    /// <param name="translator">Translates EQL. A translator that is also an <see cref="IEqlCompiler"/> (as <see cref="EqlTranslator"/> is) makes the session run EQL straight from the syntax tree; any other translator is asked for XML, which <see cref="AriadneXmlExecutor"/> runs. Without one, only XML scripts can be run.</param>
     /// <param name="graphFor">Chooses the graph for a namespace.</param>
     /// <param name="newUid">Makes identifiers for new entities.</param>
     /// <param name="defaultNamespace">The namespace for type names that are not IRIs.</param>
@@ -54,8 +55,12 @@ public sealed class AriadneSession
             throw new InvalidOperationException("This session has no EQL translator; run Ariadne XML with ExecuteXmlAsync.");
         }
 
-        var documents = EqlStatements.Split(eql).Select(_translator.ToXml).ToList();
-        return await RunAsync(documents, cancellationToken).ConfigureAwait(false);
+        // Every statement is translated before any runs, so a syntax error in the last one stops the script before it changes anything.
+        var statements = EqlStatements.Split(eql);
+        List<object> steps = _translator is IEqlCompiler compiler
+            ? [.. statements.Select(compiler.Compile)]
+            : [.. statements.Select(_translator.ToXml)];
+        return await RunAsync(steps, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Runs one or more Ariadne XML documents.</summary>
@@ -74,22 +79,54 @@ public sealed class AriadneSession
     /// <returns>The <c>Results</c> document.</returns>
     public Task<string> ExecuteXmlAsync(string xml, CancellationToken cancellationToken = default) => RunAsync([xml], cancellationToken);
 
-    private async Task<string> RunAsync(List<string> documents, CancellationToken cancellationToken)
+    /// <summary>Runs one parsed EQL statement, with no XML in between.</summary>
+    /// <param name="statement">The statement, from <see cref="EqlParser.ParseStatement"/>.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The <c>Results</c> document.</returns>
+    public Task<string> ExecuteAsync(EqlStatement statement, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(statement);
+        return RunAsync([statement], cancellationToken);
+    }
+
+    /// <summary>Runs steps in order: XML documents (text) and parsed EQL statements.</summary>
+    private async Task<string> RunAsync(List<object> steps, CancellationToken cancellationToken)
     {
         var results = new XElement("Results");
-        foreach (var text in documents)
+        foreach (var step in steps)
         {
-            var document = XElement.Parse(text);
-            if (document.Name.LocalName == "Transactions")
+            var connector = _transaction is { IsFinished: false } ? _transaction : _connector;
+            switch (step)
             {
-                await RunTransactionControlAsync(document, results, cancellationToken).ConfigureAwait(false);
-                continue;
-            }
+                case EqlBeginTransaction:
+                    BeginTransaction(results);
+                    break;
+                case EqlEndTransaction:
+                    await EndTransactionAsync(results, cancellationToken).ConfigureAwait(false);
+                    break;
+                case EqlStatement statement:
+                    var eqlExecutor = new EqlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
+                    foreach (var result in await eqlExecutor.ExecuteAsync(statement, cancellationToken).ConfigureAwait(false))
+                    {
+                        results.Add(result);
+                    }
 
-            var executor = new AriadneXmlExecutor(_transaction is { IsFinished: false } ? _transaction : _connector, _graphFor, _newUid, _defaultNamespace);
-            foreach (var result in await executor.ExecuteAsync(document, cancellationToken).ConfigureAwait(false))
-            {
-                results.Add(result);
+                    break;
+                default:
+                    var document = XElement.Parse((string)step);
+                    if (document.Name.LocalName == "Transactions")
+                    {
+                        await RunTransactionControlAsync(document, results, cancellationToken).ConfigureAwait(false);
+                        break;
+                    }
+
+                    var executor = new AriadneXmlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
+                    foreach (var result in await executor.ExecuteAsync(document, cancellationToken).ConfigureAwait(false))
+                    {
+                        results.Add(result);
+                    }
+
+                    break;
             }
         }
 
@@ -103,29 +140,38 @@ public sealed class AriadneSession
     {
         if (document.Element("BeginTransaction") is not null)
         {
-            if (InTransaction)
-            {
-                results.Add(new XElement("QueryResult", "Transaction Error: Cannot begin transaction. Nested Transactions are currently not supported. Other queries in script will be run against existing transaction."));
-            }
-            else
-            {
-                _transaction = StoreTransaction.Begin(_connector);
-            }
-
+            BeginTransaction(results);
             return;
         }
 
         if (document.Element("EndTransaction") is not null)
         {
-            if (_transaction is not { IsFinished: false } transaction)
-            {
-                results.Add(new XElement("QueryResult", "Transaction Error: Cannot end transaction. No current transaction in progress to end."));
-                return;
-            }
-
-            _transaction = null;
-            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            await EndTransactionAsync(results, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    private void BeginTransaction(XElement results)
+    {
+        if (InTransaction)
+        {
+            results.Add(new XElement("QueryResult", "Transaction Error: Cannot begin transaction. Nested Transactions are currently not supported. Other queries in script will be run against existing transaction."));
+        }
+        else
+        {
+            _transaction = StoreTransaction.Begin(_connector);
+        }
+    }
+
+    private async Task EndTransactionAsync(XElement results, CancellationToken cancellationToken)
+    {
+        if (_transaction is not { IsFinished: false } transaction)
+        {
+            results.Add(new XElement("QueryResult", "Transaction Error: Cannot end transaction. No current transaction in progress to end."));
+            return;
+        }
+
+        _transaction = null;
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private sealed class Utf8StringWriter : StringWriter

@@ -4,8 +4,8 @@ namespace AbRdfSuite.Ariadne.Xml;
 /// Turns one EQL statement into the Ariadne XML that <see cref="AriadneXmlExecutor"/> runs.
 /// </summary>
 /// <remarks>
-/// The EQL grammar lives in a separate project (the legacy <c>EQL_CSharp</c> parser) and is ported in milestone M3.
-/// This interface is the seam: until then callers supply their own translator, or run XML directly.
+/// <see cref="Eql.EqlTranslator"/> implements this with the EQL parser. A translator that is also an <see cref="IEqlCompiler"/>
+/// is run from the syntax tree and not through this XML (ADR 0009); one that is only this interface still goes through XML.
 /// </remarks>
 public interface IEqlTranslator
 {
