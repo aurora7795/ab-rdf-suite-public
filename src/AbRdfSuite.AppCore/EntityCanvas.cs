@@ -537,8 +537,10 @@ public sealed class EntityCanvasViewModel : ObservableObject
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         SavedView view;
+        bool legacy;
         try
         {
+            legacy = ViewFile.IsLegacy(path);
             view = ViewFile.Load(path);
         }
         catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
@@ -561,7 +563,7 @@ public sealed class EntityCanvasViewModel : ObservableObject
                     node.Y = entry.Y;
                     Nodes.Add(node);
                 }
-                catch (AriadneRecordMissingException)
+                catch (Exception ex) when (ex is AriadneRecordMissingException or ArgumentException)
                 {
                     missing++;
                 }
@@ -579,9 +581,10 @@ public sealed class EntityCanvasViewModel : ObservableObject
                 }
             }
 
-            CurrentViewPath = path;
+            CurrentViewPath = legacy ? null : path;
             Recents?.Add(path);
             var note = missing > 0 ? string.Create(CultureInfo.InvariantCulture, $" {missing} no longer exist in the store.") : string.Empty;
+            note += legacy ? " This is a view from the first Morse; Save view asks for a new file." : string.Empty;
             return string.Create(CultureInfo.InvariantCulture, $"Opened {Path.GetFileName(path)}: {Nodes.Count} entities, {Edges.Count} links.") + note;
         }).ConfigureAwait(true);
     }

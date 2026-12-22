@@ -92,6 +92,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Golden files for the legacy EQL parser: 46 inputs and the exact XML or error each produces, with a `GoldenRunner` to regenerate and verify them, in `tests/golden/` (#11).
 - ADR 0002 recording the canonical source tree decision and what was dropped (#4).
 - Morse: drag a rectangle on the empty canvas to mark the boxes it touches, then drag any marked box to move them all together; clicking elsewhere clears the marks (part of #39).
+- Morse: Open view reads the XML views saved by the first Morse (`MorseView` with `ViewElement`s). Each entity is placed where its box was; entities no longer in the store are counted in the status line, and Save view asks for a new JSON file instead of overwriting the old one (#41).
 
 ### Changed
 

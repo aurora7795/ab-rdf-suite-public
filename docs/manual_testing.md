@@ -352,6 +352,14 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Drag one box around | The arrows follow and stay apart |
 | Export as SVG and open the file | The arrows are apart in the picture too |
 
+### Morse: open a view from the first Morse (#41)
+
+| Step | Expected result |
+| --- | --- |
+| Connect to a store holding entities that a view from the first Morse refers to, press Open view and choose the XML file (the file type list includes `*.xml`) | The entities that exist appear on the canvas, links between them are drawn, and the status says how many entities no longer exist |
+| Press Save view | A save dialog asks for a new JSON file; the XML file is untouched |
+| Choose a file that is not a Morse view (for example another XML file) | The status shows an error and the canvas is unchanged |
+
 ### Morse: rectangle selection (#39)
 
 | Step | Expected result |
