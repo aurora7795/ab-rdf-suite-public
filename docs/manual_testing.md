@@ -398,3 +398,12 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | With the picture bigger than the pane, drag with the middle button | The Canvas pans with the mouse |
 | While zoomed, drag a box, draw a rectangle and link two entities in Link mode | They work where the pointer is, not offset by the zoom |
 | Press the zoom button | The zoom returns to 100% |
+
+### Morse: drag tabs to reorder (#55)
+
+| Step | Expected result |
+| --- | --- |
+| Connect, then press the left button on the Overview tab header, drag to the Search header and release | The Overview tab now sits where Search was and the others shifted left |
+| Press the × of a tab | The tab closes and nothing is dragged |
+| Restart Morse and connect to the same store | The tabs come back in the order you left them |
+| Middle-click a header | The tab closes as before |
