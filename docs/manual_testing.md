@@ -320,6 +320,15 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Select a run and press Delete, then Clear all | The run, then every run, is gone; close and start RobinSPARQL again and they stay gone |
 | Run a query, close RobinSPARQL, start it again, open History… | The run is still listed with its time and connection (kept in `run-history.json` next to the workspace file) |
 
+### RobinSPARQL: open and save query files (#32) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Press Open… and pick a `.rq` file | A file dialog filtered to query and RDF files; the text appears in the editor, the syntax is SPARQL 1.1, the status says "Opened name.rq." |
+| Open a `.ru` file, then a `.ttl` file | The syntax changes to SPARQL Update, then Turtle |
+| Edit the text and press Save… | The dialog suggests `query.rq` (or `.ru`, `.ttl` for that syntax); the file holds the editor text |
+| Open a file you have no right to read | The status says it could not open it; the editor keeps its text |
+
 ### RobinSPARQL: comment and completion (#124)
 
 | Step | Expected result |

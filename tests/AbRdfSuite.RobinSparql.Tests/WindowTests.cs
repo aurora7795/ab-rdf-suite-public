@@ -384,6 +384,39 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
         window.Close();
     });
 
+    [Fact]
+    public Task A_query_file_opens_into_the_editor_with_its_syntax_and_the_editor_text_saves_back() => ui.Run(async () =>
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "abrdf-files-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var update = Path.Combine(folder, "load.ru");
+            await File.WriteAllTextAsync(update, "INSERT DATA { <urn:a> <urn:b> <urn:c> }");
+            var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+            window.Show();
+            var editor = window.FindControl<AvaloniaEdit.TextEditor>("Editor")!;
+
+            await window.OpenQueryFileAsync(update);
+
+            Assert.Equal("INSERT DATA { <urn:a> <urn:b> <urn:c> }", editor.Text);
+            Assert.Equal("SparqlUpdate11", window.FindControl<ComboBox>("SyntaxBox")!.SelectedItem);
+            editor.Text = "SELECT * { ?s ?p ?o }";
+            var saved = Path.Combine(folder, "out.rq");
+            await window.SaveQueryFileAsync(saved);
+            Assert.Equal("SELECT * { ?s ?p ?o }", await File.ReadAllTextAsync(saved));
+
+            await window.OpenQueryFileAsync(Path.Combine(folder, "missing.rq"));
+            Assert.StartsWith("Could not open", window.FindControl<TextBlock>("StatusText")!.Text, StringComparison.Ordinal);
+            Assert.Equal("SELECT * { ?s ?p ?o }", editor.Text);
+            window.Close();
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    });
+
     private sealed class AuthHandler : HttpMessageHandler
     {
         public string? Parameter { get; private set; }
