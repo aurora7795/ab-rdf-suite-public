@@ -5,6 +5,7 @@ public sealed class EditorTabViewModel : ObservableObject
 {
     private readonly Func<ConnectionProfile, QueryWorkbench> workbenchFactory;
     private readonly Action<string> recordHistory;
+    private readonly Action<RunRecord>? recordRun;
     private ConnectionProfile profile;
     private string queryText;
     private string syntax;
@@ -20,19 +21,22 @@ public sealed class EditorTabViewModel : ObservableObject
     /// <param name="profile">The connection the tab runs against.</param>
     /// <param name="queryText">The initial text.</param>
     /// <param name="syntax">The highlighting name.</param>
+    /// <param name="recordRun">Called with a record of every run, including failed and cancelled ones.</param>
     public EditorTabViewModel(
         Func<ConnectionProfile, QueryWorkbench> workbenchFactory,
         Action<string> recordHistory,
         string title,
         ConnectionProfile profile,
         string queryText,
-        string syntax)
+        string syntax,
+        Action<RunRecord>? recordRun = null)
     {
         ArgumentNullException.ThrowIfNull(workbenchFactory);
         ArgumentNullException.ThrowIfNull(recordHistory);
         ArgumentNullException.ThrowIfNull(profile);
         this.workbenchFactory = workbenchFactory;
         this.recordHistory = recordHistory;
+        this.recordRun = recordRun;
         Title = title;
         this.profile = profile;
         this.queryText = queryText;
@@ -112,7 +116,10 @@ public sealed class EditorTabViewModel : ObservableObject
         try
         {
             var text = QueryText;
+            var connection = Profile.Name;
+            var startedAt = DateTimeOffset.Now;
             var outcome = await workbenchFactory(Profile).RunAsync(text, source.Token).ConfigureAwait(true);
+            recordRun?.Invoke(new RunRecord(text, connection, startedAt, (long)outcome.Elapsed.TotalMilliseconds, outcome.Kind != WorkbenchResultKind.Error, outcome.Message));
             Result = outcome;
             Status = outcome.Kind == WorkbenchResultKind.Error
                 ? "Error: " + outcome.Message

@@ -355,6 +355,35 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
         window.Close();
     });
 
+    [Fact]
+    public Task The_history_window_finds_a_run_by_text_and_reopens_it_in_the_editor() => ui.Run(async () =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+        window.Show();
+        var editor = window.FindControl<AvaloniaEdit.TextEditor>("Editor")!;
+        editor.Text = "SELECT ?needle { ?s ?p ?needle }";
+        await window.RunAsync();
+        editor.Text = "SELECT ?hay { ?s ?p ?hay }";
+        await window.RunAsync();
+
+        var history = window.ShowHistory();
+        var list = history.List;
+        Assert.Equal(2, ((IReadOnlyCollection<object>)list.ItemsSource!).Count);
+        history.Search.Text = "needle";
+        var found = Assert.IsType<RunRecord>(Assert.Single((IEnumerable<object>)list.ItemsSource!));
+        Assert.Equal("Local Fuseki", found.Connection);
+
+        list.SelectedItem = found;
+        Assert.Equal(found.Text, history.Preview.Text);
+        history.OpenSelected();
+
+        Assert.Equal("SELECT ?needle { ?s ?p ?needle }", editor.Text);
+        history.DeleteSelected();
+        Assert.Empty((IEnumerable<object>)list.ItemsSource!);
+        history.Close();
+        window.Close();
+    });
+
     private sealed class AuthHandler : HttpMessageHandler
     {
         public string? Parameter { get; private set; }
