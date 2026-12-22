@@ -588,6 +588,24 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         SaveLayout();
     }
 
+    /// <summary>Puts a tab at the place another tab holds, as when it is dragged there.</summary>
+    /// <param name="tab">The tab to move.</param>
+    /// <param name="target">The tab whose place it takes.</param>
+    public void MoveDocumentTo(DocumentTab tab, DocumentTab target)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        ArgumentNullException.ThrowIfNull(target);
+        var from = Documents.IndexOf(tab);
+        var to = Documents.IndexOf(target);
+        if (from < 0 || to < 0 || from == to)
+        {
+            return;
+        }
+
+        Documents.Move(from, to);
+        SaveLayout();
+    }
+
     private T? First<T>(DocumentKind kind)
         where T : class => Documents.FirstOrDefault(d => d.Kind == kind)?.Content as T;
 

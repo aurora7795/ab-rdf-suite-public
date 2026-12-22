@@ -352,6 +352,14 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Drag one box around | The arrows follow and stay apart |
 | Export as SVG and open the file | The arrows are apart in the picture too |
 
+### Morse: open a view from the first Morse (#41)
+
+| Step | Expected result |
+| --- | --- |
+| Connect to a store holding entities that a view from the first Morse refers to, press Open view and choose the XML file (the file type list includes `*.xml`) | The entities that exist appear on the canvas, links between them are drawn, and the status says how many entities no longer exist |
+| Press Save view | A save dialog asks for a new JSON file; the XML file is untouched |
+| Choose a file that is not a Morse view (for example another XML file) | The status shows an error and the canvas is unchanged |
+
 ### Morse: rectangle selection (#39)
 
 | Step | Expected result |
@@ -377,3 +385,52 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Tab to a text box and a combo box | A visible accent focus border |
 | Open the Log pane, a tooltip and a combo box drop-down | They use the panel colours in both themes |
 | Run a SELECT in RobinSPARQL | The results grid has a header row, hairline rows and a tinted selected row |
+
+### Morse: collapse the Canvas side panes (#55)
+
+| Step | Expected result |
+| --- | --- |
+| On the Canvas press Types | The entity types pane and its splitter disappear and the canvas widens; the button is no longer pressed |
+| Press Properties | The properties pane disappears in the same way |
+| Press either button again | The pane returns at the width it had, including after you dragged its splitter |
+| Resize the window with a pane hidden | The canvas fills the free space |
+
+### Morse: table search (#51)
+
+| Step | Expected result |
+| --- | --- |
+| On the Search tab press Table, add one entity box of a type with data and one condition, then Search | A grid lists the matching entities with a column for each attribute; the EQL box shows `SELECT * FROM <type> WHERE …`; the status counts rows |
+| Paste that EQL into the EQL tab and run it | The same rows |
+| Select two rows (Shift or Cmd/Ctrl click) and press Add to canvas | The two entities appear on the Canvas |
+| Add a second entity box or a link and Search | The status explains that a table search needs one entity box and no links |
+| Press Table again | The networks view comes back |
+
+### Morse: zoom and pan the Canvas (#39)
+
+| Step | Expected result |
+| --- | --- |
+| Hold Ctrl (Cmd on macOS) and turn the mouse wheel up over the Canvas | The picture grows in steps and the button beside Properties shows the zoom, up to 400% |
+| Turn the wheel down | It shrinks, down to 25% |
+| Turn the wheel without Ctrl | The Canvas scrolls as before |
+| With the picture bigger than the pane, drag with the middle button | The Canvas pans with the mouse |
+| While zoomed, drag a box, draw a rectangle and link two entities in Link mode | They work where the pointer is, not offset by the zoom |
+| Press the zoom button | The zoom returns to 100% |
+
+### Morse: drag tabs to reorder (#55)
+
+| Step | Expected result |
+| --- | --- |
+| Connect, then press the left button on the Overview tab header, drag to the Search header and release | The Overview tab now sits where Search was and the others shifted left |
+| Press the × of a tab | The tab closes and nothing is dragged |
+| Restart Morse and connect to the same store | The tabs come back in the order you left them |
+| Middle-click a header | The tab closes as before |
+
+### Morse: entity type pictures in the store (#40)
+
+| Step | Expected result |
+| --- | --- |
+| On the Canvas pick an entity type in the palette, press Set image… and choose a small PNG | The picture shows in the palette and on boxes of that type; the status says it is kept in the store |
+| Choose a picture over 192 KB | The status says it is too large; nothing changes |
+| On a second computer (or after deleting the local `type-images` folder) connect to the same store and open the Canvas | The picture appears, and the status says how many were fetched |
+| Press Remove image, then connect from the second computer again | The picture is gone there too |
+| Before updating, set a picture with an older build, then connect with this build | The picture is sent to the store (status: "sent") |

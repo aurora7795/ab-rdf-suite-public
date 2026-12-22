@@ -31,7 +31,19 @@ public static class ViewFile
         File.Move(temporary, path, overwrite: true);
     }
 
-    /// <summary>Reads a view from a file.</summary>
+    /// <summary>Tells whether a file is a view saved by the first Morse (XML) rather than a JSON view.</summary>
+    /// <param name="path">The file.</param>
+    /// <returns><see langword="true"/> when it starts like XML.</returns>
+    public static bool IsLegacy(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        using var reader = new StreamReader(path);
+        var buffer = new char[64];
+        var count = reader.Read(buffer, 0, buffer.Length);
+        return LegacyViewFile.LooksLikeXml(new string(buffer, 0, count));
+    }
+
+    /// <summary>Reads a view from a file: JSON, or the XML of the first Morse.</summary>
     /// <param name="path">The file.</param>
     /// <returns>The view.</returns>
     /// <exception cref="FormatException">The file is not a view file, or is of a newer version.</exception>
@@ -40,7 +52,13 @@ public static class ViewFile
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         try
         {
-            var view = JsonSerializer.Deserialize<SavedView>(File.ReadAllText(path), Options);
+            var text = File.ReadAllText(path);
+            if (LegacyViewFile.LooksLikeXml(text))
+            {
+                return LegacyViewFile.Parse(text, Path.GetFileNameWithoutExtension(path));
+            }
+
+            var view = JsonSerializer.Deserialize<SavedView>(text, Options);
             if (view?.Entities is null)
             {
                 throw new FormatException("This is not a Morse view file.");

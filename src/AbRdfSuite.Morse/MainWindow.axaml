@@ -99,7 +99,7 @@
       <TabControl x:Name="Tabs" ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}">
         <TabControl.ItemTemplate>
           <DataTemplate x:DataType="core:DocumentTab">
-            <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent" Tag="{Binding}" PointerReleased="OnTabHeaderReleased">
+            <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent" Tag="{Binding}" PointerPressed="OnTabHeaderPressed" PointerReleased="OnTabHeaderReleased">
               <StackPanel.ContextMenu>
                 <ContextMenu>
                   <MenuItem Header="Move left" Click="OnMoveLeft" />

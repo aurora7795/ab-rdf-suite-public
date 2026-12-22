@@ -185,7 +185,16 @@ public sealed class EntityCanvasViewModel : ObservableObject
 
     /// <summary>Reads the entity types and link types from the store.</summary>
     /// <returns>A task that completes when the palette is filled.</returns>
-    public Task RefreshAsync() => RunAsync(async () =>
+    public async Task RefreshAsync()
+    {
+        await LoadSchemaAsync().ConfigureAwait(true);
+        await SyncPicturesAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Raised when pictures fetched from the store changed what is on this computer, so the client can draw them.</summary>
+    public event EventHandler? PicturesChanged;
+
+    private Task<bool> LoadSchemaAsync() => RunAsync(async () =>
     {
         snapshot = await schema.LoadAsync().ConfigureAwait(true);
         var keep = SelectedType?.Name;
@@ -199,6 +208,76 @@ public sealed class EntityCanvasViewModel : ObservableObject
         OnPropertyChanged(nameof(LinkTypes));
         return string.Create(CultureInfo.InvariantCulture, $"{Palette.Count} entity type(s), {snapshot.LinkTypes.Count} link type(s).");
     });
+
+    /// <summary>Gives an entity type a picture, on this computer and in the store.</summary>
+    /// <param name="type">The entity type.</param>
+    /// <param name="picturePath">The picture file.</param>
+    /// <returns><see langword="true"/> when the picture was set; the store may refuse a large one, in which case the picture is not set anywhere.</returns>
+    public async Task<bool> SetTypeImageAsync(EntityTypeInfo type, string picturePath)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (Images is not { } images)
+        {
+            return false;
+        }
+
+        try
+        {
+            await TypeImageSync.PushAsync(connector, type.Namespace + type.Name, picturePath).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is FormatException or IOException or StoreException or HttpRequestException)
+        {
+            Status = "Error: " + ex.Message;
+            return false;
+        }
+
+        images.Set(type.Namespace + type.Name, picturePath);
+        Status = $"Picture set for {type.Name}, and kept in the store.";
+        return true;
+    }
+
+    /// <summary>Removes the picture of an entity type, on this computer and in the store.</summary>
+    /// <param name="type">The entity type.</param>
+    /// <returns>A task that completes when the picture is gone.</returns>
+    public async Task ClearTypeImageAsync(EntityTypeInfo type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        Images?.Remove(type.Namespace + type.Name);
+        try
+        {
+            await TypeImageSync.RemoveAsync(connector, type.Namespace + type.Name).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is StoreException or HttpRequestException)
+        {
+            Status = "The picture was removed here, but the store did not answer: " + ex.Message;
+        }
+    }
+
+    private async Task SyncPicturesAsync()
+    {
+        if (Images is not { } images)
+        {
+            return;
+        }
+
+        try
+        {
+            var (fetched, sent) = await TypeImageSync.SyncAsync(connector, images, Palette.Select(t => t.Namespace + t.Name)).ConfigureAwait(true);
+            if (fetched + sent > 0)
+            {
+                Status += string.Create(CultureInfo.InvariantCulture, $" Pictures: {fetched} fetched from the store, {sent} sent to it.");
+            }
+
+            if (fetched > 0)
+            {
+                PicturesChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or IOException)
+        {
+            Status += " Pictures were not synchronised: " + ex.Message;
+        }
+    }
 
     /// <summary>Creates an entity in the store and puts it on the canvas.</summary>
     /// <param name="form">The filled-in form.</param>
@@ -537,8 +616,10 @@ public sealed class EntityCanvasViewModel : ObservableObject
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         SavedView view;
+        bool legacy;
         try
         {
+            legacy = ViewFile.IsLegacy(path);
             view = ViewFile.Load(path);
         }
         catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
@@ -561,7 +642,7 @@ public sealed class EntityCanvasViewModel : ObservableObject
                     node.Y = entry.Y;
                     Nodes.Add(node);
                 }
-                catch (AriadneRecordMissingException)
+                catch (Exception ex) when (ex is AriadneRecordMissingException or ArgumentException)
                 {
                     missing++;
                 }
@@ -579,9 +660,10 @@ public sealed class EntityCanvasViewModel : ObservableObject
                 }
             }
 
-            CurrentViewPath = path;
+            CurrentViewPath = legacy ? null : path;
             Recents?.Add(path);
             var note = missing > 0 ? string.Create(CultureInfo.InvariantCulture, $" {missing} no longer exist in the store.") : string.Empty;
+            note += legacy ? " This is a view from the first Morse; Save view asks for a new file." : string.Empty;
             return string.Create(CultureInfo.InvariantCulture, $"Opened {Path.GetFileName(path)}: {Nodes.Count} entities, {Edges.Count} links.") + note;
         }).ConfigureAwait(true);
     }

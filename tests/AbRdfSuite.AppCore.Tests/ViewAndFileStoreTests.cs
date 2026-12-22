@@ -155,4 +155,58 @@ public sealed class ViewAndFileStoreTests : IDisposable
         shell.QueryEndpoint = P("data.nq");
         Assert.False(shell.Save());
     }
+
+    private const string LegacyXml = """
+        <?xml version="1.0" encoding="utf-8"?>
+        <MorseView xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+          <ViewId>0</ViewId>
+          <ViewName>Old people</ViewName>
+          <Elements>
+            <ViewElement><ElementId>0</ElementId><XCoOrd>52</XCoOrd><YCoOrd>27</YCoOrd><Size>96</Size><EntityNamespace>http://example.org/old#</EntityNamespace><EntityUid>UID1</EntityUid><ViewId>0</ViewId></ViewElement>
+            <ViewElement><ElementId>0</ElementId><XCoOrd>250.5</XCoOrd><YCoOrd>227</YCoOrd><Size>100</Size><EntityNamespace>http://example.org/old#</EntityNamespace><EntityUid>UID2</EntityUid><ViewId>0</ViewId></ViewElement>
+          </Elements>
+        </MorseView>
+        """;
+
+    [Fact]
+    public void A_view_saved_by_the_first_Morse_is_read_with_the_centre_of_each_box()
+    {
+        File.WriteAllText(P("old.xml"), LegacyXml);
+
+        Assert.True(ViewFile.IsLegacy(P("old.xml")));
+        var view = ViewFile.Load(P("old.xml"));
+
+        Assert.Equal("Old people", view.Name);
+        Assert.Equal([("http://example.org/old#UID1", 100.0, 50.0), ("http://example.org/old#UID2", 300.5, 250.0)], view.Entities.Select(e => (e.Id, e.X, e.Y)));
+    }
+
+    [Fact]
+    public void XML_that_is_not_a_Morse_view_is_refused_and_doctypes_are_not_read()
+    {
+        File.WriteAllText(P("other.xml"), "<html><body/></html>");
+        Assert.Throws<FormatException>(() => ViewFile.Load(P("other.xml")));
+        File.WriteAllText(P("broken.xml"), "<MorseView><Elements>");
+        Assert.Throws<FormatException>(() => ViewFile.Load(P("broken.xml")));
+        File.WriteAllText(P("dtd.xml"), "<!DOCTYPE MorseView [<!ENTITY x \"y\">]><MorseView/>");
+        Assert.Throws<FormatException>(() => ViewFile.Load(P("dtd.xml")));
+    }
+
+    [Fact]
+    public async Task Opening_a_legacy_view_places_the_entities_that_exist_and_says_how_many_do_not()
+    {
+        using var store = new InMemoryStoreConnector();
+        var canvas = await PersonCanvasAsync(store);
+        await canvas.AddEntityAsync(Form(canvas, "Ann"), 100, 50);
+        var ann = canvas.Nodes.Single();
+        File.WriteAllText(P("old.xml"), LegacyXml.Replace("NSUID1", "x").Replace("<EntityNamespace>http://example.org/old#</EntityNamespace><EntityUid>UID1<", "<EntityNamespace>" + ann.Namespace + "</EntityNamespace><EntityUid>" + ann.Uid + "<"));
+        canvas.Clear();
+
+        Assert.True(await canvas.OpenViewAsync(P("old.xml")), canvas.Status);
+
+        Assert.Equal(["Ann"], canvas.Nodes.Select(n => n.Label));
+        Assert.Equal(100, canvas.Nodes[0].X, 1);
+        Assert.Contains("1 no longer exist", canvas.Status, StringComparison.Ordinal);
+        Assert.Contains("first Morse", canvas.Status, StringComparison.Ordinal);
+        Assert.Null(canvas.CurrentViewPath);
+    }
 }
