@@ -14,3 +14,15 @@ public sealed class DisplayEndpointTests
         Assert.Equal(expected, ShellViewModel.DisplayEndpoint(input));
     }
 }
+
+public sealed class ConnectionSummaryTests
+{
+    [Fact]
+    public void A_profile_summary_names_the_file_or_the_host_and_path()
+    {
+        var file = ConnectionProfile.ForFile("Demo", Path.Combine(Path.GetTempPath(), "demo.nq"));
+        Assert.Equal("Local file · demo.nq", file.Summary);
+        var http = new ConnectionProfile("Fuseki", new Uri("http://localhost:3030/ds/sparql"));
+        Assert.Equal("localhost:3030/ds/sparql", http.Summary);
+    }
+}
