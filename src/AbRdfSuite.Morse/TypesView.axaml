@@ -38,6 +38,9 @@
             <TextBox x:Name="EntityNameBox" Text="{Binding EntityName}" PlaceholderText="Letters and digits" />
             <TextBlock Classes="field-label" Text="Parent type" />
             <TextBox x:Name="EntityParentBox" Text="{Binding EntityParent}" PlaceholderText="Optional, only when creating" />
+            <TextBlock Classes="field-label" Text="Colour" />
+            <WrapPanel x:Name="ColourRow" />
+            <Button x:Name="ResetColourButton" Classes="ghost" Content="Use the default colour" HorizontalAlignment="Left" />
             <TextBlock Classes="field-label" Text="Attributes" />
             <ItemsControl x:Name="AttributeList" ItemsSource="{Binding Attributes}">
               <ItemsControl.ItemTemplate>

@@ -87,6 +87,35 @@ public sealed class TypesViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task A_colour_chosen_on_the_Types_page_is_used_for_the_type_and_can_be_reset() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var model = new SchemaEditorViewModel(new SchemaEditor(store, "http://example.org/ont#"));
+        var view = new TypesView { DataContext = model };
+        var window = new Window { Content = view, Width = 900, Height = 600 };
+        window.Show();
+        await WaitAsync(() => !model.IsBusy);
+        view.FindControl<TextBox>("EntityNameBox")!.Text = "Person";
+        Click(view, "SaveEntityButton");
+        await WaitAsync(() => model.SelectedEntityType is not null);
+        var dark = Avalonia.Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        var before = EntityPalette.ColourFor("Person", dark);
+        try
+        {
+            var hue = (EntityPalette.IndexFor("Person") + 1) % EntityPalette.Count;
+            ((Button)view.FindControl<WrapPanel>("ColourRow")!.Children[hue]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(EntityPalette.Hue(hue, dark), EntityPalette.ColourFor("Person", dark));
+
+            Click(view, "ResetColourButton");
+            Assert.Equal(before, EntityPalette.ColourFor("Person", dark));
+        }
+        finally
+        {
+            EntityPalette.UseStore(null);
+        }
+    });
+
+    [Fact]
     public Task A_link_type_is_created_through_the_form() => ui.Run(async () =>
     {
         using var store = new InMemoryStoreConnector();
