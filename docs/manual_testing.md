@@ -249,7 +249,7 @@ Automated: `EditorTabsTests` (AppCore) and the two tab tests in `AbRdfSuite.Robi
 
 | Step | Expected result |
 | --- | --- |
-| Select two or three lines of a query and press Comment | Each non-blank line starts with `# `; the selection stays on those lines |
+| Select two or three lines of a query and press Comment | Each non-blank line starts with `#`; the selection stays on those lines |
 | Press Uncomment | The markers go and the text is as before |
 | Put the caret in a line (no selection) and press Ctrl+/ (Cmd+/ on macOS), then again | The line is commented, then uncommented. Ctrl+Z undoes it |
 | Choose syntax RDF/XML and press Comment | Lines are wrapped in `<!-- -->`. With RDF/JSON the status says it has no comments |
