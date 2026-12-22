@@ -74,25 +74,28 @@ public sealed class RdfTransfer
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The number of triples read.</returns>
     /// <exception cref="RdfParseException">The document is not valid in that syntax; nothing was sent to the store.</exception>
+    /// <exception cref="NotSupportedException">The document holds a term the suite cannot store yet, such as an RDF-star quoted triple (see ADR 0012); nothing was sent to the store.</exception>
     public async Task<int> ImportAsync(string text, RdfFormat format, Uri? graph = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
         var store = Parse(text, format);
-        var count = 0;
-        foreach (var source in store.Graphs)
-        {
-            var triples = source.Triples.ToList();
-            if (triples.Count == 0)
-            {
-                continue;
-            }
 
-            var target = graph ?? (source.Name is IUriNode name ? name.Uri : null);
+        // Convert every triple before the first update, so a term that cannot be stored fails the import before anything is written.
+        var documents = store.Graphs
+            .Select(source => (source.Name, Triples: source.Triples.ToList()))
+            .Where(g => g.Triples.Count > 0)
+            .Select(g => (g.Name, g.Triples, Terms: g.Triples.Select(Term).ToList()))
+            .ToList();
+
+        var count = 0;
+        foreach (var (name, triples, terms) in documents)
+        {
+            var target = graph ?? (name is IUriNode graphName ? graphName.Uri : null);
             var hasBlankNodes = triples.Any(t => t.Subject is IBlankNode || t.Object is IBlankNode);
             var size = hasBlankNodes ? triples.Count : Math.Max(1, BatchSize);
-            foreach (var batch in triples.Chunk(size))
+            foreach (var batch in terms.Chunk(size))
             {
-                await _connector.UpdateAsync(SparqlUpdateBuilder.InsertData(target, batch.Select(Term)), cancellationToken).ConfigureAwait(false);
+                await _connector.UpdateAsync(SparqlUpdateBuilder.InsertData(target, batch), cancellationToken).ConfigureAwait(false);
             }
 
             count += triples.Count;
@@ -163,6 +166,7 @@ public sealed class RdfTransfer
         ILiteralNode { Language.Length: > 0 } literal => SparqlTerms.Literal(literal.Value, literal.Language),
         ILiteralNode { DataType: { } type } literal when type.AbsoluteUri != "http://www.w3.org/2001/XMLSchema#string" => SparqlTerms.TypedLiteral(literal.Value, type.AbsoluteUri),
         ILiteralNode literal => SparqlTerms.Literal(literal.Value),
+        ITripleNode => throw new NotSupportedException("An RDF-star quoted triple cannot be imported: the suite does not store triple terms yet (ADR 0012)."),
         _ => throw new NotSupportedException($"A {node.NodeType} cannot be imported."),
     };
 
