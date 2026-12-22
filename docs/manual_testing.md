@@ -242,6 +242,7 @@ Not covered: a live endpoint, a real Oxigraph, and Basic authentication against 
 
 Automated: `EditorTabsTests` (AppCore) and the two tab tests in `AbRdfSuite.RobinSparql.Tests`.
 
+<<<<<<< HEAD
 ### Morse: tabs as documents (#121)
 
 | Step | Expected result |
@@ -255,3 +256,14 @@ Automated: `EditorTabsTests` (AppCore) and the two tab tests in `AbRdfSuite.Robi
 | Press × on a tab, or middle-click it | The tab closes; the tab beside it comes to the front |
 | Close Morse and start it again, connect to the same connection | The same tabs come back in the same order, each canvas reopens its view file, each search pattern is drawn again, and the tab you left in front is in front |
 | Disconnect, then connect to a different connection | That connection has its own tabs (the standard six the first time) |
+=======
+## NuGet package: first real publish
+
+Run once, after the owner has reserved the package ID on nuget.org and configured trusted publishing (see [releasing](releasing.md)). The dry run on pull requests proves everything except the push.
+
+| Step | Expected result |
+| --- | --- |
+| Push a prerelease tag such as `v0.1.0-preview.1` on `main` and approve the `nuget` environment | The Release workflow's publish job succeeds and a GitHub Release with the `.nupkg` and `.snupkg` appears, marked as a prerelease |
+| Wait for nuget.org to index the package, then in an empty folder run `dotnet new console`, `dotnet add package AbRdfSuite.Ariadne --prerelease` and build | The package restores, the build succeeds on `net10.0` and on `net11.0`, and the package page shows the readme, the licence and the repository link |
+| In an IDE, step into an Ariadne method from the console project | Source Link downloads the source from the tagged commit |
+>>>>>>> origin/main
