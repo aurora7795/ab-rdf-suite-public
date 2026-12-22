@@ -21,6 +21,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  private-hosts:
+    name: No private hosts or local paths
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-private-hosts.sh
+
   markdown-lint:
     name: Markdown lint
     runs-on: ubuntu-latest

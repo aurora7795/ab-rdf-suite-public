@@ -30,10 +30,6 @@ internal sealed class AriadneOperations
         _network = new NetworkSearchService(connector);
     }
 
-    public const string DeleteEntityMessage = "DeleteEntity with a Where clause is not supported yet (see the follow-up issue for update and delete by search)";
-
-    public const string UpdateEntityMessage = "UpdateEntity is not supported yet (see the follow-up issue for update and delete by search)";
-
     public const string UpdateLinkMessage = "UpdateLink is not supported yet";
 
     public Ddl.DdlService Schema => _dml.Schema;
@@ -205,6 +201,98 @@ internal sealed class AriadneOperations
         }
 
         return result;
+    }
+
+    /// <summary>Deletes every entity of a type that matches a search, with its links.</summary>
+    /// <param name="search">The search that finds the entities; it must have at least one filter, so a statement cannot empty a type by accident.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The result element.</returns>
+    public async Task<XElement> DeleteEntitiesAsync(SimpleSearchQuery search, CancellationToken cancellationToken)
+    {
+        const string Result = "DeleteEntityResult";
+        if (search.AndFilters.Count == 0)
+        {
+            return new XElement(Result, "Entities not deleted - DeleteEntity needs a Where clause");
+        }
+
+        List<string> uids;
+        try
+        {
+            uids = await FindUidsAsync(search, cancellationToken).ConfigureAwait(false);
+        }
+        catch (AriadneGeneralException ex)
+        {
+            return new XElement(Result, "Entities not deleted - " + ex.Message);
+        }
+
+        foreach (var uid in uids)
+        {
+            var (ns, local) = Sparql.RdfNames.SplitIri(uid);
+            await _dml.Entities.DeleteAsync(ns, local, cancellationToken).ConfigureAwait(false);
+        }
+
+        return new XElement(Result, $"{uids.Count} {(uids.Count == 1 ? "entity" : "entities")} deleted");
+    }
+
+    /// <summary>Sets attributes on every entity of a type that matches a search.</summary>
+    /// <param name="search">The search that finds the entities; it must have at least one filter.</param>
+    /// <param name="attributes">The attribute names and the values as written (quotes are removed here).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The result element.</returns>
+    public async Task<XElement> UpdateEntitiesAsync(SimpleSearchQuery search, IEnumerable<(string Name, string? Value)> attributes, CancellationToken cancellationToken)
+    {
+        const string Result = "UpdateEntityResult";
+        if (search.AndFilters.Count == 0)
+        {
+            return new XElement(Result, "Entities not updated - UpdateEntity needs a Where clause");
+        }
+
+        var type = search.EntityTypes[0];
+        var resolved = new List<AriadneEntityAttribute>();
+        try
+        {
+            foreach (var (name, rawValue) in attributes)
+            {
+                var value = rawValue?.Trim('\'');
+                var attributeNamespace = type.EntityNamespace;
+                if (!Sparql.RdfNames.IsAbsoluteIri(name) && name != Ddl.SchemaVocabulary.RdfsLabel)
+                {
+                    attributeNamespace = await _dml.Schema.AttributeTypes.GetNamespaceInEntityTypeAsync(type.EntityNamespace, type.EntityName, name, cancellationToken).ConfigureAwait(false);
+                }
+
+                resolved.Add(new AriadneEntityAttribute(attributeNamespace, name, value));
+            }
+
+            var uids = await FindUidsAsync(search, cancellationToken).ConfigureAwait(false);
+            foreach (var uid in uids)
+            {
+                var (ns, local) = Sparql.RdfNames.SplitIri(uid);
+                foreach (var attribute in resolved)
+                {
+                    await _dml.Entities.SetAttributeAsync(ns, local, attribute, cancellationToken).ConfigureAwait(false);
+                }
+            }
+
+            return new XElement(Result, $"{uids.Count} {(uids.Count == 1 ? "entity" : "entities")} updated");
+        }
+        catch (AriadneRecordMissingException ex)
+        {
+            return new XElement(Result, $"Entities not updated - '{ex.ItemTypeMissing}' does not exist in database");
+        }
+        catch (AriadneDomainRangeException ex)
+        {
+            return new XElement(Result, $"Entities not updated - '{ex.AttributeOfException}' is not in the domain of '{ex.Domain}'");
+        }
+        catch (AriadneGeneralException ex)
+        {
+            return new XElement(Result, "Entities not updated - " + ex.Message);
+        }
+    }
+
+    private async Task<List<string>> FindUidsAsync(SimpleSearchQuery search, CancellationToken cancellationToken)
+    {
+        var found = await _search.ExecuteAsync(search, cancellationToken).ConfigureAwait(false);
+        return found.Rows.Select(row => row.GetValueOrDefault("UID")).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
     }
 
     public async Task<XElement> CreateLinkAsync(AriadneLink link, CancellationToken cancellationToken)

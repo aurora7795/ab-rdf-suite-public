@@ -43,8 +43,9 @@ generated lexer (`Scanner.cs`).
 1. The EQL parser stays a separate project and is ported in M3. Nothing here needs its grammar.
 2. A transaction buffers writes, so reads inside it do not see them. The legacy engine had the same effect for data
    (it relied on query parameters, `queryAs`, to pass results between statements). Parameters are follow-up work.
-3. Delete and update by search (`Where` in `DeleteEntity` and `UpdateEntity`) is follow-up work. It needs the tabular
-   search to feed the DML services.
+3. Delete and update by search (`Where` in `DeleteEntity` and `UpdateEntity`) runs the tabular search for the UIDs and
+   then calls the DML services for each one (done in #31). A statement with no `Where` is refused, so one forgotten clause
+   cannot empty an entity type.
 4. Wildcard link descriptions match object properties only (instances of `owl:ObjectProperty`), where the legacy matched
    any predicate, including `rdf:type`.
 5. Elastic paths are simple: no entity appears twice in one path. The legacy produced walks.

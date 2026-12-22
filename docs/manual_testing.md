@@ -88,6 +88,14 @@ DESCRIBE ENTITY_TYPE Person;
 LIST ALL_ENTITY_TYPES;
 ```
 
+### EQL: update and delete by search (#31) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Against Fuseki, then Oxigraph, create a few `Person` entities and run `UPDATE ENTITY Person SET (age 50) WHERE name = 'Ann';` | "1 entity updated"; `SELECT name, age FROM Person;` shows the new age for Ann only |
+| Run `DELETE ENTITY Person WHERE age > 30;` | "N entities deleted"; the entities and their links are gone, other types are untouched |
+| Run `DELETE ENTITY Person;` | Refused: "needs a Where clause"; nothing is deleted |
+
 ### Morse: canvas
 
 Needs a connection with an Ariadne namespace such as `http://example.org/ont#`, and at least two entity types and one
@@ -200,7 +208,7 @@ Needs a connection with an Ariadne namespace such as `http://example.org/ont#`. 
 | Delete type | It leaves the list. A type name such as `1st` or `my_type` is refused with a message |
 | Open EQL and run `DESCRIBE ENTITY_TYPE Person;` | Shows what the Types tab created |
 
-Not supported yet, and reported as such: `UPDATE ENTITY`, `UPDATE LINK` and `DELETE ENTITY` (#87), parameters (#86).
+Not supported yet, and reported as such: `UPDATE LINK`, parameters (#86).
 
 Automated: `AbRdfSuite.Morse.Tests` drives the real window headlessly, and `AbRdfSuite.AppCore.Tests` covers validation,
 credentials (including that no password reaches the workspace file) and connection tests against a stubbed endpoint.
@@ -231,9 +239,9 @@ Not covered: a live endpoint, a real Oxigraph, and Basic authentication against 
 | Step | Expected result |
 | --- | --- |
 | Start RobinSPARQL. On the left is a Connections list, above the editor a tab strip with one tab, "Query 1 · Local Fuseki" | One tab, its connection named on the header |
-| Fill the fields and press Save as to add a second connection (for example Oxigraph `http://192.168.1.30:7879/query`) | It appears in the Connections list |
+| Fill the fields and press Save as to add a second connection (for example Oxigraph `http://oxigraph.example:7879/query`) | It appears in the Connections list |
 | Select Oxigraph in the list and press New editor (or double-click it) | A tab "Query 2 · Oxigraph" opens in front with the default query. "This tab uses" shows Oxigraph |
-| Run in Query 2, switch to Query 1 and run there against Fuseki (`http://192.168.1.30:3030/ds/sparql`) | Each tab shows its own result and status; switching tabs switches the text, syntax, connection and grid. A run in one tab keeps going while you look at another |
+| Run in Query 2, switch to Query 1 and run there against Fuseki (`http://fuseki.example:3030/ds/sparql`) | Each tab shows its own result and status; switching tabs switches the text, syntax, connection and grid. A run in one tab keeps going while you look at another |
 | Type in one tab, press Ctrl+Z, switch tabs and back | Undo applies per tab |
 | Change a tab's syntax to Turtle | Only that tab changes |
 | Press the × on a tab | The tab closes; the last tab cannot be closed |
@@ -270,11 +278,11 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 
 | Step | Expected result |
 | --- | --- |
-| Connect to Fuseki `http://192.168.1.30:3030/ds/sparql` and run `CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o } LIMIT 20` | Status "N triple(s). (X ms)". Tabs Grid, Turtle, RDF/XML, RDF/JSON, N-Triples and HTML appear above the results; the grid has subject, predicate and object columns |
+| Connect to Fuseki `http://fuseki.example:3030/ds/sparql` and run `CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o } LIMIT 20` | Status "N triple(s). (X ms)". Tabs Grid, Turtle, RDF/XML, RDF/JSON, N-Triples and HTML appear above the results; the grid has subject, predicate and object columns |
 | Click Turtle, RDF/XML and RDF/JSON in turn | The text of the graph in that syntax, coloured, and readable in light and dark themes |
 | Click HTML | An HTML table of the triples (markup, not rendered) |
 | With RDF/XML showing press Export… | A save dialog suggests `result.rdf`; the saved file holds the RDF/XML |
-| Repeat on Oxigraph `http://192.168.1.30:7879/query` | The same views |
+| Repeat on Oxigraph `http://oxigraph.example:7879/query` | The same views |
 | Run `DESCRIBE <http://example.org/ada>` | A graph result with the same tabs |
 | Run a SELECT | Tabs Grid, Text, CSV and HTML. Export saves the one showing (CSV, TSV or HTML) |
 | Run an ASK | The Text tab shows true or false |
@@ -290,6 +298,16 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Click SPARQL JSON | A document with `head.vars` and `results.bindings`, each value with `type`, `value`, and `datatype` or `xml:lang` where present |
 | With SPARQL XML showing press Export… | A save dialog suggests `result.srx`; the file holds the XML. SPARQL JSON suggests `result.srj` |
 | Run `ASK { ?s ?p ?o }` | Tabs Text, SPARQL XML and SPARQL JSON; the XML holds `<boolean>true</boolean>` |
+
+### RobinSPARQL: sign in to a connection (#34) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Start a Fuseki or Oxigraph behind HTTP Basic authentication (for example through a reverse proxy). In RobinSPARQL enter the query endpoint, a name, a user name and the password, press Save as | Status "Saved connection …". The password box is empty again and the user name stays |
+| Run `SELECT * WHERE { ?s ?p ?o } LIMIT 5` | The rows appear; with a wrong password the status shows the store's 401 error and no password |
+| Restart RobinSPARQL, select the connection and run again | The user name is still there; without `ABRDF_SECRET_ROBINSPARQL_<NAME>` in the environment the password is gone until typed again (OS-backed storage is #33) |
+| Set the environment variable for that connection and restart | Queries sign in without typing the password |
+| Delete the connection, then open `connections` file in the settings folder | No password anywhere in the file, and no entry for the deleted connection |
 
 ### RobinSPARQL: comment and completion (#124)
 

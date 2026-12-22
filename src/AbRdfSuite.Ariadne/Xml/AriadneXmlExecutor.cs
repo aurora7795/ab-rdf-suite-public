@@ -105,9 +105,10 @@ public sealed class AriadneXmlExecutor
             case "CreateEntity":
                 return await CreateEntityAsync(operation, cancellationToken).ConfigureAwait(false);
             case "DeleteEntity":
-                return AriadneOperations.NotSupported("DeleteEntity", AriadneOperations.DeleteEntityMessage);
+                return await _operations.DeleteEntitiesAsync(ReadEntitySearch(operation), cancellationToken).ConfigureAwait(false);
             case "UpdateEntity":
-                return AriadneOperations.NotSupported("UpdateEntity", AriadneOperations.UpdateEntityMessage);
+                var updated = operation.Element("EntityAttributes")?.Elements("EntityAttribute").Select(a => ((string?)a.Attribute("name") ?? string.Empty, (string?)a.Attribute("value"))) ?? [];
+                return await _operations.UpdateEntitiesAsync(ReadEntitySearch(operation), updated, cancellationToken).ConfigureAwait(false);
             case "UpdateLink":
                 return AriadneOperations.NotSupported("UpdateLink", AriadneOperations.UpdateLinkMessage);
             case "CreateLink":
@@ -119,6 +120,22 @@ public sealed class AriadneXmlExecutor
             default:
                 throw new AriadneGeneralException("No valid EQLXML found");
         }
+    }
+
+    /// <summary>Reads the entity type and Where clause of a DeleteEntity or UpdateEntity as a search that selects the UIDs.</summary>
+    private SimpleSearchQuery ReadEntitySearch(XElement operation)
+    {
+        var (ns, name) = _reader.EntityTypeRef(operation);
+        var search = new SimpleSearchQuery();
+        search.EntityTypes.Add(new AriadneEntityType(ns, name));
+        foreach (var condition in AriadneXmlReader.ReadWhere(operation.Element("Where")))
+        {
+            var holder = new AriadneSearchEntity();
+            holder.Attributes.Add(condition);
+            search.AndFilters.Add(holder);
+        }
+
+        return search;
     }
 
     private Task<XElement> CreateEntityAsync(XElement operation, CancellationToken cancellationToken)
