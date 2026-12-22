@@ -29,6 +29,7 @@ public sealed partial class CanvasView : UserControl
     private CanvasNode? linkFrom;
     private Line? rubber;
     private bool refreshingRecent;
+    private readonly Dictionary<int, GridLength> paneWidths = [];
     private bool draggingGroup;
     private Point lastDrag;
     private Point bandStart;
@@ -53,6 +54,8 @@ public sealed partial class CanvasView : UserControl
         var layoutItem = new MenuItem { Name = "LayoutMenuItem", Header = "Layout" };
         layoutItem.Click += (_, _) => model?.Layout();
         Scroller.ContextMenu = new ContextMenu { ItemsSource = new[] { layoutItem } };
+        TypesPaneButton.IsCheckedChanged += (_, _) => ShowPane(0, TypesPane, TypesSplitter, TypesPaneButton.IsChecked == true);
+        PropertiesPaneButton.IsCheckedChanged += (_, _) => ShowPane(4, PropertiesPane, PropertiesSplitter, PropertiesPaneButton.IsChecked == true);
         SetImageButton.Click += async (_, _) => await ChooseImageAsync();
         ClearImageButton.Click += (_, _) => ClearImage();
         OpenViewButton.Click += async (_, _) => await ChooseViewToOpenAsync();
@@ -122,6 +125,33 @@ public sealed partial class CanvasView : UserControl
     }
 
     internal Canvas Drawing => Surface;
+
+    internal bool IsPaneShown(string name) => name switch
+    {
+        "Types" => TypesPane.IsVisible,
+        "Properties" => PropertiesPane.IsVisible,
+        _ => throw new ArgumentOutOfRangeException(nameof(name)),
+    };
+
+    private void ShowPane(int column, Control pane, Control splitter, bool show)
+    {
+        var definition = Panes.ColumnDefinitions[column];
+        var splitterDefinition = Panes.ColumnDefinitions[column == 0 ? 1 : 3];
+        if (!show)
+        {
+            paneWidths[column] = definition.Width;
+            definition.Width = new GridLength(0);
+            splitterDefinition.Width = new GridLength(0);
+        }
+        else
+        {
+            definition.Width = paneWidths.TryGetValue(column, out var width) && width.Value > 0 ? width : new GridLength(column == 0 ? 200 : 230);
+            splitterDefinition.Width = new GridLength(6);
+        }
+
+        pane.IsVisible = show;
+        splitter.IsVisible = show;
+    }
 
     private async Task<bool> ShowAsync(Window dialog)
     {
