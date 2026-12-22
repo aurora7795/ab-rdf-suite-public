@@ -95,6 +95,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Morse: Open view reads the XML views saved by the first Morse (`MorseView` with `ViewElement`s). Each entity is placed where its box was; entities no longer in the store are counted in the status line, and Save view asks for a new JSON file instead of overwriting the old one (#41).
 - Morse: the Canvas has Types and Properties buttons that hide or show the entity types pane and the properties pane, giving the canvas the room; a pane comes back at the width it had (part of #55; the choice is not yet remembered between runs, and dragging tabs is still to do).
 - Morse: the Search tab has a Table button. With one entity box of a named type and its conditions, Search shows a grid of the matching entities and the `SELECT * FROM …` EQL it ran, and Add to canvas puts the selected rows on the canvas (#51).
+- Morse: Ctrl (Cmd on macOS) with the mouse wheel zooms the Canvas from 25% to 400%, the 100% button resets it, and dragging with the middle button pans; the headless tests now cover dragging in Link mode, which completes #39.
 
 ### Changed
 

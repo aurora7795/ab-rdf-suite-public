@@ -35,6 +35,7 @@
       </Button>
       <ToggleButton x:Name="TypesPaneButton" Content="Types" IsChecked="True" Margin="0,0,6,0" ToolTip.Tip="Show or hide the entity types pane" />
       <ToggleButton x:Name="PropertiesPaneButton" Content="Properties" IsChecked="True" Margin="0,0,6,0" ToolTip.Tip="Show or hide the properties pane" />
+      <Button x:Name="ZoomResetButton" Content="100%" Margin="0,0,6,0" ToolTip.Tip="Ctrl or Cmd with the mouse wheel zooms; drag with the middle button to pan; press to reset" />
       <TextBlock x:Name="ViewNameText" VerticalAlignment="Center" Opacity="0.7" />
     </WrapPanel>
 
@@ -62,7 +63,9 @@
 
     <ScrollViewer x:Name="Scroller" Grid.Row="1" Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#10808080">
       <Grid>
-        <Canvas x:Name="Surface" Focusable="True" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <LayoutTransformControl x:Name="ZoomHost" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <Canvas x:Name="Surface" Focusable="True" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        </LayoutTransformControl>
         <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" Opacity="0.5" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Text="Drag an entity type from the palette onto the canvas, or double-click one.&#10;Demo data: choose Recent views, then demo.morseview.json." />
       </Grid>
