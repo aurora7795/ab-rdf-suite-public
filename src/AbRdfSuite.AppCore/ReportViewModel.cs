@@ -72,6 +72,9 @@ public sealed class ReportViewModel : ObservableObject
     /// <summary>Gets a value indicating whether there is a report whose entities can be added to the canvas.</summary>
     public bool CanAdd => Graph is not null;
 
+    /// <summary>Gets the canvas whose selection this report follows.</summary>
+    public EntityCanvasViewModel Canvas => canvas;
+
     /// <summary>Gets the lines of the last report.</summary>
     public ObservableCollection<ReportRow> Rows { get; } = [];
 

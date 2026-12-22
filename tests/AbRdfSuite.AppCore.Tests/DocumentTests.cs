@@ -1,0 +1,119 @@
+using AbRdfSuite.AppCore;
+using Xunit;
+using IoPath = System.IO.Path;
+
+namespace AbRdfSuite.AppCore.Tests;
+
+public sealed class DocumentTests : IDisposable
+{
+    private const string Ns = "http://example.org/ont#";
+
+    private readonly string directory = IoPath.Combine(IoPath.GetTempPath(), "abrdf-docs-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(directory))
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private ShellViewModel Shell()
+    {
+        var credentials = new InMemoryCredentialStore();
+        var shell = new ShellViewModel(credentials, new ConnectionFactory(credentials), null, null, new LayoutStore(IoPath.Combine(directory, "layout.json")))
+        {
+            Recents = new RecentFiles(IoPath.Combine(directory, "recent.json")),
+            ImageStore = new TypeImageStore(IoPath.Combine(directory, "images")),
+        };
+        shell.New();
+        shell.UseFile(IoPath.Combine(directory, "s.nq"));
+        shell.AriadneNamespace = Ns;
+        return shell;
+    }
+
+    [Fact]
+    public async Task Tabs_can_be_opened_titled_moved_and_closed_and_the_search_follows_the_front_canvas()
+    {
+        using var shell = Shell();
+        await shell.ConnectAsync();
+        Assert.Equal(["Overview", "Canvas", "Search", "Reports", "EQL", "Types"], shell.Documents.Select(d => d.Title));
+        Assert.Same(shell.Documents[0], shell.ActiveDocument);
+
+        var second = shell.OpenDocument(DocumentKind.Canvas)!;
+        var secondSearch = shell.OpenDocument(DocumentKind.Search)!;
+        var secondEql = shell.OpenDocument(DocumentKind.Eql)!;
+        Assert.Equal(["Canvas 2", "Search 2", "EQL 2"], [second.Title, secondSearch.Title, secondEql.Title]);
+        Assert.Same(secondEql, shell.ActiveDocument);
+        Assert.NotSame(shell.Canvas, second.Content);
+        Assert.NotSame(shell.Eql, secondEql.Content);
+
+        shell.MoveDocument(second, -1);
+        Assert.Equal(shell.Documents.Count - 4, shell.Documents.IndexOf(second));
+        shell.MoveDocument(shell.Documents[0], -1);
+        Assert.Equal("Overview", shell.Documents[0].Title);
+
+        shell.CloseDocument(secondEql);
+        Assert.Same(secondSearch, shell.ActiveDocument);
+        Assert.Equal("EQL 2", shell.OpenDocument(DocumentKind.Eql)!.Title);
+
+        shell.Disconnect();
+        Assert.Empty(shell.Documents);
+        Assert.Null(shell.OpenDocument(DocumentKind.Canvas));
+    }
+
+    [Fact]
+    public async Task Two_views_and_a_search_come_back_after_a_restart_with_their_reports_and_the_tab_in_front()
+    {
+        var first = IoPath.Combine(directory, "a.morseview.json");
+        var secondFile = IoPath.Combine(directory, "b.morseview.json");
+        using (var shell = Shell())
+        {
+            await shell.ConnectAsync();
+            var editor = new SchemaEditor(shell.Session!.Connector, Ns);
+            await editor.CreateEntityTypeAsync("Person", string.Empty, [new AttributeDraft(string.Empty, "name", "string")]);
+            var one = shell.Canvas!;
+            await one.RefreshAsync();
+            one.SelectedType = one.Palette.Single();
+            var form = new EntityFormViewModel(one.Palette.Single());
+            form.Fields.Single(f => f.Name == "name").Text = "Ann";
+            Assert.True(await one.AddEntityAsync(form), one.Status);
+            Assert.True(one.SaveView(first), one.Status);
+
+            var twoTab = shell.OpenDocument(DocumentKind.Canvas)!;
+            var two = (EntityCanvasViewModel)twoTab.Content!;
+            await two.RefreshAsync();
+            Assert.True(two.SaveView(secondFile), two.Status);
+
+            var searchTab = shell.OpenDocument(DocumentKind.Search)!;
+            var search = (SearchBuilderViewModel)searchTab.Content!;
+            var person = search.AddEntityAt("Person", 120, 80);
+            person.AddCondition().Attribute = "name";
+            person.Conditions[0].Value = "Ann";
+            search.AddEntityAt("Person", 400, 80);
+            search.Connect(person, search.Entities[1])!.LinkType = "knows";
+
+            var reportsTab = shell.OpenDocument(DocumentKind.Reports)!;
+            shell.ActiveDocument = shell.Documents[2];
+            Assert.Same(two, ((ReportViewModel)reportsTab.Content!).Canvas);
+            shell.MoveDocument(searchTab, -1);
+            shell.ActiveDocument = searchTab;
+        }
+
+        using var restarted = Shell();
+        await restarted.ConnectAsync();
+        Assert.Equal(9, restarted.Documents.Count);
+        Assert.Equal(["Canvas", "Canvas 2"], restarted.Documents.Where(d => d.Kind == DocumentKind.Canvas).Select(d => d.Title).Order());
+        var canvases = restarted.Documents.Select(d => d.Content).OfType<EntityCanvasViewModel>().ToList();
+        Assert.Equal([first, secondFile], canvases.Select(c => c.CurrentViewPath));
+        Assert.Single(canvases[0].Nodes);
+        var restoredSearch = restarted.Documents.Where(d => d.Kind == DocumentKind.Search).Select(d => (SearchBuilderViewModel)d.Content!).Single(s => s.Entities.Count == 2);
+        Assert.Equal("name = Ann", restoredSearch.Entities[0].Conditions[0].ToString());
+        Assert.Equal("knows", restoredSearch.Links.Single().LinkType);
+        Assert.Equal((120, 80), (restoredSearch.Entities[0].X, restoredSearch.Entities[0].Y));
+        var restoredReports = restarted.Documents.Where(d => d.Kind == DocumentKind.Reports).Select(d => (ReportViewModel)d.Content!).ToList();
+        Assert.Contains(restoredReports, r => ReferenceEquals(r.Canvas, canvases[1]));
+        Assert.Equal(DocumentKind.Search, restarted.ActiveDocument!.Kind);
+        Assert.Same(restoredSearch, restarted.ActiveDocument.Content);
+    }
+}

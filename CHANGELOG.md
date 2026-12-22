@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Morse: the tabs are documents. Open several canvases, searches, reports, EQL consoles and type editors at once from New tab, close them with the × or a middle click, move them left or right from the tab's menu. The open tabs of each connection, with the view file of each canvas, each search pattern and the tab in front, come back after a restart (#121; dragging tabs and collapsing side panes are #171).
+- Morse: a Log pane under every screen keeps each status line the client showed, with an errors-only filter, an error count, Copy and Clear (#120). A Settings dialog sets the default namespace, theme, font size and history size, and is kept in `settings.json`; RobinSPARQL reads the same file.
 - ADR 0007: the suite stays one repository, Ariadne ships as a NuGet package from it, with the criteria for splitting later and a clean new repository for the public launch (#139).
 - Ariadne is a NuGet package, `AbRdfSuite.Ariadne`, targeting `net10.0` and `net11.0`, with a package readme, Source Link, symbol package (`snupkg`) and package validation. Projects are not packable unless they opt in; AppCore, the clients and the tests stay unpackaged. `Microsoft.Extensions.Logging.Abstractions` is now an explicit dependency (ADR 0008, #140).
 - RobinSPARQL: several editors in tabs, each with its own text, syntax, connection and result, and a Connections list with New editor (or double-click a connection). Open tabs and their text come back at the next start (#122).

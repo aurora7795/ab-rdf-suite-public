@@ -8,6 +8,30 @@
   <DockPanel Margin="8">
     <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,8,0,0" Text="{Binding Status}" />
 
+    <!-- Log and errors: every status line the client has shown, with the errors one click away. -->
+    <Expander x:Name="LogPanel" DockPanel.Dock="Bottom" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+      <Expander.Header>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Log" FontWeight="SemiBold" />
+          <TextBlock x:Name="ErrorCountText" Foreground="#E5534B" />
+        </StackPanel>
+      </Expander.Header>
+      <DockPanel Height="160">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
+          <CheckBox x:Name="ErrorsOnlyBox" Content="Errors only" IsChecked="{Binding Log.ErrorsOnly}" />
+          <Button x:Name="CopyLogButton" Content="Copy" ToolTip.Tip="Copy the selected lines, or all shown lines when none is selected" />
+          <Button x:Name="ClearLogButton" Content="Clear" />
+        </StackPanel>
+        <ListBox x:Name="LogList" ItemsSource="{Binding Log.Visible}" SelectionMode="Multiple">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="core:LogEntry">
+              <TextBlock Text="{Binding Line}" FontFamily="Menlo,Consolas,monospace" FontSize="12" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Expander>
+
     <!-- Connection manager: shown until a connection is open. -->
     <Grid x:Name="ManagerPanel" ColumnDefinitions="260,12,*" IsVisible="{Binding !IsConnected}">
       <DockPanel Grid.Column="0">
@@ -29,7 +53,10 @@
 
       <ScrollViewer Grid.Column="2">
         <StackPanel Spacing="8" MaxWidth="620" HorizontalAlignment="Left">
-          <TextBlock Text="Connection" FontSize="18" FontWeight="SemiBold" />
+          <DockPanel>
+            <Button x:Name="ManagerSettingsButton" DockPanel.Dock="Right" Content="Settings" />
+            <TextBlock Text="Connection" FontSize="18" FontWeight="SemiBold" />
+          </DockPanel>
           <TextBox x:Name="NameBox" Text="{Binding Name}" PlaceholderText="Name" />
           <TextBox x:Name="QueryBox" Text="{Binding QueryEndpoint}" PlaceholderText="Query endpoint, e.g. http://localhost:3030/ds/sparql, or the path of a local file" />
           <TextBox x:Name="UpdateBox" Text="{Binding UpdateEndpoint}" PlaceholderText="Update endpoint (blank: same as query)" />
@@ -53,21 +80,43 @@
 
     <!-- Shell: shown while connected. The tabs are filled in by #40, #41 and #42. -->
     <DockPanel x:Name="ShellPanel" IsVisible="{Binding IsConnected}">
-      <Button x:Name="DisconnectButton" DockPanel.Dock="Top" HorizontalAlignment="Right" Content="Disconnect" />
-      <TabControl x:Name="Tabs">
-        <TabItem Header="Overview">
-          <StackPanel Margin="12" Spacing="6">
-            <TextBlock x:Name="ConnectedName" FontSize="18" FontWeight="SemiBold" Text="{Binding Session.Profile.Name}" />
-            <TextBlock Text="{Binding Session.Profile.QueryEndpoint}" />
-            <TextBlock Text="{Binding Session.Profile.AriadneNamespace}" />
-          </StackPanel>
-        </TabItem>
-        <TabItem Header="Canvas"><Grid><TextBlock Margin="12" IsVisible="{Binding Canvas, Converter={x:Static ObjectConverters.IsNull}}" Text="Set an Ariadne namespace on the connection (for example http://example.org/ont#) to use the canvas." /><ContentControl Content="{Binding Canvas}"><ContentControl.DataTemplates><DataTemplate DataType="core:EntityCanvasViewModel"><local:CanvasView /></DataTemplate></ContentControl.DataTemplates></ContentControl></Grid></TabItem>
-        <TabItem Header="Search"><Grid><TextBlock Margin="12" IsVisible="{Binding Search, Converter={x:Static ObjectConverters.IsNull}}" Text="Set an Ariadne namespace on the connection (for example http://example.org/ont#) to use the search builder." /><ContentControl Content="{Binding Search}"><ContentControl.DataTemplates><DataTemplate DataType="core:SearchBuilderViewModel"><local:SearchView /></DataTemplate></ContentControl.DataTemplates></ContentControl></Grid></TabItem>
-        <TabItem Header="Reports"><Grid><TextBlock Margin="12" IsVisible="{Binding Reports, Converter={x:Static ObjectConverters.IsNull}}" Text="Set an Ariadne namespace on the connection (for example http://example.org/ont#) to use reports." /><ContentControl Content="{Binding Reports}"><ContentControl.DataTemplates><DataTemplate DataType="core:ReportViewModel"><local:ReportView /></DataTemplate></ContentControl.DataTemplates></ContentControl></Grid></TabItem>
-        <TabItem Header="EQL"><local:EqlView DataContext="{Binding Eql}" /></TabItem>
-        <TabItem Header="Types"><Grid><TextBlock Margin="12" IsVisible="{Binding Types, Converter={x:Static ObjectConverters.IsNull}}" Text="Set an Ariadne namespace on the connection (for example http://example.org/ont#) to edit types." /><ContentControl Content="{Binding Types}"><ContentControl.DataTemplates><DataTemplate DataType="core:SchemaEditorViewModel"><local:TypesView /></DataTemplate></ContentControl.DataTemplates></ContentControl></Grid></TabItem>
-        
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+        <Button x:Name="NewDocumentButton" Content="New tab ▾" ToolTip.Tip="Open another canvas, search, report, EQL console or type editor">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="Canvas" Tag="Canvas" Click="OnNewDocument" />
+              <MenuItem Header="Search" Tag="Search" Click="OnNewDocument" />
+              <MenuItem Header="Reports" Tag="Reports" Click="OnNewDocument" />
+              <MenuItem Header="EQL" Tag="Eql" Click="OnNewDocument" />
+              <MenuItem Header="Types" Tag="Types" Click="OnNewDocument" />
+              <MenuItem Header="Overview" Tag="Overview" Click="OnNewDocument" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button x:Name="SettingsButton" Content="Settings" />
+        <Button x:Name="DisconnectButton" Content="Disconnect" />
+      </StackPanel>
+      <TabControl x:Name="Tabs" ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}">
+        <TabControl.ItemTemplate>
+          <DataTemplate x:DataType="core:DocumentTab">
+            <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent" Tag="{Binding}" PointerReleased="OnTabHeaderReleased">
+              <StackPanel.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Move left" Click="OnMoveLeft" />
+                  <MenuItem Header="Move right" Click="OnMoveRight" />
+                  <MenuItem Header="Close" Click="OnCloseTab" />
+                </ContextMenu>
+              </StackPanel.ContextMenu>
+              <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+              <Button Content="×" Padding="4,0" Click="OnCloseTab" ToolTip.Tip="Close this tab" Background="Transparent" BorderThickness="0" />
+            </StackPanel>
+          </DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.ContentTemplate>
+          <DataTemplate x:DataType="core:DocumentTab">
+            <local:DocumentHost />
+          </DataTemplate>
+        </TabControl.ContentTemplate>
       </TabControl>
     </DockPanel>
   </DockPanel>
