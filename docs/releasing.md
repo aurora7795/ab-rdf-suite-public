@@ -1,0 +1,68 @@
+# Releasing
+
+How a release is cut for the three kinds of artefact: the NuGet package, the client builds and the VS Code extension. The decisions behind it are in [ADR 0007](adr/0007-repository-structure.md), [ADR 0008](adr/0008-package-layout-and-metadata.md) and [ADR 0009](adr/0009-versioning-and-release-pipeline.md).
+
+## Artefacts and tags
+
+| Artefact | Tag | Triggered by | Status |
+| --- | --- | --- | --- |
+| NuGet package `AbRdfSuite.Ariadne` | `vX.Y.Z` or `vX.Y.Z-preview.N` | Pushing the tag runs [the Release workflow](../.github/workflows/release.yml) | Pipeline in place; first publish waits for the owner's nuget.org setup |
+| Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | Attached to the same GitHub Release when the self-contained build workflow exists (#43) | Not built yet |
+| VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | Its own workflow when it exists (#142) | Not packaged yet |
+
+The package version comes from the tag and nothing else. Do not edit a version in a project file. A tag that is not `vX.Y.Z[-preview.N]` is ignored by the library, so the extension tag does not disturb it.
+
+## Before tagging
+
+1. `main` is green on CI and contains everything the release should have.
+2. Move the `[Unreleased]` section of [CHANGELOG.md](../CHANGELOG.md) to a dated header for the version, for example `## [0.1.0] - 2026-12-30`, and add an empty `[Unreleased]` above it. A prerelease may skip this and use `[Unreleased]` as its notes.
+3. Clear the ledger in [manual testing](manual_testing.md): every item for the areas that changed has been run since the last release.
+4. Run the dry run (below) and read the notes it produces.
+5. Check that the API changes since the last release are in the changelog; while the version is `0.x`, a breaking change must be named there.
+
+## Dry run
+
+A pull request that touches the packaging files, or a manual run of the Release workflow (Actions, Release, Run workflow), builds, tests, packs and verifies the package, generates the release notes from the changelog and uploads both as a workflow artefact. It never publishes. To do the same locally:
+
+```bash
+dotnet pack src/AbRdfSuite.Ariadne -c Release -o artifacts
+scripts/verify-package.sh artifacts <version printed by dotnet pack>
+scripts/release-notes.sh Unreleased
+```
+
+## Cutting a release
+
+1. Merge the changelog change to `main`.
+2. Tag that commit and push the tag:
+
+   ```bash
+   git tag v0.1.0-preview.1
+   git push origin v0.1.0-preview.1
+   ```
+
+3. The Release workflow checks that the tag is on `main` and equals the package version, repeats the dry run, and then waits for approval of the `nuget` environment. Approve it.
+4. The workflow publishes the package and its symbols to nuget.org and creates the GitHub Release with the notes and both files attached; versions with a suffix are marked as a prerelease.
+5. Run the first-publish check in [manual testing](manual_testing.md) after the first release, and the install check after every release.
+
+## One-time setup (owner)
+
+These cannot be done by the workflow:
+
+1. On nuget.org, reserve the package ID `AbRdfSuite.Ariadne` under the owning account.
+2. Add a trusted publishing policy for this repository, the workflow file `release.yml` and the environment `nuget`.
+3. In the repository settings, create the environment `nuget`, require a reviewer, and set the variable `NUGET_USER` to the nuget.org user name that owns the policy.
+4. If trusted publishing is not available, create an API key limited to `AbRdfSuite.Ariadne` and store it as a secret of the `nuget` environment; the publish step then needs a one-line change from the login output to that secret.
+
+## Rolling back
+
+nuget.org does not allow deleting a published version. If a version is bad:
+
+1. Unlist it on the package page (Manage package, Listing) so new installs do not pick it, or deprecate it with a pointer to the fixed version.
+2. Fix the problem on `main` and release the next version (`0.1.1` or the next `-preview.N`); never retag.
+3. Edit the GitHub Release of the bad version to say it is withdrawn and why, and add a line under `### Fixed` or a note in the new release's changelog entry.
+
+If a tag was pushed by mistake before the publish job was approved, reject the approval, then delete the tag on the remote with `git push origin :refs/tags/<tag>`.
+
+## Client builds and the VS Code extension
+
+Both are tracked and not built yet. When they exist they follow the same rules: the client builds attach to the `vX.Y.Z` GitHub Release of the suite (#43); the extension is released from its own `vscode-eql-vX.Y.Z` tag to the Visual Studio Marketplace and Open VSX with stored tokens, independently of the NuGet versions (#142). Update this page, and the table above, when each lands.

@@ -12,3 +12,4 @@ Copy [the template](0000-template.md) for a new record. Each record has a status
 | [0006](0006-client-technology.md) | Client technology | accepted |
 | [0007](0007-repository-structure.md) | Repository structure and criteria for splitting | accepted |
 | [0008](0008-package-layout-and-metadata.md) | Package layout, target frameworks and metadata | accepted |
+| [0009](0009-versioning-and-release-pipeline.md) | Versioning and the NuGet release pipeline | accepted |

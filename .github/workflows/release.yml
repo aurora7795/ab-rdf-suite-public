@@ -1,0 +1,110 @@
+name: Release
+
+# Pull requests and manual runs are dry runs: they build, test, pack and verify the package and publish nothing.
+# Pushing a tag vMAJOR.MINOR.PATCH[-preview.N] publishes to nuget.org and creates a GitHub Release.
+# See docs/releasing.md and ADR 0009.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'scripts/release-notes.sh'
+      - 'scripts/verify-package.sh'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'src/AbRdfSuite.Ariadne/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: Build, test, pack and verify
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # MinVer reads the tags
+      - name: Check the tag is on main
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "Tag $GITHUB_REF_NAME is not on main." >&2; exit 1; }
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore AbRdfSuite.slnx
+      - name: Build
+        run: dotnet build AbRdfSuite.slnx --no-restore -c Release
+      - name: Test
+        env:
+          ABRDF_TESTCONTAINERS: '1'
+        run: dotnet test AbRdfSuite.slnx --no-build -c Release
+      - name: Pack
+        run: dotnet pack src/AbRdfSuite.Ariadne/AbRdfSuite.Ariadne.csproj --no-build -c Release -o artifacts
+      - name: Read the version MinVer chose
+        id: version
+        run: |
+          file="$(ls artifacts/AbRdfSuite.Ariadne.*.nupkg)"
+          version="${file#artifacts/AbRdfSuite.Ariadne.}"
+          echo "version=${version%.nupkg}" >> "$GITHUB_OUTPUT"
+      - name: Check the tag and the package version agree
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          [ "v${{ steps.version.outputs.version }}" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME gives version ${{ steps.version.outputs.version }}." >&2; exit 1; }
+      - name: Verify the package
+        run: scripts/verify-package.sh artifacts "${{ steps.version.outputs.version }}"
+      - name: Release notes from CHANGELOG.md
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            scripts/release-notes.sh "${{ steps.version.outputs.version }}" > artifacts/release-notes.md
+          else
+            # A dry run is not a tagged version, so show what the [Unreleased] notes would look like.
+            scripts/release-notes.sh Unreleased > artifacts/release-notes.md
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: artifacts/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to nuget.org and create the GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: pack
+    runs-on: ubuntu-latest
+    # The "nuget" environment holds the NUGET_USER variable and should require a reviewer.
+    environment: nuget
+    permissions:
+      contents: write # create the GitHub Release
+      id-token: write # nuget.org trusted publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: artifacts
+      - name: Log in to nuget.org (trusted publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push the package and symbols
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          flags=()
+          [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg \
+            --title "AbRdfSuite.Ariadne $VERSION" --notes-file artifacts/release-notes.md "${flags[@]}"
