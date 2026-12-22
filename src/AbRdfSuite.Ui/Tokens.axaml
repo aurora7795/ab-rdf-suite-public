@@ -39,10 +39,14 @@
       <SolidColorBrush x:Key="UiBorder" Color="#2A323D" />
       <SolidColorBrush x:Key="UiText" Color="#E6EAF0" />
       <SolidColorBrush x:Key="UiText2" Color="#9AA4B2" />
-      <SolidColorBrush x:Key="UiText3" Color="#6B7685" />
+      <SolidColorBrush x:Key="UiText3" Color="#8792A2" />
       <SolidColorBrush x:Key="UiAccent" Color="#6C8CFF" />
       <SolidColorBrush x:Key="UiAccentFg" Color="#0B0F1A" />
       <SolidColorBrush x:Key="UiAccentSoft" Color="#296C8CFF" />
+      <SolidColorBrush x:Key="UiHover" Color="#232B36" />
+      <SolidColorBrush x:Key="UiPressed" Color="#2B3440" />
+      <SolidColorBrush x:Key="UiAccentHover" Color="#8AA3FF" />
+      <SolidColorBrush x:Key="UiDangerSoft" Color="#26F0616D" />
       <SolidColorBrush x:Key="UiDanger" Color="#F0616D" />
       <SolidColorBrush x:Key="UiSuccess" Color="#4CC38A" />
       <!-- Entity-type palette; node fill is the colour at 16 percent (stage 2) -->
@@ -54,6 +58,143 @@
       <SolidColorBrush x:Key="UiType6" Color="#E87FA6" />
       <SolidColorBrush x:Key="UiType7" Color="#E5C95A" />
       <SolidColorBrush x:Key="UiType8" Color="#8B96A5" />
+      <!-- Fluent resource keys pointed at the tokens above, so every standard control follows the design system. -->
+      <StaticResource x:Key="ButtonBackground" ResourceKey="UiBg2" />
+      <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="UiPressed" />
+      <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="UiBg1" />
+      <StaticResource x:Key="ButtonForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="UiText3" />
+      <StaticResource x:Key="ButtonBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="UiBorder" />
+      <StaticResource x:Key="TextControlBackground" ResourceKey="UiBg2" />
+      <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="UiBg2" />
+      <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="UiBg1" />
+      <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="UiBg1" />
+      <StaticResource x:Key="TextControlBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="UiAccent" />
+      <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="UiBorder" />
+      <StaticResource x:Key="TextControlForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="UiText" />
+      <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="UiText3" />
+      <SolidColorBrush x:Key="TextControlButtonBackground" Color="Transparent" />
+      <StaticResource x:Key="TextControlButtonBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="TextControlButtonBackgroundPressed" ResourceKey="UiPressed" />
+      <StaticResource x:Key="TextControlButtonForeground" ResourceKey="UiText2" />
+      <StaticResource x:Key="TextControlButtonForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="TextControlButtonForegroundPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxBackground" ResourceKey="UiBg2" />
+      <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="UiPressed" />
+      <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="UiBg1" />
+      <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="UiBg2" />
+      <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="UiText3" />
+      <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="UiAccent" />
+      <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="UiAccent" />
+      <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ComboBoxForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="UiText3" />
+      <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="UiText3" />
+      <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" ResourceKey="UiText3" />
+      <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="UiBg1" />
+      <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="UiText2" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="UiText3" />
+      <SolidColorBrush x:Key="ComboBoxItemBackground" Color="Transparent" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="UiPressed" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundDisabled" ResourceKey="UiText3" />
+      <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselected" Color="Transparent" />
+      <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPressed" ResourceKey="UiPressed" />
+      <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="Transparent" />
+      <StaticResource x:Key="TabItemHeaderBackgroundSelectedPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="TabItemHeaderBackgroundSelectedPressed" ResourceKey="UiPressed" />
+      <SolidColorBrush x:Key="TabItemHeaderBackgroundDisabled" Color="Transparent" />
+      <StaticResource x:Key="TabItemHeaderForegroundUnselected" ResourceKey="UiText2" />
+      <StaticResource x:Key="TabItemHeaderForegroundUnselectedPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundUnselectedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundSelected" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundSelectedPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundSelectedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundDisabled" ResourceKey="UiText3" />
+      <StaticResource x:Key="TabItemHeaderSelectedPipeFill" ResourceKey="UiAccent" />
+      <StaticResource x:Key="ScrollBarThumbFillPointerOver" ResourceKey="UiText3" />
+      <StaticResource x:Key="ScrollBarThumbFillPressed" ResourceKey="UiText2" />
+      <StaticResource x:Key="ScrollBarThumbFillDisabled" ResourceKey="UiBorder" />
+      <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarTrackStroke" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarTrackStrokePointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarBackground" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarBackgroundPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarBorderBrush" Color="Transparent" />
+      <StaticResource x:Key="ScrollBarButtonArrowForeground" ResourceKey="UiText2" />
+      <StaticResource x:Key="ScrollBarButtonArrowForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="ScrollBarButtonArrowForegroundPressed" ResourceKey="UiText" />
+      <SolidColorBrush x:Key="ScrollBarButtonBackground" Color="Transparent" />
+      <StaticResource x:Key="ScrollBarButtonBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="ScrollBarButtonBackgroundPressed" ResourceKey="UiPressed" />
+      <SolidColorBrush x:Key="ScrollBarButtonBorderBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarButtonBorderBrushPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarButtonBorderBrushPressed" Color="Transparent" />
+      <StaticResource x:Key="ToolTipBackground" ResourceKey="UiBg2" />
+      <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ToolTipForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="DataGridColumnHeaderBackgroundBrush" ResourceKey="UiBg1" />
+      <StaticResource x:Key="DataGridColumnHeaderForegroundBrush" ResourceKey="UiText2" />
+      <StaticResource x:Key="DataGridColumnHeaderHoveredBackgroundBrush" ResourceKey="UiHover" />
+      <StaticResource x:Key="DataGridColumnHeaderPressedBackgroundBrush" ResourceKey="UiPressed" />
+      <StaticResource x:Key="DataGridColumnHeaderDraggedBackgroundBrush" ResourceKey="UiPressed" />
+      <StaticResource x:Key="DataGridGridLinesBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="DataGridFillerColumnGridLinesBrush" ResourceKey="UiBorder" />
+      <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridCellBackgroundBrush" Color="Transparent" />
+      <StaticResource x:Key="DataGridDetailsPresenterBackgroundBrush" ResourceKey="UiBg1" />
+      <StaticResource x:Key="DataGridRowSelectedBackgroundBrush" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="DataGridRowSelectedHoveredBackgroundBrush" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" ResourceKey="UiBg2" />
+      <StaticResource x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" ResourceKey="UiBg2" />
+      <StaticResource x:Key="DataGridRowGroupHeaderBackgroundBrush" ResourceKey="UiBg1" />
+      <StaticResource x:Key="DataGridRowGroupHeaderForegroundBrush" ResourceKey="UiText2" />
+      <StaticResource x:Key="DataGridRowGroupHeaderHoveredBackgroundBrush" ResourceKey="UiHover" />
+      <StaticResource x:Key="DataGridRowGroupHeaderPressedBackgroundBrush" ResourceKey="UiPressed" />
+      <SolidColorBrush x:Key="DataGridScrollBarsSeparatorBackground" Color="Transparent" />
+      <x:Double x:Key="DataGridRowSelectedBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="TabItemHeaderFontSize">13</x:Double>
+      <x:Double x:Key="ToolTipContentThemeFontSize">12</x:Double>
+      <x:Double x:Key="ComboBoxMinHeight">28</x:Double>
+      <x:Double x:Key="TextControlThemeMinHeight">28</x:Double>
+      <x:Double x:Key="TabItemMinHeight">32</x:Double>
+
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="UiBg0" Color="#F4F6F9" />
@@ -62,20 +203,161 @@
       <SolidColorBrush x:Key="UiBorder" Color="#D9DEE6" />
       <SolidColorBrush x:Key="UiText" Color="#151A21" />
       <SolidColorBrush x:Key="UiText2" Color="#556070" />
-      <SolidColorBrush x:Key="UiText3" Color="#8791A0" />
+      <SolidColorBrush x:Key="UiText3" Color="#5C6878" />
       <SolidColorBrush x:Key="UiAccent" Color="#3F5BD9" />
       <SolidColorBrush x:Key="UiAccentFg" Color="#FFFFFF" />
       <SolidColorBrush x:Key="UiAccentSoft" Color="#1A3F5BD9" />
-      <SolidColorBrush x:Key="UiDanger" Color="#D13B4A" />
-      <SolidColorBrush x:Key="UiSuccess" Color="#1F9D63" />
+      <SolidColorBrush x:Key="UiHover" Color="#E3E8EF" />
+      <SolidColorBrush x:Key="UiPressed" Color="#D5DCE6" />
+      <SolidColorBrush x:Key="UiAccentHover" Color="#324CC0" />
+      <SolidColorBrush x:Key="UiDangerSoft" Color="#1ABE2E3D" />
+      <SolidColorBrush x:Key="UiDanger" Color="#BE2E3D" />
+      <SolidColorBrush x:Key="UiSuccess" Color="#167A4D" />
       <SolidColorBrush x:Key="UiType1" Color="#7C4DD6" />
-      <SolidColorBrush x:Key="UiType2" Color="#12877A" />
+      <SolidColorBrush x:Key="UiType2" Color="#0F7A6E" />
       <SolidColorBrush x:Key="UiType3" Color="#1F6FBF" />
-      <SolidColorBrush x:Key="UiType4" Color="#5E8A3A" />
-      <SolidColorBrush x:Key="UiType5" Color="#C0651A" />
+      <SolidColorBrush x:Key="UiType4" Color="#527A32" />
+      <SolidColorBrush x:Key="UiType5" Color="#A85414" />
       <SolidColorBrush x:Key="UiType6" Color="#B8467A" />
-      <SolidColorBrush x:Key="UiType7" Color="#9A7B0A" />
+      <SolidColorBrush x:Key="UiType7" Color="#876B08" />
       <SolidColorBrush x:Key="UiType8" Color="#5F6B7A" />
+      <!-- Fluent resource keys pointed at the tokens above, so every standard control follows the design system. -->
+      <StaticResource x:Key="ButtonBackground" ResourceKey="UiBg2" />
+      <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="UiPressed" />
+      <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="UiBg1" />
+      <StaticResource x:Key="ButtonForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="UiText3" />
+      <StaticResource x:Key="ButtonBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="UiBorder" />
+      <StaticResource x:Key="TextControlBackground" ResourceKey="UiBg2" />
+      <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="UiBg2" />
+      <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="UiBg1" />
+      <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="UiBg1" />
+      <StaticResource x:Key="TextControlBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="UiAccent" />
+      <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="UiBorder" />
+      <StaticResource x:Key="TextControlForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="UiText" />
+      <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="UiText3" />
+      <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="UiText3" />
+      <SolidColorBrush x:Key="TextControlButtonBackground" Color="Transparent" />
+      <StaticResource x:Key="TextControlButtonBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="TextControlButtonBackgroundPressed" ResourceKey="UiPressed" />
+      <StaticResource x:Key="TextControlButtonForeground" ResourceKey="UiText2" />
+      <StaticResource x:Key="TextControlButtonForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="TextControlButtonForegroundPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxBackground" ResourceKey="UiBg2" />
+      <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="UiPressed" />
+      <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="UiBg1" />
+      <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="UiBg2" />
+      <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="UiText3" />
+      <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="UiAccent" />
+      <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="UiAccent" />
+      <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ComboBoxForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="UiText3" />
+      <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="UiText3" />
+      <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" ResourceKey="UiText3" />
+      <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="UiBg1" />
+      <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="UiText2" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="UiText3" />
+      <SolidColorBrush x:Key="ComboBoxItemBackground" Color="Transparent" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="UiPressed" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="ComboBoxItemForegroundDisabled" ResourceKey="UiText3" />
+      <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselected" Color="Transparent" />
+      <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPressed" ResourceKey="UiPressed" />
+      <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="Transparent" />
+      <StaticResource x:Key="TabItemHeaderBackgroundSelectedPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="TabItemHeaderBackgroundSelectedPressed" ResourceKey="UiPressed" />
+      <SolidColorBrush x:Key="TabItemHeaderBackgroundDisabled" Color="Transparent" />
+      <StaticResource x:Key="TabItemHeaderForegroundUnselected" ResourceKey="UiText2" />
+      <StaticResource x:Key="TabItemHeaderForegroundUnselectedPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundUnselectedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundSelected" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundSelectedPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundSelectedPressed" ResourceKey="UiText" />
+      <StaticResource x:Key="TabItemHeaderForegroundDisabled" ResourceKey="UiText3" />
+      <StaticResource x:Key="TabItemHeaderSelectedPipeFill" ResourceKey="UiAccent" />
+      <StaticResource x:Key="ScrollBarThumbFillPointerOver" ResourceKey="UiText3" />
+      <StaticResource x:Key="ScrollBarThumbFillPressed" ResourceKey="UiText2" />
+      <StaticResource x:Key="ScrollBarThumbFillDisabled" ResourceKey="UiBorder" />
+      <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarTrackStroke" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarTrackStrokePointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarBackground" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarBackgroundPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarBorderBrush" Color="Transparent" />
+      <StaticResource x:Key="ScrollBarButtonArrowForeground" ResourceKey="UiText2" />
+      <StaticResource x:Key="ScrollBarButtonArrowForegroundPointerOver" ResourceKey="UiText" />
+      <StaticResource x:Key="ScrollBarButtonArrowForegroundPressed" ResourceKey="UiText" />
+      <SolidColorBrush x:Key="ScrollBarButtonBackground" Color="Transparent" />
+      <StaticResource x:Key="ScrollBarButtonBackgroundPointerOver" ResourceKey="UiHover" />
+      <StaticResource x:Key="ScrollBarButtonBackgroundPressed" ResourceKey="UiPressed" />
+      <SolidColorBrush x:Key="ScrollBarButtonBorderBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarButtonBorderBrushPointerOver" Color="Transparent" />
+      <SolidColorBrush x:Key="ScrollBarButtonBorderBrushPressed" Color="Transparent" />
+      <StaticResource x:Key="ToolTipBackground" ResourceKey="UiBg2" />
+      <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="ToolTipForeground" ResourceKey="UiText" />
+      <StaticResource x:Key="DataGridColumnHeaderBackgroundBrush" ResourceKey="UiBg1" />
+      <StaticResource x:Key="DataGridColumnHeaderForegroundBrush" ResourceKey="UiText2" />
+      <StaticResource x:Key="DataGridColumnHeaderHoveredBackgroundBrush" ResourceKey="UiHover" />
+      <StaticResource x:Key="DataGridColumnHeaderPressedBackgroundBrush" ResourceKey="UiPressed" />
+      <StaticResource x:Key="DataGridColumnHeaderDraggedBackgroundBrush" ResourceKey="UiPressed" />
+      <StaticResource x:Key="DataGridGridLinesBrush" ResourceKey="UiBorder" />
+      <StaticResource x:Key="DataGridFillerColumnGridLinesBrush" ResourceKey="UiBorder" />
+      <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridCellBackgroundBrush" Color="Transparent" />
+      <StaticResource x:Key="DataGridDetailsPresenterBackgroundBrush" ResourceKey="UiBg1" />
+      <StaticResource x:Key="DataGridRowSelectedBackgroundBrush" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="DataGridRowSelectedHoveredBackgroundBrush" ResourceKey="UiAccentSoft" />
+      <StaticResource x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" ResourceKey="UiBg2" />
+      <StaticResource x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" ResourceKey="UiBg2" />
+      <StaticResource x:Key="DataGridRowGroupHeaderBackgroundBrush" ResourceKey="UiBg1" />
+      <StaticResource x:Key="DataGridRowGroupHeaderForegroundBrush" ResourceKey="UiText2" />
+      <StaticResource x:Key="DataGridRowGroupHeaderHoveredBackgroundBrush" ResourceKey="UiHover" />
+      <StaticResource x:Key="DataGridRowGroupHeaderPressedBackgroundBrush" ResourceKey="UiPressed" />
+      <SolidColorBrush x:Key="DataGridScrollBarsSeparatorBackground" Color="Transparent" />
+      <x:Double x:Key="DataGridRowSelectedBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundOpacity">1</x:Double>
+      <x:Double x:Key="TabItemHeaderFontSize">13</x:Double>
+      <x:Double x:Key="ToolTipContentThemeFontSize">12</x:Double>
+      <x:Double x:Key="ComboBoxMinHeight">28</x:Double>
+      <x:Double x:Key="TextControlThemeMinHeight">28</x:Double>
+      <x:Double x:Key="TabItemMinHeight">32</x:Double>
+
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

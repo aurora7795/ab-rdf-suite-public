@@ -28,6 +28,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: scripts/check-private-hosts.sh
 
+  ui-contrast:
+    name: UI colour contrast (WCAG AA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-contrast.py
+
   markdown-lint:
     name: Markdown lint
     runs-on: ubuntu-latest
