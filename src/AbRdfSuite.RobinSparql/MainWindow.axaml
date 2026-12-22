@@ -27,6 +27,11 @@
         <TextBox x:Name="UpdateEndpointBox" PlaceholderText="SPARQL update endpoint (blank: same as query)" />
       </DockPanel>
       <DockPanel>
+        <TextBlock Text="Sign in" VerticalAlignment="Center" Width="80" />
+        <TextBox x:Name="UserBox" DockPanel.Dock="Left" Width="200" PlaceholderText="User name (optional)" />
+        <TextBox x:Name="PasswordBox" Margin="6,0,0,0" PasswordChar="●" PlaceholderText="Password (kept in the credential store, never in the connections file)" />
+      </DockPanel>
+      <DockPanel>
         <TextBlock Text="Syntax" VerticalAlignment="Center" Width="80" />
         <Button x:Name="UncommentButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Uncomment" ToolTip.Tip="Uncomment the selected lines" />
         <Button x:Name="CommentButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Comment" ToolTip.Tip="Comment the selected lines (Ctrl+/)" />
