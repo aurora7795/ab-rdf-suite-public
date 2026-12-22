@@ -58,14 +58,14 @@ public sealed class LocalStoreConnector : IStoreConnector, IGraphQueryConnector,
 
             if (query.QueryType == SparqlQueryType.Ask)
             {
-                return Task.FromResult(new QueryResult([], [], set.Result));
+                return Task.FromResult(new QueryResult([], [], set.Result, set));
             }
 
             var variables = set.Variables.ToList();
             var rows = set.Results
                 .Select(result => (IReadOnlyDictionary<string, string?>)variables.ToDictionary(v => v, v => Text(result.HasValue(v) ? result[v] : null)))
                 .ToList();
-            return Task.FromResult(new QueryResult(variables, rows));
+            return Task.FromResult(new QueryResult(variables, rows, ResultSet: set));
         }
     }
 

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Removed a private LAN address from the docs and tests (placeholders such as `http://fuseki.example:3030` now); a new CI check, `scripts/check-private-hosts.sh`, fails on private IPv4 addresses, internal host names and absolute home paths in tracked files (#66; whether to rewrite git history is #67).
+- Morse: links between the same two entities are drawn side by side instead of on top of each other, so each can be read and selected, on the canvas and in SVG export (part of #39).
 - Morse: the Reports tab says which entity is selected, keeps its buttons disabled until one is, says when nothing is found, and re-runs the last report when you select another entity on the Canvas (#162).
 - Morse: the entity and link dialogs have a fixed, sensible size, are never maximised, scroll when long and open centred on the main window; on Windows the edit dialog had opened full size and hidden the main window (#158).
 - Morse: text on canvas boxes and graph boxes follows the light or dark theme, and EQL highlighting is readable in dark mode (#151).
@@ -18,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- RobinSPARQL: SELECT and ASK results can be viewed and exported as SPARQL Results XML and JSON, with IRIs, literals, languages, datatypes and blank nodes kept typed. `QueryResult` and `WorkbenchResult` carry the typed `SparqlResultSet` (#53).
 - EQL runs straight from a syntax tree, with no XML in between (#32, [ADR 0009](docs/adr/0009-eql-direct-compilation.md)). `EqlParser.ParseStatement` returns a typed tree (`EqlStatement` and its records); `EqlExecutor` and `AriadneSession.ExecuteAsync(EqlStatement)` run it; `EqlXmlWriter` writes the legacy XML from it, byte for byte as before (all 46 golden files pass unchanged). `AriadneSession` now runs EQL from the tree whenever its translator is an `IEqlCompiler`, which `EqlTranslator` is, so existing code moves to the direct path with no change; a translator that is only an `IEqlTranslator` still goes through XML, and `AriadneXmlExecutor` still runs XML. Both paths share one set of operations, and tests run the golden statements and a 90-statement script by each path and require identical SPARQL and answers.
 - NuGet release pipeline: the package version comes from a `vX.Y.Z[-preview.N]` git tag (MinVer), a dry-run workflow packs and verifies the package on pull requests, and a tag publishes to nuget.org with trusted publishing and creates a GitHub Release with notes from this changelog (ADR 0010, #141, #26). Nothing is published until the owner sets up nuget.org.
 - Morse: the tabs are documents. Open several canvases, searches, reports, EQL consoles and type editors at once from New tab, close them with the × or a middle click, move them left or right from the tab's menu. The open tabs of each connection, with the view file of each canvas, each search pattern and the tab in front, come back after a restart (#121; dragging tabs and collapsing side panes are #171).

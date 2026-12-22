@@ -100,14 +100,14 @@ public sealed class QueryWorkbench
             var result = await connector.QueryAsync(sparql, cancellationToken).ConfigureAwait(false);
             if (result.AskResult is { } answer)
             {
-                return new WorkbenchResult(WorkbenchResultKind.Boolean, [], [], answer ? "true" : "false", clock.Elapsed);
+                return new WorkbenchResult(WorkbenchResultKind.Boolean, [], [], answer ? "true" : "false", clock.Elapsed, ResultSet: result.ResultSet);
             }
 
             var rows = result.Rows
                 .Select(row => (IReadOnlyList<string>)result.Variables.Select(v => row.GetValueOrDefault(v) ?? string.Empty).ToList())
                 .ToList();
             var message = string.Create(CultureInfo.InvariantCulture, $"{rows.Count} row(s).");
-            return new WorkbenchResult(WorkbenchResultKind.Table, result.Variables, rows, message, clock.Elapsed);
+            return new WorkbenchResult(WorkbenchResultKind.Table, result.Variables, rows, message, clock.Elapsed, ResultSet: result.ResultSet);
         }
         catch (OperationCanceledException)
         {
