@@ -496,6 +496,7 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         var closing = Session;
         SaveLayout();
         Documents.Clear();
+        Floating.Clear();
         activeDocument = null;
         OnPropertyChanged(nameof(ActiveDocument));
         activeCanvas = null;
@@ -609,6 +610,37 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         else
         {
             SaveLayout();
+        }
+    }
+
+    /// <summary>Gets the tabs that have been taken out into windows of their own.</summary>
+    public ObservableCollection<DocumentTab> Floating { get; } = [];
+
+    /// <summary>Takes a tab out of the strip so that it can live in its own window; its content stays alive.</summary>
+    /// <param name="tab">The tab to take out.</param>
+    /// <returns><see langword="true"/> when the tab was in the strip.</returns>
+    public bool Detach(DocumentTab tab)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        if (!Documents.Contains(tab))
+        {
+            return false;
+        }
+
+        CloseDocument(tab);
+        Floating.Add(tab);
+        return true;
+    }
+
+    /// <summary>Puts a tab from its own window back at the end of the strip, in front.</summary>
+    /// <param name="tab">The tab to put back.</param>
+    public void Redock(DocumentTab tab)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        if (Floating.Remove(tab) && Session is not null)
+        {
+            Documents.Add(tab);
+            ActiveDocument = tab;
         }
     }
 

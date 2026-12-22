@@ -49,6 +49,54 @@ public sealed class DocumentTests : IDisposable
     }
 
     [Fact]
+    public async Task A_detached_tab_leaves_the_strip_stays_alive_and_can_be_put_back()
+    {
+        using var shell = Shell();
+        await shell.ConnectAsync();
+        var search = shell.Documents[2];
+        var content = search.Content;
+
+        Assert.True(shell.Detach(search));
+        Assert.False(shell.Detach(search));
+        Assert.DoesNotContain(search, shell.Documents);
+        Assert.Same(search, Assert.Single(shell.Floating));
+
+        shell.Redock(search);
+
+        Assert.Same(search, shell.Documents[^1]);
+        Assert.Same(search, shell.ActiveDocument);
+        Assert.Same(content, search.Content);
+        Assert.Empty(shell.Floating);
+    }
+
+    [Fact]
+    public async Task Disconnecting_drops_the_tabs_that_were_in_their_own_windows()
+    {
+        using var shell = Shell();
+        await shell.ConnectAsync();
+        shell.Detach(shell.Documents[2]);
+
+        shell.Disconnect();
+
+        Assert.Empty(shell.Floating);
+        Assert.Empty(shell.Documents);
+    }
+
+    [Fact]
+    public void Hidden_panes_are_remembered_in_a_file_and_a_damaged_file_hides_none()
+    {
+        var file = IoPath.Combine(directory, "panes.json");
+        var store = new PaneStateStore(file);
+        Assert.Empty(store.LoadHidden());
+
+        store.SaveHidden(["Types", "Properties"]);
+        Assert.Equal(["Properties", "Types"], store.LoadHidden().Order());
+
+        File.WriteAllText(file, "not json");
+        Assert.Empty(store.LoadHidden());
+    }
+
+    [Fact]
     public async Task Tabs_can_be_opened_titled_moved_and_closed_and_the_search_follows_the_front_canvas()
     {
         using var shell = Shell();

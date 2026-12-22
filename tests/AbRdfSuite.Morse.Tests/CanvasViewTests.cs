@@ -335,6 +335,33 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task A_hidden_pane_stays_hidden_the_next_time_the_canvas_opens() => ui.Run(async () =>
+    {
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "abrdf-panes-" + Guid.NewGuid().ToString("N") + ".json");
+        var before = CanvasView.PaneStore;
+        CanvasView.PaneStore = new PaneStateStore(path);
+        try
+        {
+            using var store = new InMemoryStoreConnector();
+            var (first, _, window) = await OpenAsync(store);
+            first.FindControl<ToggleButton>("PropertiesPaneButton")!.IsChecked = false;
+            window.Close();
+
+            using var other = new InMemoryStoreConnector();
+            var (second, _, _) = await OpenAsync(other);
+
+            Assert.True(second.IsPaneShown("Types"));
+            Assert.False(second.IsPaneShown("Properties"));
+            Assert.False(second.FindControl<ToggleButton>("PropertiesPaneButton")!.IsChecked);
+        }
+        finally
+        {
+            CanvasView.PaneStore = before;
+            File.Delete(path);
+        }
+    });
+
+    [Fact]
     public Task Dragging_from_one_box_to_another_in_link_mode_links_them() => ui.Run(async () =>
     {
         using var store = new InMemoryStoreConnector();

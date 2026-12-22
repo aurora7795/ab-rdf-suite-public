@@ -105,11 +105,12 @@ Shared inspector and empty states (Morse): a styled properties inspector on the 
 - ADR 0002 recording the canonical source tree decision and what was dropped (#4).
 - Morse: drag a rectangle on the empty canvas to mark the boxes it touches, then drag any marked box to move them all together; clicking elsewhere clears the marks (part of #39).
 - Morse: Open view reads the XML views saved by the first Morse (`MorseView` with `ViewElement`s). Each entity is placed where its box was; entities no longer in the store are counted in the status line, and Save view asks for a new JSON file instead of overwriting the old one (#41).
-- Morse: the Canvas has Types and Properties buttons that hide or show the entity types pane and the properties pane, giving the canvas the room; a pane comes back at the width it had (part of #55; the choice is not yet remembered between runs, and dragging tabs is still to do).
+- Morse: the Canvas has Types and Properties buttons that hide or show the entity types pane and the properties pane, giving the canvas the room; a pane comes back at the width it had (part of #55); a hidden pane stays hidden the next time Canvas opens (#55).
 - Morse: the Search tab has a Table button. With one entity box of a named type and its conditions, Search shows a grid of the matching entities and the `SELECT * FROM …` EQL it ran, and Add to canvas puts the selected rows on the canvas (#51).
 - Morse: Ctrl (Cmd on macOS) with the mouse wheel zooms the Canvas from 25% to 400%, the 100% button resets it, and dragging with the middle button pans; the headless tests now cover dragging in Link mode, which completes #39.
-- Morse: drag a tab's header onto another tab to move it there; the order is remembered with the open tabs (part of #55; dragging a tab out into its own window is still to do).
+- Morse: drag a tab's header onto another tab to move it there; the order is remembered with the open tabs (part of #55).
 - Morse: entity type pictures are kept in the store (a `foaf:depiction` statement holding a `data:` URI, up to 192 KB) as well as in the local cache, so a picture set on one computer shows on any other that connects to the same store. Opening the Canvas fetches the store's pictures, and sends local pictures the store lacks, which migrates existing ones; clearing a picture clears it in the store (#40).
+- Morse: drag a tab's header well clear of the tab strip, or choose Open in new window from its menu, to give it a window of its own; closing that window puts the tab back at the end of the strip (#55). A tab in its own window is not kept in the saved layout until it is put back.
 
 ### Changed
 

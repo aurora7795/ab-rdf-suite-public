@@ -185,6 +185,7 @@
                 <ContextMenu>
                   <MenuItem Header="Move left" Click="OnMoveLeft" />
                   <MenuItem Header="Move right" Click="OnMoveRight" />
+                  <MenuItem Header="Open in new window" Click="OnPopOut" />
                   <MenuItem Header="Close" Click="OnCloseTab" />
                 </ContextMenu>
               </StackPanel.ContextMenu>
