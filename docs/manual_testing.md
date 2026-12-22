@@ -360,3 +360,10 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Drag one marked box | All marked boxes move together and keep their distances; none goes past the top or left edge |
 | Click on empty space or on an unmarked box | The marks clear |
 | With Link mode on, press on empty space | No rectangle is drawn |
+
+### UI: shared design tokens (#77) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Start Morse and RobinSPARQL after a build | Both start and look the same as before; this stage adds resources only |
+| Switch the operating system between light and dark | Both apps follow it, as before |

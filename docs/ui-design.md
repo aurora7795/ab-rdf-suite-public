@@ -109,6 +109,14 @@ Other work is changing views at the same time, so the plan starts with changes t
 
 Rules that apply from stage 1 on: new UI code uses style classes (`Classes="primary"`) and theme resources (`{DynamicResource Bg1}`) and adds no inline colours, fonts or margins; and `MainWindow.axaml` of Morse is left alone while stage 3 is in progress.
 
+## Using the design system
+
+`src/AbRdfSuite.Ui` is included from each `App.axaml` with `<StyleInclude Source="avares://AbRdfSuite.Ui/SuiteTheme.axaml" />`. It provides:
+
+- `Tokens.axaml`: brushes in Light and Dark theme dictionaries (`UiBg0`, `UiText`, `UiAccent`, `UiType1` to `UiType8`, ...), sizes (`UiSpace1` to `UiSpace5`, `UiControlHeight`, ...), radii and font sizes. Use them as `{DynamicResource UiBg1}`.
+- `Icons.axaml` and the `Icon` control: `<ui:Icon Data="{DynamicResource IconSearch}" />` draws an outline icon in the current text colour.
+- Inter, as the `UiFont` resource.
+
 ## Decisions on the open questions
 
 The review asked five questions. They were not answered, so the review's recommendation is used for each. Any of them can be changed by a later ADR.

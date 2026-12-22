@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>AbRdfSuite.Ui</RootNamespace>
+    <Description>Shared design system for the AB RDF Suite clients: tokens, fonts, icons, styles and controls (ADR 0011).</Description>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AbRdfSuite.Ui.Tests" />
+  </ItemGroup>
+</Project>
