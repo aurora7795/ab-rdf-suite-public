@@ -19,6 +19,12 @@ public static class EntityPalette
 
     private static readonly string[] Named = ["person", "company", "project", "city"];
 
+    private static readonly Dictionary<string, int> Chosen = [];
+
+    private static readonly object Gate = new();
+
+    private static TypeColourStore? store;
+
     /// <summary>Gets the number of hues.</summary>
     public static int Count => Dark.Length;
 
@@ -28,6 +34,14 @@ public static class EntityPalette
     public static int IndexFor(string? typeName)
     {
         var name = (typeName ?? string.Empty).Trim();
+        lock (Gate)
+        {
+            if (Chosen.TryGetValue(name.ToLowerInvariant(), out var picked))
+            {
+                return picked;
+            }
+        }
+
         var named = Array.IndexOf(Named, name.ToLowerInvariant());
         if (named >= 0)
         {
@@ -58,4 +72,60 @@ public static class EntityPalette
     /// <param name="dark">Whether the dark theme is on.</param>
     /// <returns>The opacity.</returns>
     public static double FillOpacity(bool dark) => (dark ? DarkFillPercent : LightFillPercent) / 100.0;
+
+    /// <summary>Starts using a store: loads the hues the user chose and saves later choices to it.</summary>
+    /// <param name="colours">The store, or <see langword="null"/> to forget the choices and stop saving.</param>
+    public static void UseStore(TypeColourStore? colours)
+    {
+        lock (Gate)
+        {
+            store = colours;
+            Chosen.Clear();
+            if (colours is not null)
+            {
+                foreach (var (name, hue) in colours.Load())
+                {
+                    Chosen[name] = hue;
+                }
+            }
+        }
+    }
+
+    /// <summary>Tells whether the user chose a hue for a type.</summary>
+    /// <param name="typeName">The entity type name.</param>
+    /// <returns><see langword="true"/> when the colour is not the default one.</returns>
+    public static bool IsChosen(string? typeName)
+    {
+        lock (Gate)
+        {
+            return Chosen.ContainsKey((typeName ?? string.Empty).Trim().ToLowerInvariant());
+        }
+    }
+
+    /// <summary>Chooses a hue for a type, or goes back to the default one.</summary>
+    /// <param name="typeName">The entity type name.</param>
+    /// <param name="hue">The hue from 0 to <see cref="Count"/> minus one, or <see langword="null"/> to reset.</param>
+    public static void Choose(string typeName, int? hue)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(typeName);
+        if (hue is < 0 or >= 8)
+        {
+            throw new ArgumentOutOfRangeException(nameof(hue));
+        }
+
+        lock (Gate)
+        {
+            var key = typeName.Trim().ToLowerInvariant();
+            if (hue is { } value)
+            {
+                Chosen[key] = value;
+            }
+            else
+            {
+                Chosen.Remove(key);
+            }
+
+            store?.Save(Chosen);
+        }
+    }
 }

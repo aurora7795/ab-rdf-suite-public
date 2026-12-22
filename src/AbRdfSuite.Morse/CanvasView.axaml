@@ -55,6 +55,9 @@
     <ui:PagePanel x:Name="TypesPane" Grid.Row="1" Grid.Column="0" Header="Entity types" Margin="8,8,0,8">
      <DockPanel>
       <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
+        <TextBlock Classes="field-label" Text="Colour" />
+        <WrapPanel x:Name="ColourRow" />
+        <Button x:Name="ResetColourButton" Classes="ghost" Content="Use the default colour" HorizontalAlignment="Stretch" />
         <Button x:Name="SetImageButton" Content="Set image…" HorizontalAlignment="Stretch" />
         <Button x:Name="ClearImageButton" Content="Remove image" HorizontalAlignment="Stretch" />
       </StackPanel>

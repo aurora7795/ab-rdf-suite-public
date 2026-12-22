@@ -64,6 +64,9 @@ public sealed partial class CanvasView : UserControl
         Scroller.AddHandler(PointerMovedEvent, OnPanMoved, RoutingStrategies.Tunnel);
         Scroller.AddHandler(PointerReleasedEvent, (_, _) => panFrom = null, RoutingStrategies.Tunnel);
         ZoomResetButton.Click += (_, _) => SetZoom(1);
+        BuildColourRow();
+        ActualThemeVariantChanged += (_, _) => PaintColourRow();
+        ResetColourButton.Click += (_, _) => ChooseColour(null);
         SetImageButton.Click += async (_, _) => await ChooseImageAsync();
         ClearImageButton.Click += async (_, _) => await ClearImageAsync();
         OpenViewButton.Click += async (_, _) => await ChooseViewToOpenAsync();
@@ -537,10 +540,48 @@ public sealed partial class CanvasView : UserControl
         }
     }
 
+    private void BuildColourRow()
+    {
+        for (var i = 0; i < EntityPalette.Count; i++)
+        {
+            var hue = i;
+            var swatch = new Button { Name = "Colour" + hue, Width = 22, Height = 22, MinHeight = 22, Padding = new Avalonia.Thickness(0), Margin = new Avalonia.Thickness(0, 0, 4, 4) };
+            ToolTip.SetTip(swatch, "Use this colour for the selected type");
+            swatch.Click += (_, _) => ChooseColour(hue);
+            ColourRow.Children.Add(swatch);
+        }
+
+        PaintColourRow();
+    }
+
+    private void PaintColourRow()
+    {
+        for (var i = 0; i < ColourRow.Children.Count; i++)
+        {
+            ((Button)ColourRow.Children[i]).Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(EntityPalette.Hue(i, CanvasConverters.IsDark)));
+        }
+    }
+
+    private void ChooseColour(int? hue)
+    {
+        if (model?.SelectedType is { } type)
+        {
+            EntityPalette.Choose(type.Name, hue);
+            PaintColourRow();
+            RefreshPictures();
+        }
+    }
+
     private void RefreshPictures()
     {
+        var keep = model?.SelectedType;
         PaletteList.ItemsSource = null;
         PaletteList.ItemsSource = model?.Palette;
+        if (model is not null && keep is not null)
+        {
+            model.SelectedType = keep;
+        }
+
         Redraw();
     }
 

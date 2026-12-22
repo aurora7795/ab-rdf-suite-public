@@ -507,3 +507,12 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Run scripts/update-golden.sh | Six pictures in tests/ui-golden are rewritten and look right |
 | Change a colour token, run ABRDF_GOLDEN=1 dotnet test | The visual check fails and names the picture and the share of changed pixels |
 | Read docs/ui-style.md | The rules match how the views are written |
+
+### Entity type colour (#99) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Select a type in the Canvas type list and press a colour swatch | The swatch, the boxes on the canvas and the Search and Reports pictures use that colour in both themes |
+| Close and reopen Morse | The colour is still chosen |
+| Press Use the default colour | The type goes back to its palette colour |
+| Export the canvas as SVG | The boxes use the chosen colour |

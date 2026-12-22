@@ -15,6 +15,7 @@ public sealed class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            AbRdfSuite.AppCore.EntityPalette.UseStore(AbRdfSuite.AppCore.TypeColourStore.Default());
             desktop.MainWindow = new MainWindow();
         }
 

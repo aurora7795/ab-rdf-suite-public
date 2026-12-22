@@ -66,3 +66,56 @@ public sealed class EntityPaletteTests
         }
     }
 }
+
+/// <summary>The hue a user chooses for a type (issue 99).</summary>
+public sealed class EntityColourChoiceTests
+{
+    [Fact]
+    public void A_chosen_hue_wins_survives_a_restart_and_can_be_reset()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "abrdf-colours-" + Guid.NewGuid().ToString("N"), "type-colours.json");
+        try
+        {
+            EntityPalette.UseStore(new TypeColourStore(path));
+            var before = EntityPalette.ColourFor("ZzChoiceType", true);
+            var wanted = (EntityPalette.IndexFor("ZzChoiceType") + 1) % EntityPalette.Count;
+            EntityPalette.Choose("ZzChoiceType", wanted);
+            Assert.Equal(EntityPalette.Hue(wanted, true), EntityPalette.ColourFor(" zzchoicetype ", true));
+            Assert.Equal(EntityPalette.Hue(wanted, false), EntityPalette.ColourFor("ZzChoiceType", false));
+            Assert.True(EntityPalette.IsChosen("ZzChoiceType"));
+
+            EntityPalette.UseStore(null);
+            Assert.Equal(before, EntityPalette.ColourFor("ZzChoiceType", true));
+            EntityPalette.UseStore(new TypeColourStore(path));
+            Assert.Equal(EntityPalette.Hue(wanted, true), EntityPalette.ColourFor("ZzChoiceType", true));
+
+            EntityPalette.Choose("ZzChoiceType", null);
+            Assert.Equal(before, EntityPalette.ColourFor("ZzChoiceType", true));
+            EntityPalette.UseStore(new TypeColourStore(path));
+            Assert.False(EntityPalette.IsChosen("ZzChoiceType"));
+        }
+        finally
+        {
+            EntityPalette.UseStore(null);
+            if (Directory.Exists(Path.GetDirectoryName(path)!))
+            {
+                Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void A_damaged_file_gives_no_choices()
+    {
+        var path = Path.GetTempFileName();
+        File.WriteAllText(path, "{ not json");
+        try
+        {
+            Assert.Empty(new TypeColourStore(path).Load());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+}
