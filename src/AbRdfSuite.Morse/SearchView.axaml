@@ -88,11 +88,16 @@
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <ContentControl Content="{Binding Graph}" IsVisible="{Binding !IsTable}">
-        <ContentControl.DataTemplates>
-          <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
-        </ContentControl.DataTemplates>
-      </ContentControl>
+      <Panel IsVisible="{Binding !IsTable}">
+        <ui:EmptyState x:Name="ResultsEmpty" Icon="{DynamicResource IconSearch}" Title="No results yet"
+                       Help="Describe what you are looking for on the left and press Search."
+                       IsVisible="{Binding Graph, Converter={x:Static ObjectConverters.IsNull}}" />
+        <ContentControl Content="{Binding Graph}">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+      </Panel>
     </DockPanel>
    </Grid>
   </DockPanel>
