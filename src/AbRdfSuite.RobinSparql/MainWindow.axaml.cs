@@ -26,7 +26,8 @@ public sealed partial class MainWindow : Window
         : this(
             profile => new QueryWorkbench(new SparqlHttpConnector(Http, profile.QueryEndpoint, profile.UpdateEndpoint, profile.DefaultGraph)),
             new WorkspaceStore(WorkspaceStore.DefaultPath()),
-            new TabsStore(TabsStore.DefaultPath()))
+            new TabsStore(TabsStore.DefaultPath()),
+            new SettingsStore(SettingsStore.DefaultPath()))
     {
     }
 
@@ -34,10 +35,18 @@ public sealed partial class MainWindow : Window
     /// <param name="workbenchFactory">Makes a workbench for a connection profile.</param>
     /// <param name="store">Where connections and history are kept; <see langword="null"/> keeps them in memory.</param>
     /// <param name="tabsStore">Where the open tabs are kept; <see langword="null"/> keeps none.</param>
-    internal MainWindow(Func<ConnectionProfile, QueryWorkbench> workbenchFactory, WorkspaceStore? store = null, TabsStore? tabsStore = null)
+    /// <param name="settingsStore">Where the settings shared with Morse are kept; <see langword="null"/> uses the defaults.</param>
+    internal MainWindow(Func<ConnectionProfile, QueryWorkbench> workbenchFactory, WorkspaceStore? store = null, TabsStore? tabsStore = null, SettingsStore? settingsStore = null)
     {
         InitializeComponent();
-        model = new WorkbenchViewModel(workbenchFactory, ConnectionProfile.LocalFuseki, store, tabsStore);
+        var settings = settingsStore?.Load() ?? AppSettings.Default;
+        FontSize = settings.FontSize;
+        if (settings.Theme != "System" && Avalonia.Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = settings.Theme == "Dark" ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+        }
+
+        model = new WorkbenchViewModel(workbenchFactory, ConnectionProfile.LocalFuseki, store, tabsStore) { HistorySize = settings.HistorySize };
 
         RegisterHighlightings();
         SyntaxBox.ItemsSource = SyntaxNames;

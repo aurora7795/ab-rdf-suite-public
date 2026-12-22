@@ -93,10 +93,6 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
         {
             var window = new MainWindow(new InMemoryCredentialStore(), null, null);
             window.Show();
-            var headers = window.FindControl<TabControl>("Tabs")!.Items.Cast<TabItem>().Select(t => t.Header?.ToString()).ToList();
-            Assert.Contains("Search", headers);
-            Assert.Contains("Reports", headers);
-
             window.Model.New();
             window.Model.UseFile(System.IO.Path.Combine(folder, "s.nq"));
             window.Model.AriadneNamespace = Ns;
@@ -104,6 +100,7 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
             await window.Model.ConnectAsync();
 
             Assert.True(window.Model.IsConnected, window.Model.Status);
+            Assert.Equal(["Overview", "Canvas", "Search", "Reports", "EQL", "Types"], window.FindControl<TabControl>("Tabs")!.Items.Cast<DocumentTab>().Select(t => t.Title));
             Assert.NotNull(window.Model.Search);
             Assert.NotNull(window.Model.Reports);
             window.Model.Disconnect();
@@ -200,5 +197,42 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
         model.SelectedLink = link;
         Assert.True(model.RemoveSelected());
         Assert.Empty(model.Links);
+    });
+
+    [Fact]
+    public Task New_tabs_show_their_own_view_and_the_close_button_removes_them() => ui.Run(async () =>
+    {
+        var folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "abrdf-newtab-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var window = new MainWindow(new InMemoryCredentialStore(), null, null, null, new LayoutStore(System.IO.Path.Combine(folder, "layout.json")));
+            window.Show();
+            window.Model.New();
+            window.Model.UseFile(System.IO.Path.Combine(folder, "s.nq"));
+            window.Model.AriadneNamespace = Ns;
+            window.Model.ImageStore = new TypeImageStore(System.IO.Path.Combine(folder, "images"));
+            await window.Model.ConnectAsync();
+            var tabs = window.FindControl<TabControl>("Tabs")!;
+
+            var tab = window.Model.OpenDocument(DocumentKind.Search)!;
+            window.UpdateLayout();
+            Assert.Equal(7, tabs.ItemCount);
+            Assert.Same(tab, tabs.SelectedItem);
+            Assert.Equal("Search 2", tab.Title);
+            var shown = window.GetVisualDescendants().OfType<SearchView>().Single();
+            Assert.Same(tab.Content, shown.DataContext);
+
+            var close = window.GetVisualDescendants().OfType<Button>().Where(b => b.Content as string == "×").ToList();
+            Assert.Equal(7, close.Count);
+            close[^1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            window.UpdateLayout();
+            Assert.Equal(6, tabs.ItemCount);
+            Assert.DoesNotContain(tab, window.Model.Documents);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     });
 }

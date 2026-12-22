@@ -106,7 +106,7 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
     {
         var few = new EntityDialog(new EntityFormViewModel(new EntityTypeInfo(Ns, "T", string.Empty, [new AttributeInfo("name", "string")])));
         var many = new EntityDialog(new EntityFormViewModel(new EntityTypeInfo(Ns, "T", string.Empty, [.. Enumerable.Range(0, 40).Select(i => new AttributeInfo("a" + i, "string"))])));
-        foreach (var dialog in new Window[] { few, many, new LinkDialog(new CanvasNode(Ns, "a", "T"), new CanvasNode(Ns, "b", "T"), [new LinkTypeInfo(Ns, "worksFor", true, [], [])]) })
+        foreach (var dialog in new Window[] { new SettingsDialog(AbRdfSuite.AppCore.AppSettings.Default), few, many, new LinkDialog(new CanvasNode(Ns, "a", "T"), new CanvasNode(Ns, "b", "T"), [new LinkTypeInfo(Ns, "worksFor", true, [], [])]) })
         {
             Assert.Equal(WindowState.Normal, dialog.WindowState);
             Assert.Equal(SizeToContent.Manual, dialog.SizeToContent);

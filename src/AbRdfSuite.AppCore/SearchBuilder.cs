@@ -388,6 +388,41 @@ public sealed class SearchBuilderViewModel : ObservableObject
         return row;
     }
 
+    /// <summary>Gets the pattern as it is kept between runs.</summary>
+    /// <returns>The boxes, arrows and conditions.</returns>
+    public SavedPattern ToPattern() => new(
+        [.. Entities.Select(e => new SavedPatternEntity(e.Alias, e.EntityType, e.X, e.Y, [.. e.Conditions.Select(c => new SavedCondition(c.Attribute, c.Comparison, c.Value))]))],
+        [.. Links.Select(l => new SavedPatternLink(l.From, l.To, l.Kind, l.LinkType, l.Hops))]);
+
+    /// <summary>Replaces the pattern with a kept one.</summary>
+    /// <param name="pattern">The pattern to draw.</param>
+    public void LoadPattern(SavedPattern pattern)
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        Links.Clear();
+        Entities.Clear();
+        SelectedEntity = null;
+        SelectedLink = null;
+        foreach (var saved in pattern.Entities)
+        {
+            var row = new SearchEntityRow(saved.Alias) { EntityType = saved.EntityType, X = saved.X, Y = saved.Y };
+            foreach (var condition in saved.Conditions)
+            {
+                var added = row.AddCondition();
+                added.Attribute = condition.Attribute;
+                added.Comparison = condition.Comparison;
+                added.Value = condition.Value;
+            }
+
+            Entities.Add(row);
+        }
+
+        foreach (var saved in pattern.Links)
+        {
+            Links.Add(new SearchLinkRow { From = saved.From, To = saved.To, Kind = saved.Kind, LinkType = saved.LinkType, Hops = saved.Hops });
+        }
+    }
+
     /// <summary>Removes the selected entity (and its links) or the selected link.</summary>
     /// <returns><see langword="true"/> when something was removed.</returns>
     public bool RemoveSelected()

@@ -214,6 +214,18 @@ Not covered: a live endpoint, a real Oxigraph, and Basic authentication against 
 | Switch the system to light mode | The same screens, with dark text on light fills |
 | In EQL type `LIST ALL_ENTITY_TYPES;` | The keyword is coloured in both themes and stays readable on the editor background |
 
+### Morse: log pane and settings
+
+| Step | Expected result |
+| --- | --- |
+| Press Test or Connect on a connection that cannot be reached | The Log pane opens by itself, the header shows `1 error`, and the line is red-flagged `ERROR` with the source in brackets |
+| Tick Errors only | Only the errors remain |
+| Select some lines and press Copy, then paste into a text editor | The selected lines are pasted; with nothing selected, all shown lines are |
+| Press Clear | The log and the error count empty |
+| Press Settings, change Theme to Dark and Font size to 18, press Save | The window changes theme and text size at once, and the same after restarting Morse |
+| Settings: set a default namespace, connect to a file or server whose connection has none | The Canvas, Search, Reports and Types tabs are available |
+| Settings: set History size to 3, open and save four different views | Only the three newest are in Recent views |
+
 ### RobinSPARQL: several editors in tabs (#122)
 
 | Step | Expected result |
@@ -239,3 +251,17 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Push a prerelease tag such as `v0.1.0-preview.1` on `main` and approve the `nuget` environment | The Release workflow's publish job succeeds and a GitHub Release with the `.nupkg` and `.snupkg` appears, marked as a prerelease |
 | Wait for nuget.org to index the package, then in an empty folder run `dotnet new console`, `dotnet add package AbRdfSuite.Ariadne --prerelease` and build | The package restores, the build succeeds on `net10.0` and on `net11.0`, and the package page shows the readme, the licence and the repository link |
 | In an IDE, step into an Ariadne method from the console project | Source Link downloads the source from the tagged commit |
+
+### Morse: tabs as documents (#121)
+
+| Step | Expected result |
+| --- | --- |
+| Connect with a namespace | Overview, Canvas, Search, Reports, EQL and Types tabs, each with a × |
+| New tab, Canvas | A second tab "Canvas 2" opens in front with its own empty canvas |
+| New tab, Search, then draw a pattern | A tab "Search 2"; its pattern is independent of "Search". Add to canvas puts the result on the canvas you were last looking at |
+| New tab, Reports while "Canvas 2" is in front | The report follows the selection on "Canvas 2" |
+| Open a saved view in each canvas | Each canvas shows its own view |
+| Right-click a tab, Move left or Move right | The tab moves one place |
+| Press × on a tab, or middle-click it | The tab closes; the tab beside it comes to the front |
+| Close Morse and start it again, connect to the same connection | The same tabs come back in the same order, each canvas reopens its view file, each search pattern is drawn again, and the tab you left in front is in front |
+| Disconnect, then connect to a different connection | That connection has its own tabs (the standard six the first time) |
