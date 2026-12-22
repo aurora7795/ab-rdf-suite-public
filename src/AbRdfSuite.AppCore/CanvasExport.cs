@@ -23,7 +23,7 @@ public static class CanvasExport
     /// <summary>Draws the canvas as an SVG document.</summary>
     /// <param name="nodes">The entities, with their positions.</param>
     /// <param name="edges">The links between them.</param>
-    /// <returns>The SVG text.</returns>
+    /// <returns>The SVG text, on a white page with the light-theme type colours.</returns>
     public static string ToSvg(IReadOnlyList<CanvasNode> nodes, IReadOnlyList<CanvasEdge> edges)
     {
         ArgumentNullException.ThrowIfNull(nodes);
@@ -52,7 +52,8 @@ public static class CanvasExport
         foreach (var node in nodes)
         {
             var w = WidthOf(node);
-            svg.Append(CultureInfo.InvariantCulture, $"<rect x=\"{N(node.X - (w / 2))}\" y=\"{N(node.Y - (BoxHeight / 2))}\" width=\"{N(w)}\" height=\"{N(BoxHeight)}\" rx=\"6\" fill=\"#eef3fb\" stroke=\"#4a6fa5\"/>\n");
+            var colour = EntityPalette.ColourFor(node.TypeName, dark: false);
+            svg.Append(CultureInfo.InvariantCulture, $"<rect x=\"{N(node.X - (w / 2))}\" y=\"{N(node.Y - (BoxHeight / 2))}\" width=\"{N(w)}\" height=\"{N(BoxHeight)}\" rx=\"6\" fill=\"{colour}\" fill-opacity=\"{EntityPalette.FillOpacity(false).ToString("0.##", CultureInfo.InvariantCulture)}\" stroke=\"{colour}\"/>\n");
             svg.Append(CultureInfo.InvariantCulture, $"<text x=\"{N(node.X)}\" y=\"{N(node.Y - 3)}\" text-anchor=\"middle\">{SecurityElement.Escape(node.Label)}</text>\n");
             svg.Append(CultureInfo.InvariantCulture, $"<text x=\"{N(node.X)}\" y=\"{N(node.Y + 12)}\" text-anchor=\"middle\" fill=\"gray\" font-size=\"10\">{SecurityElement.Escape(node.TypeName)}</text>\n");
         }

@@ -434,3 +434,11 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | On a second computer (or after deleting the local `type-images` folder) connect to the same store and open the Canvas | The picture appears, and the status says how many were fetched |
 | Press Remove image, then connect from the second computer again | The picture is gone there too |
 | Before updating, set a picture with an older build, then connect with this build | The picture is sent to the store (status: "sent") |
+
+### UI: entity-type palette (#79) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Open the demo Canvas in dark and then light mode | Person boxes are purple, Company teal, Project blue, City green; the same colours show in the type list; boxes have a faint tint of the colour |
+| Open Search and add a Person and a Company box | The same colours as on the Canvas |
+| Export the canvas as SVG and open it in a browser | White page, boxes outlined and tinted in the light-mode colours |
