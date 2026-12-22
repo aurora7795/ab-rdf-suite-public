@@ -83,6 +83,28 @@ public sealed class DocumentTests : IDisposable
     }
 
     [Fact]
+    public void A_layout_animation_eases_out_and_ends_exactly_on_the_targets()
+    {
+        var a = new CanvasNode("http://e/", "a", "T") { X = 0, Y = 0 };
+        var b = new CanvasNode("http://e/", "b", "T") { X = 100, Y = 50 };
+        var animation = new LayoutAnimation([(a, 200, 100), (b, 100, 50)]);
+
+        animation.Advance(LayoutAnimation.Duration / 2);
+
+        Assert.False(animation.IsFinished);
+        Assert.InRange(a.X, 150, 199);
+        Assert.Equal(100, b.X);
+        Assert.True(LayoutAnimation.EaseOut(0.5) > 0.5);
+        Assert.Equal(0, LayoutAnimation.EaseOut(-1));
+        Assert.Equal(1, LayoutAnimation.EaseOut(5));
+
+        animation.Advance(LayoutAnimation.Duration * 2);
+
+        Assert.True(animation.IsFinished);
+        Assert.Equal((200, 100), (a.X, a.Y));
+    }
+
+    [Fact]
     public void Hidden_panes_are_remembered_in_a_file_and_a_damaged_file_hides_none()
     {
         var file = IoPath.Combine(directory, "panes.json");
