@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Removed a private LAN address from the docs and tests (placeholders such as `http://fuseki.example:3030` now); a new CI check, `scripts/check-private-hosts.sh`, fails on private IPv4 addresses, internal host names and absolute home paths in tracked files (#66; whether to rewrite git history is #67).
 - Morse: links between the same two entities are drawn side by side instead of on top of each other, so each can be read and selected, on the canvas and in SVG export (part of #39).
 - Morse: the Reports tab says which entity is selected, keeps its buttons disabled until one is, says when nothing is found, and re-runs the last report when you select another entity on the Canvas (#162).
 - Morse: the entity and link dialogs have a fixed, sensible size, are never maximised, scroll when long and open centred on the main window; on Windows the edit dialog had opened full size and hidden the main window (#158).
@@ -57,7 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Logging test showing the connector logs through `Microsoft.Extensions.Logging` (#18).
 
 - Morse EQL tab: script editor with EQL highlighting, Run, Check syntax, Cancel, a result per statement (table, message or description), the SPARQL generated for each statement, and a problems list with line and column (#40). Backed by `EqlConsole` and `EqlConsoleViewModel` in `AppCore`.
-- `docker/docker-compose.yml`: Fuseki 6.4 (TDB2, persistent) and Oxigraph 0.5 with a seed script and test dataset; deployed on the Intel NUC. See `docs/backend.md`.
+- `docker/docker-compose.yml`: Fuseki 6.4 (TDB2, persistent) and Oxigraph 0.5 with a seed script and test dataset; deployed on a home server. See `docs/backend.md`.
 - Live tests (skipped unless `ABRDF_LIVE_FUSEKI` or `ABRDF_LIVE_OXIGRAPH` is set) for the connector, the Ariadne EQL path and the client logic, passing on both stores.
 - `AbRdfSuite.Morse`: Avalonia shell with a connection manager (create, edit, delete, test, connect) and placeholder tabs for the EQL, type and network views (#39).
 - Credentials without plaintext secrets: `ICredentialStore` with environment-variable, in-memory and chained stores, and HTTP Basic authentication from them; see `docs/credentials.md` (#19, partly).
