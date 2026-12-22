@@ -348,7 +348,7 @@ Use a store you can lose data in (a scratch dataset), and keep a Turtle, an N-Qu
 | Step | Expected result |
 | --- | --- |
 | Leave the graph box blank, press Import RDF… and pick a `.ttl` file | The picker lists `.ttl`, `.nq` and `.jsonld` files; the status says "Imported N triples from name.ttl."; a `SELECT * WHERE { ?s ?p ?o }` shows them in the default graph |
-| Type `http://example.org/g` in the graph box and import a `.nq` file, then a `.jsonld` file | The status ends "into http://example.org/g."; the triples are in that graph |
+| Type `http://example.org/g` in the graph box and import a `.nq` file, then a `.jsonld` file | The status ends with `into http://example.org/g.`; the triples are in that graph |
 | Import a file with a syntax error | The status says "Error: Could not read name.ttl: … Nothing was imported."; the store is unchanged |
 | Type `not a graph` in the graph box and import | The status says the graph must be an absolute IRI; nothing is sent |
 | Press Export RDF…, name the file `out.nq` | The status says "Exported the data to out.nq."; the file holds every graph; with a graph typed in the box, only that graph |
