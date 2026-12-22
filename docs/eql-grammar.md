@@ -108,3 +108,6 @@ query when `SELECT` follows it, and as another filter otherwise.
 - `SOUNDSLIKE` parses, but no store operation supports it yet.
 - Names with an underscore do not lex, and neither do keywords used as names (`date`, `to`, `is`, `set`).
 - `UPDATE ENTITY` and `UPDATE LINK` parse, but running them is follow-up work (see #87).
+- `QUERYAS %name` keeps the rows of a search (or the UID of a created entity). A later statement in the same transaction that uses
+  `%name.column` or `%name.UID` runs once per row; several aliases are joined row by row, a search with no rows skips the statement,
+  and one statement runs at most 1,000 times (#30). `SELECT *` includes the `UID` column.

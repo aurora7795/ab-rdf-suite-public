@@ -12,7 +12,9 @@ namespace AbRdfSuite.Ariadne.Xml;
 /// <remarks>
 /// A session is not thread-safe. Inside a transaction, writes are buffered and sent in one update at
 /// <c>EndTransaction</c>, so a read in the same transaction does not see them (see <see cref="StoreTransaction"/>).
-/// Query parameters (<c>queryAs</c>) are not supported yet.
+/// Query parameters work in EQL scripts: a statement named <c>QUERYAS %p</c> keeps its rows, and a later statement that uses
+/// <c>%p.column</c> or <c>%p.UID</c> runs once per row. They last until the transaction ends, or, outside a transaction, until the script ends.
+/// Ariadne XML documents are not expanded.
 /// </remarks>
 public sealed class AriadneSession
 {
@@ -21,6 +23,7 @@ public sealed class AriadneSession
     private readonly Func<string, Uri?>? _graphFor;
     private readonly Func<string>? _newUid;
     private readonly string _defaultNamespace;
+    private readonly QueryParameters _parameters = new();
     private StoreTransaction? _transaction;
 
     /// <summary>Initializes a new instance of the <see cref="AriadneSession"/> class.</summary>
@@ -38,6 +41,9 @@ public sealed class AriadneSession
         _newUid = newUid;
         _defaultNamespace = defaultNamespace;
     }
+
+    /// <summary>Gets or sets the most times one statement may run for the rows of its query parameters. The default is 1,000.</summary>
+    public int MaxParameterRows { get; set; } = 1000;
 
     /// <summary>Gets a value indicating whether a transaction is open.</summary>
     public bool InTransaction => _transaction is { IsFinished: false };
@@ -57,9 +63,7 @@ public sealed class AriadneSession
 
         // Every statement is translated before any runs, so a syntax error in the last one stops the script before it changes anything.
         var statements = EqlStatements.Split(eql);
-        List<object> steps = _translator is IEqlCompiler compiler
-            ? [.. statements.Select(compiler.Compile)]
-            : [.. statements.Select(_translator.ToXml)];
+        List<object> steps = [.. statements.Select(statement => (object)new ParameterizedStep(statement, Translate(statement)))];
         return await RunAsync(steps, cancellationToken).ConfigureAwait(false);
     }
 
@@ -89,11 +93,18 @@ public sealed class AriadneSession
         return RunAsync([statement], cancellationToken);
     }
 
+    private object Translate(string statement) => _translator is IEqlCompiler compiler ? compiler.Compile(statement) : _translator!.ToXml(statement);
+
     /// <summary>Runs steps in order: XML documents (text) and parsed EQL statements.</summary>
     private async Task<string> RunAsync(List<object> steps, CancellationToken cancellationToken)
     {
         var results = new XElement("Results");
-        foreach (var step in steps)
+        if (!InTransaction)
+        {
+            _parameters.Clear();
+        }
+
+        foreach (var step in ExpandedSteps(steps, results))
         {
             var connector = _transaction is { IsFinished: false } ? _transaction : _connector;
             switch (step)
@@ -108,7 +119,7 @@ public sealed class AriadneSession
                     var eqlExecutor = new EqlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
                     foreach (var result in await eqlExecutor.ExecuteAsync(statement, cancellationToken).ConfigureAwait(false))
                     {
-                        results.Add(result);
+                        Add(results, result);
                     }
 
                     break;
@@ -123,7 +134,7 @@ public sealed class AriadneSession
                     var executor = new AriadneXmlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
                     foreach (var result in await executor.ExecuteAsync(document, cancellationToken).ConfigureAwait(false))
                     {
-                        results.Add(result);
+                        Add(results, result);
                     }
 
                     break;
@@ -135,6 +146,45 @@ public sealed class AriadneSession
         output.Save(writer);
         return writer.ToString();
     }
+
+    private void Add(XElement results, XElement result)
+    {
+        _parameters.Record(result);
+        results.Add(result);
+    }
+
+    /// <summary>Turns steps that use query parameters into one step per row, when the step is reached, so earlier results are known.</summary>
+    private IEnumerable<object> ExpandedSteps(List<object> steps, XElement results)
+    {
+        foreach (var step in steps)
+        {
+            if (step is not ParameterizedStep parameterized)
+            {
+                yield return step;
+                continue;
+            }
+
+            var expanded = _parameters.Expand(parameterized.Text, MaxParameterRows, out var skipped);
+            if (expanded is null)
+            {
+                yield return parameterized.Compiled;
+                continue;
+            }
+
+            if (skipped is not null)
+            {
+                results.Add(new XElement("QueryResult", skipped));
+                continue;
+            }
+
+            foreach (var statement in expanded)
+            {
+                yield return Translate(statement);
+            }
+        }
+    }
+
+    private sealed record ParameterizedStep(string Text, object Compiled);
 
     private async Task RunTransactionControlAsync(XElement document, XElement results, CancellationToken cancellationToken)
     {
@@ -171,6 +221,7 @@ public sealed class AriadneSession
         }
 
         _transaction = null;
+        _parameters.Clear();
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 

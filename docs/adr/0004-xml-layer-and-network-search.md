@@ -42,7 +42,7 @@ generated lexer (`Scanner.cs`).
 
 1. The EQL parser stays a separate project and is ported in M3. Nothing here needs its grammar.
 2. A transaction buffers writes, so reads inside it do not see them. The legacy engine had the same effect for data
-   (it relied on query parameters, `queryAs`, to pass results between statements). Parameters are follow-up work.
+   (it relied on query parameters, `queryAs`, to pass results between statements). Parameters are now supported in EQL scripts (#30): see `QueryParameters` and the `AriadneSession` remarks.
 3. Delete and update by search (`Where` in `DeleteEntity` and `UpdateEntity`) runs the tabular search for the UIDs and
    then calls the DML services for each one (done in #31). A statement with no `Where` is refused, so one forgotten clause
    cannot empty an entity type.
