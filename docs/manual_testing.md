@@ -281,6 +281,16 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Run a query that fails | No tabs, Export is disabled and the status shows the error |
 | Run a second query after choosing the CSV tab | The CSV tab stays chosen when the new result has it |
 
+### RobinSPARQL: SPARQL Results XML and JSON (#53) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Run `SELECT * WHERE { ?s ?p ?o } LIMIT 5` against Fuseki, then Oxigraph | Tabs Grid, Text, CSV, HTML, SPARQL XML and SPARQL JSON |
+| Click SPARQL XML | A `<sparql>` document with `<uri>`, `<literal>` (with `datatype` or `xml:lang` where the data has them) and `<bnode>` bindings, coloured as XML |
+| Click SPARQL JSON | A document with `head.vars` and `results.bindings`, each value with `type`, `value`, and `datatype` or `xml:lang` where present |
+| With SPARQL XML showing press Export… | A save dialog suggests `result.srx`; the file holds the XML. SPARQL JSON suggests `result.srj` |
+| Run `ASK { ?s ?p ?o }` | Tabs Text, SPARQL XML and SPARQL JSON; the XML holds `<boolean>true</boolean>` |
+
 ### RobinSPARQL: comment and completion (#124)
 
 | Step | Expected result |

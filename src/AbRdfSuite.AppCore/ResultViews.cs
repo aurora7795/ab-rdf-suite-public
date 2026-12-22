@@ -36,13 +36,21 @@ public sealed record ResultView(string Name, string Extension, string? Highlight
     /// <summary>Gets the N-Triples view of a graph.</summary>
     public static ResultView NTriples { get; } = new("N-Triples", "nt", "NTriples");
 
+    /// <summary>Gets the SPARQL Results XML view of a SELECT or ASK result.</summary>
+    public static ResultView SparqlXml { get; } = new("SPARQL XML", "srx", "RdfXml");
+
+    /// <summary>Gets the SPARQL Results JSON view of a SELECT or ASK result.</summary>
+    public static ResultView SparqlJson { get; } = new("SPARQL JSON", "srj", "RdfJson");
+
     /// <summary>Gets the views that fit a result, in tab order; the first is the one to show first.</summary>
     /// <param name="result">The result.</param>
     /// <returns>The views; empty for an update or an error.</returns>
     public static IReadOnlyList<ResultView> For(WorkbenchResult? result) => result?.Kind switch
     {
+        WorkbenchResultKind.Table when result.ResultSet is not null => [Grid, Text, Csv, Html, SparqlXml, SparqlJson],
         WorkbenchResultKind.Table => [Grid, Text, Csv, Html],
         WorkbenchResultKind.Graph => [Grid, Turtle, RdfXml, RdfJson, NTriples, Html],
+        WorkbenchResultKind.Boolean when result.ResultSet is not null => [Text, SparqlXml, SparqlJson],
         WorkbenchResultKind.Boolean => [Text],
         _ => [],
     };
@@ -56,6 +64,11 @@ public sealed record ResultView(string Name, string Extension, string? Highlight
         if (!For(result).Contains(this))
         {
             return string.Empty;
+        }
+
+        if (this == SparqlXml || this == SparqlJson)
+        {
+            return WriteResultSet(result.ResultSet!, this);
         }
 
         if (result.Kind == WorkbenchResultKind.Boolean)
@@ -79,6 +92,14 @@ public sealed record ResultView(string Name, string Extension, string? Highlight
         }
 
         return WriteGraph(result.Graph!, this);
+    }
+
+    private static string WriteResultSet(VDS.RDF.Query.SparqlResultSet set, ResultView view)
+    {
+        ISparqlResultsWriter writer = view == SparqlXml ? new SparqlXmlWriter() : new SparqlJsonWriter();
+        using var text = new System.IO.StringWriter(System.Globalization.CultureInfo.InvariantCulture);
+        writer.Save(set, text);
+        return text.ToString();
     }
 
     private static string WriteGraph(IGraph graph, ResultView view)
