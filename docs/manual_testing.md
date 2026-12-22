@@ -534,3 +534,10 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | --- | --- |
 | Open Search before running | The right side says No results yet and what to do; after Search the network appears |
 | Open Reports before running | The right side says No report yet and what to do |
+
+### Colour on the Types page — pending
+
+| Step | Expected result |
+| --- | --- |
+| Select an entity type on the Types page and click a colour. | Canvas, Search and Reports use the new colour for that type. |
+| Click Use the default colour. | The type goes back to its automatic colour. |

@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The Types page can set the colour of an entity type, as the Canvas list already could.
 - Query parameters in scripts: a search or `CREATE ENTITY` named with `QUERYAS %p` keeps its rows, and a later statement that uses `%p.column` (or `%p.UID`; use `SELECT *` to get the UID) runs once per row. Several aliases are joined row by row (an alias with one row serves every row); a search with no rows skips the statement and says so; aliases last until the transaction ends (outside a transaction, until the script ends); one statement runs at most 1,000 times (`AriadneSession.MaxParameterRows`). Unknown aliases and columns are left as written, so the store answers as before (#30).
 Empty states on Search and Reports: before the first run the result area says what to do instead of staying blank.
 Choose a colour for an entity type: pick one of the eight palette colours in the Canvas type list; it shows on the canvas, swatches, Search, Reports and the SVG export, is kept between runs and can be reset (#99).
