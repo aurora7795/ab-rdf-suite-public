@@ -117,9 +117,11 @@ public sealed partial class MainWindow : Window
             }
         };
         ActualThemeVariantChanged += (_, _) => ApplyHighlightingTheme();
+        Opened += (_, _) => ApplyHighlightingTheme();
 
         ProfileBox.SelectionChanged += (_, _) =>
         {
+            UpdateChip();
             if (!showingTab && ProfileBox.SelectedItem is ConnectionProfile selected && selected != model.Profile)
             {
                 model.Profile = selected;
@@ -510,8 +512,27 @@ public sealed partial class MainWindow : Window
 
     private void ApplyHighlightingTheme()
     {
+        var dark = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        foreach (var name in SyntaxNames)
+        {
+            // Rule sets are shared between definitions, so every definition is adjusted, not only the one on screen.
+            if (HighlightingManager.Instance.GetDefinition(name) is { } definition)
+            {
+                HighlightingTheme.Apply(definition, dark);
+            }
+        }
+
         ApplyHighlightingTheme(Editor);
         ApplyHighlightingTheme(ResultText);
+    }
+
+    private void UpdateChip()
+    {
+        if (ProfileBox.SelectedItem is ConnectionProfile profile)
+        {
+            ChipName.Text = profile.Name;
+            ChipDetail.Text = ShellViewModel.DisplayEndpoint(profile.QueryEndpoint.IsFile ? profile.QueryEndpoint.LocalPath : profile.QueryEndpoint.AbsoluteUri);
+        }
     }
 
     private void ApplyHighlightingTheme(AvaloniaEdit.TextEditor editor)
@@ -519,12 +540,18 @@ public sealed partial class MainWindow : Window
         if (editor.SyntaxHighlighting is { } definition)
         {
             HighlightingTheme.Apply(definition, ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
+            if (this.TryFindResource("UiAccent", ActualThemeVariant, out var accent) && accent is Avalonia.Media.IBrush brush)
+            {
+                editor.TextArea.TextView.LinkTextForegroundBrush = brush;
+            }
+
             editor.TextArea.TextView.Redraw();
         }
     }
 
     private void ShowProfile(ConnectionProfile profile)
     {
+        UpdateChip();
         NameBox.Text = profile.Name;
         EndpointBox.Text = profile.QueryEndpoint.AbsoluteUri;
         UpdateEndpointBox.Text = profile.UpdateEndpoint?.AbsoluteUri;

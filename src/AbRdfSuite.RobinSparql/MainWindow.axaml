@@ -1,64 +1,133 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ae="using:AvaloniaEdit"
+        xmlns:ui="using:AbRdfSuite.Ui"
+        xmlns:local="using:AbRdfSuite.RobinSparql"
         x:Class="AbRdfSuite.RobinSparql.MainWindow"
         Title="RobinSPARQL" Width="1100" Height="760">
-  <DockPanel Margin="8">
-    <DockPanel DockPanel.Dock="Left" Width="190" Margin="0,0,8,0">
-      <TextBlock DockPanel.Dock="Top" Text="Connections" FontWeight="SemiBold" Margin="0,0,0,4" />
-      <Button x:Name="NewEditorButton" DockPanel.Dock="Bottom" Margin="0,6,0,0" HorizontalAlignment="Stretch" Content="New editor" />
-      <ListBox x:Name="ConnectionList" />
+  <DockPanel>
+    <!-- Top bar: the product name, the connection this tab uses (click to edit it) and history. -->
+    <Border x:Name="TopBar" DockPanel.Dock="Top" Height="{DynamicResource UiToolbarHeight}" Background="{DynamicResource UiBg1}"
+            BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,0,0,1">
+      <DockPanel Margin="12,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <Button x:Name="HistoryButton" Classes="ghost" ToolTip.Tip="Show the history of runs">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconHistory}" /><TextBlock Text="History" /></StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="RobinSPARQL" FontSize="{DynamicResource UiFontSizeTitle}" FontWeight="Bold" VerticalAlignment="Center" />
+          <ToggleButton x:Name="ConnectionToggle" Classes="chip" ToolTip.Tip="Edit the connection">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource UiSuccess}" VerticalAlignment="Center" />
+              <TextBlock x:Name="ChipName" FontWeight="SemiBold" />
+              <TextBlock x:Name="ChipDetail" Foreground="{DynamicResource UiText2}" />
+              <TextBlock Text="Edit" Foreground="{DynamicResource UiAccent}" />
+            </StackPanel>
+          </ToggleButton>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Status bar: what just happened. -->
+    <Border x:Name="StatusBar" DockPanel.Dock="Bottom" Height="{DynamicResource UiStatusBarHeight}" Background="{DynamicResource UiBg1}"
+            BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,1,0,0">
+      <TextBlock x:Name="StatusText" Margin="12,0" FontSize="{DynamicResource UiFontSizeCaption}" Foreground="{DynamicResource UiText2}"
+                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </Border>
+
+    <!-- Saved connections. -->
+    <Border DockPanel.Dock="Left" Width="190" Background="{DynamicResource UiBg1}" BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="8">
+        <TextBlock DockPanel.Dock="Top" Classes="panel-header" Text="Connections" Margin="4,2,0,8" />
+        <Button x:Name="NewEditorButton" Classes="primary" DockPanel.Dock="Bottom" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconPlus}" /><TextBlock Text="New editor" /></StackPanel>
+        </Button>
+        <ListBox x:Name="ConnectionList" />
+      </DockPanel>
+    </Border>
+
+    <DockPanel Margin="12,8,12,8">
+      <TabStrip x:Name="TabHeaders" DockPanel.Dock="Top" />
+
+      <!-- The connection form, shown from the chip. -->
+      <Border x:Name="ConnectionPanel" DockPanel.Dock="Top" Margin="0,8,0,0" Padding="12" CornerRadius="8" Background="{DynamicResource UiBg1}"
+              BorderBrush="{DynamicResource UiBorder}" BorderThickness="1" IsVisible="{Binding #ConnectionToggle.IsChecked}">
+        <StackPanel Spacing="6">
+          <DockPanel>
+            <TextBlock Classes="field-label" Text="This tab uses" VerticalAlignment="Center" Width="90" />
+            <Button x:Name="DeleteButton" Classes="ghost danger" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Delete" />
+            <Button x:Name="SaveButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Save as" />
+            <TextBox x:Name="NameBox" DockPanel.Dock="Right" Width="160" Margin="6,0,0,0" PlaceholderText="Name" />
+            <ComboBox x:Name="ProfileBox" HorizontalAlignment="Stretch" />
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Classes="field-label" Text="Query" VerticalAlignment="Center" Width="90" />
+            <TextBox x:Name="EndpointBox" PlaceholderText="SPARQL query endpoint, for example http://localhost:3030/ds/sparql" />
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Classes="field-label" Text="Update" VerticalAlignment="Center" Width="90" />
+            <TextBox x:Name="UpdateEndpointBox" PlaceholderText="SPARQL update endpoint (blank: same as query)" />
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Classes="field-label" Text="Sign in" VerticalAlignment="Center" Width="90" />
+            <TextBox x:Name="UserBox" DockPanel.Dock="Left" Width="200" PlaceholderText="User name (optional)" />
+            <TextBox x:Name="PasswordBox" Margin="6,0,0,0" PasswordChar="●" PlaceholderText="Password (kept in the credential store, never in the connections file)" />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Editor toolbar: Run is the one accent button. -->
+      <Border DockPanel.Dock="Top" Margin="0,8,0,8">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+            <Button x:Name="CancelButton" Classes="ghost" IsEnabled="False">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconStop}" /><TextBlock Text="Cancel" /></StackPanel>
+            </Button>
+            <Button x:Name="RunButton" Classes="primary">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconPlay}" /><TextBlock Text="Run" /></StackPanel>
+            </Button>
+          </StackPanel>
+          <WrapPanel Classes="group">
+            <ComboBox x:Name="SyntaxBox" Width="190" ToolTip.Tip="The language of the editor text">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding ., Converter={x:Static local:SyntaxLabels.Label}}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <ComboBox x:Name="HistoryBox" Width="240" PlaceholderText="Earlier queries" />
+            <Border Classes="sep" />
+            <Button x:Name="OpenFileButton" Classes="ghost" ToolTip.Tip="Open a query file in the editor"><ui:Icon Data="{DynamicResource IconOpen}" /></Button>
+            <Button x:Name="SaveFileButton" Classes="ghost" ToolTip.Tip="Save the editor text to a file"><ui:Icon Data="{DynamicResource IconSave}" /></Button>
+            <Border Classes="sep" />
+            <Button x:Name="CommentButton" Classes="ghost" Content="Comment" ToolTip.Tip="Comment the selected lines (Ctrl+/)" />
+            <Button x:Name="UncommentButton" Classes="ghost" Content="Uncomment" ToolTip.Tip="Uncomment the selected lines" />
+          </WrapPanel>
+        </DockPanel>
+      </Border>
+
+      <Grid RowDefinitions="*,6,*">
+        <ae:TextEditor x:Name="Editor" Grid.Row="0" FontFamily="{DynamicResource UiMonoFont}" ShowLineNumbers="True" />
+        <GridSplitter Grid.Row="1" Background="Transparent" />
+        <DockPanel Grid.Row="2">
+          <DockPanel DockPanel.Dock="Top">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button x:Name="CopyCsvButton" Classes="ghost" IsEnabled="False" ToolTip.Tip="Copy the grid as CSV">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconCopy}" /><TextBlock Text="Copy as CSV" /></StackPanel>
+              </Button>
+              <Button x:Name="ExportButton" Classes="ghost" IsEnabled="False" ToolTip.Tip="Export the results to a file">
+                <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconExport}" /><TextBlock Text="Export…" /></StackPanel>
+              </Button>
+            </StackPanel>
+            <TabStrip x:Name="ResultTabs" />
+          </DockPanel>
+          <Panel>
+            <DataGrid x:Name="ResultsGrid" IsReadOnly="True" AutoGenerateColumns="False" />
+            <ae:TextEditor x:Name="ResultText" IsVisible="False" IsReadOnly="True" FontFamily="{DynamicResource UiMonoFont}" ShowLineNumbers="False" />
+          </Panel>
+        </DockPanel>
+      </Grid>
     </DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
-      <TabStrip x:Name="TabHeaders" />
-      <DockPanel>
-        <TextBlock Text="This tab uses" VerticalAlignment="Center" Width="80" />
-        <Button x:Name="DeleteButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Delete" />
-        <Button x:Name="SaveButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Save as" />
-        <TextBox x:Name="NameBox" DockPanel.Dock="Right" Width="160" Margin="6,0,0,0" PlaceholderText="Name" />
-        <ComboBox x:Name="ProfileBox" HorizontalAlignment="Stretch" />
-      </DockPanel>
-      <DockPanel>
-        <TextBlock Text="Query" VerticalAlignment="Center" Width="80" />
-        <TextBox x:Name="EndpointBox" PlaceholderText="SPARQL query endpoint, for example http://localhost:3030/ds/sparql" />
-      </DockPanel>
-      <DockPanel>
-        <TextBlock Text="Update" VerticalAlignment="Center" Width="80" />
-        <TextBox x:Name="UpdateEndpointBox" PlaceholderText="SPARQL update endpoint (blank: same as query)" />
-      </DockPanel>
-      <DockPanel>
-        <TextBlock Text="Sign in" VerticalAlignment="Center" Width="80" />
-        <TextBox x:Name="UserBox" DockPanel.Dock="Left" Width="200" PlaceholderText="User name (optional)" />
-        <TextBox x:Name="PasswordBox" Margin="6,0,0,0" PasswordChar="●" PlaceholderText="Password (kept in the credential store, never in the connections file)" />
-      </DockPanel>
-      <DockPanel>
-        <TextBlock Text="Syntax" VerticalAlignment="Center" Width="80" />
-        <Button x:Name="UncommentButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Uncomment" ToolTip.Tip="Uncomment the selected lines" />
-        <Button x:Name="CommentButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Comment" ToolTip.Tip="Comment the selected lines (Ctrl+/)" />
-        <Button x:Name="RunButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Run" />
-        <Button x:Name="CancelButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Cancel" IsEnabled="False" />
-        <Button x:Name="SaveFileButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Save…" ToolTip.Tip="Save the editor text to a file" />
-        <Button x:Name="OpenFileButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Open…" ToolTip.Tip="Open a query file in the editor" />
-        <Button x:Name="HistoryButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="History…" />
-        <ComboBox x:Name="HistoryBox" DockPanel.Dock="Right" Width="260" Margin="6,0,0,0" PlaceholderText="History" />
-        <ComboBox x:Name="SyntaxBox" Width="200" />
-      </DockPanel>
-    </StackPanel>
-    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-      <Button x:Name="ExportButton" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Export…" IsEnabled="False" />
-      <Button x:Name="CopyCsvButton" DockPanel.Dock="Right" Content="Copy as CSV" IsEnabled="False" />
-      <TextBlock x:Name="StatusText" VerticalAlignment="Center" />
-    </DockPanel>
-    <Grid RowDefinitions="*,6,*">
-      <ae:TextEditor x:Name="Editor" Grid.Row="0" FontFamily="Menlo,Consolas,monospace" ShowLineNumbers="True" />
-      <GridSplitter Grid.Row="1" />
-      <DockPanel Grid.Row="2">
-        <TabStrip x:Name="ResultTabs" DockPanel.Dock="Top" />
-        <Panel>
-          <DataGrid x:Name="ResultsGrid" IsReadOnly="True" AutoGenerateColumns="False" />
-          <ae:TextEditor x:Name="ResultText" IsVisible="False" IsReadOnly="True" FontFamily="Menlo,Consolas,monospace" ShowLineNumbers="False" />
-        </Panel>
-      </DockPanel>
-    </Grid>
   </DockPanel>
 </Window>
