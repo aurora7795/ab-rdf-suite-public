@@ -310,6 +310,67 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task Dragging_from_one_box_to_another_in_link_mode_links_them() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var (view, model, window) = await OpenAsync(store);
+        model.SelectedType = model.Palette.Single(t => t.Name == "Person");
+        await view.AddEntityAsync(Fill(("name", "Ann")), 100, 100);
+        model.SelectedType = model.Palette.Single(t => t.Name == "Company");
+        await view.AddEntityAsync(Fill(("name", "Acme")), 400, 100);
+        view.DialogRunner = ChooseFirst();
+        view.FindControl<ToggleButton>("LinkModeButton")!.IsChecked = true;
+        window.UpdateLayout();
+        Avalonia.Point At(double x, double y) => Avalonia.VisualExtensions.TranslatePoint(view.Drawing, new Avalonia.Point(x, y), window)!.Value;
+        var ann = model.Nodes.Single(n => n.Label == "Ann");
+        var acme = model.Nodes.Single(n => n.Label == "Acme");
+
+        window.MouseDown(At(ann.X, ann.Y), Avalonia.Input.MouseButton.Left);
+        window.MouseMove(At(250, 100));
+        Assert.Single(view.Drawing.Children.OfType<Line>(), l => l.StrokeDashArray is { Count: > 0 });
+        window.MouseMove(At(acme.X, acme.Y));
+        window.MouseUp(At(acme.X, acme.Y), Avalonia.Input.MouseButton.Left);
+        await Task.Delay(100);
+
+        Assert.Single(model.Edges);
+        Assert.Equal((ann.Id, acme.Id), (model.Edges[0].FromId, model.Edges[0].ToId));
+        Assert.Equal(100, ann.X, 1);
+    });
+
+    [Fact]
+    public Task Ctrl_with_the_wheel_zooms_the_canvas_within_limits_and_the_button_resets_it() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var (view, _, window) = await OpenAsync(store);
+        window.UpdateLayout();
+        var scroller = view.FindControl<ScrollViewer>("Scroller")!;
+        var point = new Avalonia.Point(300, 200);
+        Assert.Equal(1, view.Zoom);
+
+        window.MouseWheel(point, new Avalonia.Vector(0, 1), Avalonia.Input.RawInputModifiers.None);
+        Assert.Equal(1, view.Zoom);
+
+        window.MouseWheel(point, new Avalonia.Vector(0, 1), Avalonia.Input.RawInputModifiers.Control);
+        Assert.True(view.Zoom > 1);
+        for (var i = 0; i < 40; i++)
+        {
+            window.MouseWheel(point, new Avalonia.Vector(0, 1), Avalonia.Input.RawInputModifiers.Control);
+        }
+
+        Assert.Equal(4, view.Zoom, 6);
+        for (var i = 0; i < 80; i++)
+        {
+            window.MouseWheel(point, new Avalonia.Vector(0, -1), Avalonia.Input.RawInputModifiers.Control);
+        }
+
+        Assert.Equal(0.25, view.Zoom, 6);
+        view.FindControl<Button>("ZoomResetButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(1, view.Zoom);
+        Assert.Equal("100%", view.FindControl<Button>("ZoomResetButton")!.Content);
+        Assert.NotNull(scroller);
+    });
+
+    [Fact]
     public Task A_view_is_saved_and_reopened_from_the_recent_list() => ui.Run(async () =>
     {
         var folder = IoPath.Combine(IoPath.GetTempPath(), "abrdf-view-" + Guid.NewGuid().ToString("N"));
