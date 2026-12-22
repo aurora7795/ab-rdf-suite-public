@@ -275,4 +275,68 @@ public sealed class SearchAndReportTests : IDisposable
         Assert.Empty(builder.Links);
         Assert.False(builder.RemoveSelected());
     }
+
+    [Fact]
+    public async Task A_table_search_returns_the_rows_the_eql_console_returns_for_the_same_statement()
+    {
+        await SeedAsync();
+        var builder = Builder();
+        await builder.RefreshAsync();
+        builder.IsTable = true;
+        var person = builder.AddEntity();
+        person.EntityType = "Person";
+        person.AddCondition().Attribute = "age";
+        person.Conditions[0].Comparison = ">";
+        person.Conditions[0].Value = "18";
+
+        Assert.True(await builder.SearchAsync(), builder.Status);
+
+        Assert.Equal("SELECT * FROM Person WHERE age > 18;", builder.Eql);
+        Assert.Equal("1 row(s) found.", builder.Status);
+        var expected = (await new EqlConsole(store, Ns).RunAsync(builder.Eql)).Single();
+        Assert.Equal(expected.Columns, builder.Table!.Columns);
+        Assert.Equal(expected.Rows.Select(r => string.Join('|', r)), builder.Table.Rows.Select(r => string.Join('|', r)));
+        Assert.Contains("Ann", builder.Table.Rows.Single());
+    }
+
+    [Fact]
+    public async Task A_table_search_needs_one_named_entity_and_no_links_and_reports_what_is_wrong()
+    {
+        await SeedAsync();
+        var builder = Builder();
+        builder.IsTable = true;
+        Assert.False(await builder.SearchAsync());
+        Assert.StartsWith("Error: ", builder.Status, StringComparison.Ordinal);
+
+        var person = builder.AddEntity();
+        person.EntityType = "*";
+        Assert.Null(builder.ToTableEql());
+        person.EntityType = "Person";
+        person.AddCondition().Attribute = "name";
+        person.Conditions[0].Value = "O'Neil";
+        Assert.Null(builder.ToTableEql());
+        person.Conditions[0].Value = "Ann";
+        Assert.Equal("SELECT * FROM Person WHERE name = 'Ann';", builder.ToTableEql());
+        builder.AddEntity().EntityType = "Company";
+        Assert.Null(builder.ToTableEql());
+    }
+
+    [Fact]
+    public async Task Chosen_table_rows_go_onto_the_canvas()
+    {
+        var canvas = await SeedAsync();
+        canvas.Clear();
+        var builder = Builder(canvas.AddNetworksAsync);
+        builder.IsTable = true;
+        builder.AddEntity().EntityType = "Person";
+        Assert.False(await builder.AddRowsToCanvasAsync([]));
+        Assert.True(await builder.SearchAsync(), builder.Status);
+        Assert.Equal(2, builder.Table!.Rows.Count);
+
+        Assert.False(await builder.AddRowsToCanvasAsync([]));
+        var ann = builder.Table.Rows.Single(r => r.Contains("Ann"));
+        Assert.True(await builder.AddRowsToCanvasAsync([ann]), builder.Status);
+
+        Assert.Equal(["Ann"], canvas.Nodes.Select(n => n.Label));
+    }
 }

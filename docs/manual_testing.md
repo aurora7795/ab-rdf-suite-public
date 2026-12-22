@@ -377,3 +377,13 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Press Properties | The properties pane disappears in the same way |
 | Press either button again | The pane returns at the width it had, including after you dragged its splitter |
 | Resize the window with a pane hidden | The canvas fills the free space |
+
+### Morse: table search (#51)
+
+| Step | Expected result |
+| --- | --- |
+| On the Search tab press Table, add one entity box of a type with data and one condition, then Search | A grid lists the matching entities with a column for each attribute; the EQL box shows `SELECT * FROM <type> WHERE …`; the status counts rows |
+| Paste that EQL into the EQL tab and run it | The same rows |
+| Select two rows (Shift or Cmd/Ctrl click) and press Add to canvas | The two entities appear on the Canvas |
+| Add a second entity box or a link and Search | The status explains that a table search needs one entity box and no links |
+| Press Table again | The networks view comes back |
