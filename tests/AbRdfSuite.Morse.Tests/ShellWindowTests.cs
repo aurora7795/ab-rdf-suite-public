@@ -101,7 +101,8 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
 
         Assert.True(window.FindControl<DockPanel>("ShellPanel")!.IsVisible);
         Assert.False(window.FindControl<Grid>("ManagerPanel")!.IsVisible);
-        Assert.Equal("Local Fuseki", window.FindControl<TextBlock>("ConnectedName")!.Text);
+        window.UpdateLayout();
+        Assert.Equal("Local Fuseki", Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextBlock>().Single(t => t.Name == "ConnectedName").Text);
 
         Click(window, "DisconnectButton");
 
@@ -138,6 +139,54 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
         Assert.True(string.IsNullOrEmpty(password.Text));
         return Task.CompletedTask;
     });
+
+    [Fact]
+    public Task A_failed_connection_shows_in_the_log_where_it_can_be_filtered_and_copied() => ui.Run(() =>
+    {
+        using var handler = new Handler(HttpStatusCode.ServiceUnavailable);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        Click(window, "SaveButton");
+        Click(window, "ConnectButton");
+
+        var log = window.Model.Log;
+        Assert.Contains(log.Entries, e => e.Level == AbRdfSuite.AppCore.LogLevel.Error && e.Message.StartsWith("Failed:", StringComparison.Ordinal));
+        Assert.Equal("1 error", window.FindControl<TextBlock>("ErrorCountText")!.Text);
+        Assert.True(window.FindControl<Expander>("LogPanel")!.IsExpanded);
+        var list = window.FindControl<ListBox>("LogList")!;
+        Assert.True(list.ItemCount >= 2);
+
+        window.FindControl<CheckBox>("ErrorsOnlyBox")!.IsChecked = true;
+        Assert.Equal(1, list.ItemCount);
+        Assert.Contains("[Shell] Failed:", log.ToText(), StringComparison.Ordinal);
+
+        Click(window, "ClearLogButton");
+        Assert.Equal(0, list.ItemCount);
+        Assert.Equal(string.Empty, window.FindControl<TextBlock>("ErrorCountText")!.Text);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task The_settings_dialog_changes_the_theme_and_the_font_size_of_the_window() => ui.Run(async () =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        var dialog = new SettingsDialog(window.Model.Settings);
+        Assert.Equal("System", Named<ComboBox>(dialog, "ThemeBox").SelectedItem);
+        Assert.Equal(14, Named<NumericUpDown>(dialog, "FontSizeBox").Value);
+
+        window.Model.ApplySettings(new AbRdfSuite.AppCore.AppSettings("http://example.org/ont#", "Dark", 20, 50));
+        Assert.Equal(20, window.FontSize);
+        Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Avalonia.Application.Current!.RequestedThemeVariant);
+        window.Model.ApplySettings(new AbRdfSuite.AppCore.AppSettings(string.Empty, "System", 14, 100));
+        Assert.Equal(Avalonia.Styling.ThemeVariant.Default, Avalonia.Application.Current.RequestedThemeVariant);
+        await Task.CompletedTask;
+    });
+
+    private static T Named<T>(Control root, string name)
+        where T : Control =>
+        Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<T>().Single(c => c.Name == name);
 
     private sealed class Handler(HttpStatusCode status) : HttpMessageHandler
     {

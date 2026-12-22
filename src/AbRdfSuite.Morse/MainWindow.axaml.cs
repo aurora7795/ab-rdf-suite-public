@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using AbRdfSuite.AppCore;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using IoPath = System.IO.Path;
 
@@ -14,7 +15,7 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
-        : this(new ChainedCredentialStore(new EnvironmentCredentialStore(), new InMemoryCredentialStore()), null, new WorkspaceStore(WorkspaceStore.DefaultPath()))
+        : this(new ChainedCredentialStore(new EnvironmentCredentialStore(), new InMemoryCredentialStore()), null, new WorkspaceStore(WorkspaceStore.DefaultPath()), new SettingsStore(SettingsStore.DefaultPath()), new LayoutStore(LayoutStore.DefaultPath()))
     {
     }
 
@@ -22,10 +23,12 @@ public sealed partial class MainWindow : Window
     /// <param name="credentials">Where passwords are kept.</param>
     /// <param name="handler">An HTTP handler for the connections, or <see langword="null"/> for the real network.</param>
     /// <param name="store">Where profiles are kept, or <see langword="null"/> for memory only.</param>
-    internal MainWindow(ICredentialStore credentials, HttpMessageHandler? handler, WorkspaceStore? store)
+    /// <param name="settingsStore">Where settings are kept, or <see langword="null"/> for memory only.</param>
+    /// <param name="layoutStore">Where the open tabs are kept, or <see langword="null"/> to keep none.</param>
+    internal MainWindow(ICredentialStore credentials, HttpMessageHandler? handler, WorkspaceStore? store, SettingsStore? settingsStore = null, LayoutStore? layoutStore = null)
     {
         InitializeComponent();
-        model = new ShellViewModel(credentials, new ConnectionFactory(credentials, handler), store);
+        model = new ShellViewModel(credentials, new ConnectionFactory(credentials, handler), store, settingsStore, layoutStore);
         DataContext = model;
 
         NewButton.Click += (_, _) => model.New();
@@ -53,7 +56,127 @@ public sealed partial class MainWindow : Window
             }
         };
         DisconnectButton.Click += (_, _) => model.Disconnect();
+        SettingsButton.Click += async (_, _) => await EditSettingsAsync();
+        ManagerSettingsButton.Click += async (_, _) => await EditSettingsAsync();
+        FontSize = model.Settings.FontSize;
+        if (model.Settings.Theme != "System")
+        {
+            ApplySettings();
+        }
+
+        model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ShellViewModel.Settings))
+            {
+                ApplySettings();
+            }
+        };
+        UpdateErrorCount();
+        model.Log.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ActivityLog.ErrorCount))
+            {
+                UpdateErrorCount();
+            }
+        };
+        model.Log.Visible.CollectionChanged += (_, _) =>
+        {
+            if (model.Log.Visible.Count > 0)
+            {
+                LogList.ScrollIntoView(model.Log.Visible[^1]);
+            }
+        };
+        ClearLogButton.Click += (_, _) => model.Log.Clear();
+        CopyLogButton.Click += async (_, _) =>
+        {
+            var lines = LogList.SelectedItems?.OfType<LogEntry>().Select(e => e.Line).ToList() ?? [];
+            var text = lines.Count > 0 ? string.Join(Environment.NewLine, lines) : model.Log.ToText();
+            if (Clipboard is { } clipboard)
+            {
+                await clipboard.SetTextAsync(text);
+            }
+        };
         Closed += (_, _) => model.Dispose();
+    }
+
+    private static DocumentTab? TabOf(object? sender) => (sender as Control)?.DataContext as DocumentTab
+        ?? ((sender as Control)?.Tag as DocumentTab)
+        ?? ((sender as MenuItem)?.Parent as ContextMenu)?.PlacementTarget?.DataContext as DocumentTab;
+
+    private void OnCloseTab(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (TabOf(sender) is { } tab)
+        {
+            model.CloseDocument(tab);
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnMoveLeft(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (TabOf(sender) is { } tab)
+        {
+            model.MoveDocument(tab, -1);
+        }
+    }
+
+    private void OnMoveRight(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (TabOf(sender) is { } tab)
+        {
+            model.MoveDocument(tab, 1);
+        }
+    }
+
+    private void OnTabHeaderReleased(object? sender, Avalonia.Input.PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Middle && TabOf(sender) is { } tab)
+        {
+            model.CloseDocument(tab);
+        }
+    }
+
+    private void OnNewDocument(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string kind } && Enum.TryParse<DocumentKind>(kind, out var parsed))
+        {
+            model.OpenDocument(parsed);
+        }
+    }
+
+    /// <summary>Opens the settings dialog and applies what is chosen.</summary>
+    /// <returns>A task that completes when the dialog closes.</returns>
+    internal async Task EditSettingsAsync()
+    {
+        if (await new SettingsDialog(model.Settings).ShowDialog<AppSettings?>(this) is { } chosen)
+        {
+            model.ApplySettings(chosen);
+        }
+    }
+
+    private void ApplySettings()
+    {
+        FontSize = model.Settings.FontSize;
+        if (Avalonia.Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = model.Settings.Theme switch
+            {
+                "Light" => Avalonia.Styling.ThemeVariant.Light,
+                "Dark" => Avalonia.Styling.ThemeVariant.Dark,
+                _ => Avalonia.Styling.ThemeVariant.Default,
+            };
+        }
+    }
+
+    private void UpdateErrorCount()
+    {
+        var errors = model.Log.ErrorCount;
+        ErrorCountText.Text = errors == 0 ? string.Empty : errors + (errors == 1 ? " error" : " errors");
+        if (errors > 0)
+        {
+            LogPanel.IsExpanded = true;
+        }
     }
 
     /// <summary>Gets the view-model, so tests can drive the window.</summary>

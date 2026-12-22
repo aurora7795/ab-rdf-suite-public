@@ -58,8 +58,6 @@ public static class ViewFile
 /// <summary>A short list of files opened or saved recently, newest first, kept in a JSON file.</summary>
 public sealed class RecentFiles
 {
-    private const int Limit = 10;
-
     private readonly string path;
     private readonly List<string> items;
 
@@ -76,6 +74,9 @@ public sealed class RecentFiles
     /// <returns>The list.</returns>
     public static RecentFiles Default() =>
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AbRdfSuite", "recent-views.json"));
+
+    /// <summary>Gets or sets how many files are kept.</summary>
+    public int Limit { get; set; } = 10;
 
     /// <summary>Gets the files, newest first, leaving out ones that no longer exist.</summary>
     public IReadOnlyList<string> Items => [.. items.Where(File.Exists)];

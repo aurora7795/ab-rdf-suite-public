@@ -44,11 +44,11 @@ public sealed class ScreenshotTests(HeadlessFixture ui)
                 await window.Model.ConnectAsync();
                 var tabs = window.FindControl<TabControl>("Tabs")!;
                 var index = 1;
-                foreach (var tab in tabs.Items.Cast<TabItem>())
+                foreach (var tab in tabs.Items.Cast<DocumentTab>().ToList())
                 {
                     tabs.SelectedItem = tab;
                     await Task.Delay(150);
-                    if (tab.Header?.ToString() == "Search")
+                    if (tab.Title == "Search")
                     {
                         var search = window.Model.Search!;
                         var person = search.AddEntityAt("Person", 130, 90);
@@ -61,14 +61,14 @@ public sealed class ScreenshotTests(HeadlessFixture ui)
                         await Task.Delay(150);
                     }
 
-                    if (tab.Header?.ToString() == "Reports")
+                    if (tab.Title == "Reports")
                     {
                         window.Model.Canvas!.Select(window.Model.Canvas.Nodes.First(n => n.Label == "Nova Energy"));
                         await window.Model.Reports!.RunAsync(ReportKind.Owns);
                         await Task.Delay(150);
                     }
 
-                    window.CaptureRenderedFrame()?.Save(IoPath.Combine(target, $"{(dark ? "dark" : "light")}-{index++}-{tab.Header}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+                    window.CaptureRenderedFrame()?.Save(IoPath.Combine(target, $"{(dark ? "dark" : "light")}-{index++}-{tab.Title}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
                 }
 
                 window.Model.Disconnect();

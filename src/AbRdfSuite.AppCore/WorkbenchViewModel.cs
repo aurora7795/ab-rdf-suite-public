@@ -10,7 +10,7 @@ namespace AbRdfSuite.AppCore;
 /// </summary>
 public sealed class WorkbenchViewModel : ObservableObject
 {
-    private const int MaximumHistory = 100;
+    private int maximumHistory = 100;
     private const string DefaultSyntax = "SparqlQuery11";
 
     private readonly Func<ConnectionProfile, QueryWorkbench> workbenchFactory;
@@ -18,6 +18,14 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly TabsStore? tabsStore;
     private readonly ProfileList profileList;
     private int tabCounter;
+
+    /// <summary>Gets or sets how many statements are kept in the history.</summary>
+    public int HistorySize
+    {
+        get => maximumHistory;
+        set => maximumHistory = Math.Max(0, value);
+    }
+
     private EditorTabViewModel activeTab;
 
     /// <summary>Initializes a new instance of the <see cref="WorkbenchViewModel"/> class.</summary>
@@ -225,7 +233,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         History.Remove(text);
         History.Insert(0, text);
-        while (History.Count > MaximumHistory)
+        while (History.Count > maximumHistory)
         {
             History.RemoveAt(History.Count - 1);
         }
