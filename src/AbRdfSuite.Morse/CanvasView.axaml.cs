@@ -262,7 +262,7 @@ public sealed partial class CanvasView : UserControl
         {
             Title = "Open view",
             AllowMultiple = false,
-            FileTypeFilter = [ViewFileType],
+            FileTypeFilter = [OpenViewFileType, ViewFileType],
         });
         if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
         {
@@ -367,6 +367,8 @@ public sealed partial class CanvasView : UserControl
     }
 
     private static FilePickerFileType ViewFileType { get; } = new("Morse views") { Patterns = ["*.json"] };
+
+    private static FilePickerFileType OpenViewFileType { get; } = new("Morse views, including the first Morse's XML") { Patterns = ["*.json", "*.xml"] };
 
     private void ShowViewState()
     {
