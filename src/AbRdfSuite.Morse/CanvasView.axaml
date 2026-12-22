@@ -2,45 +2,58 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="using:AbRdfSuite.AppCore"
              xmlns:local="using:AbRdfSuite.Morse"
+             xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.CanvasView"
              x:DataType="core:EntityCanvasViewModel">
-  <Grid x:Name="Panes" RowDefinitions="Auto,*,Auto" ColumnDefinitions="200,6,*,6,230" Margin="8">
-    <WrapPanel Grid.ColumnSpan="5" Margin="0,0,0,6">
-      <Button x:Name="RefreshButton" Content="Refresh" Margin="0,0,6,0" />
-      <Button x:Name="AddButton" Content="Add entity" Margin="0,0,6,0" />
-      <ToggleButton x:Name="LinkModeButton" Content="Link mode" Margin="0,0,6,0" ToolTip.Tip="Drag from one entity to another to link them" />
-      <Button x:Name="EditButton" Content="Edit" Margin="0,0,6,0" />
-      <Button x:Name="ExpandButton" Content="Expand" Margin="0,0,6,0" />
-      <Button x:Name="DeleteButton" Content="Delete" Margin="0,0,6,0" />
-      <Button x:Name="LayoutButton" Content="Layout" Margin="0,0,6,0" />
-      <Button x:Name="ClearButton" Content="Clear canvas" Margin="0,0,16,0" />
-      <Button x:Name="OpenViewButton" Content="Open view…" Margin="0,0,6,0" />
-      <Button x:Name="SaveViewButton" Content="Save view" Margin="0,0,6,0" />
-      <Button x:Name="SaveViewAsButton" Content="Save view as…" Margin="0,0,6,0" />
-      <ComboBox x:Name="RecentBox" Width="220" PlaceholderText="Recent views" Margin="0,0,6,0">
-        <ComboBox.ItemTemplate>
-          <DataTemplate x:DataType="local:RecentView">
-            <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Path}" />
-          </DataTemplate>
-        </ComboBox.ItemTemplate>
-      </ComboBox>
-      <Button x:Name="ExportButton" Content="Export ▾" Margin="0,0,6,0">
-        <Button.Flyout>
-          <MenuFlyout>
-            <MenuItem x:Name="ExportPngItem" Header="Picture (PNG)…" />
-            <MenuItem x:Name="ExportSvgItem" Header="Picture (SVG)…" />
-            <MenuItem x:Name="ExportTriplesItem" Header="Statements (N-Triples or CSV)…" />
-          </MenuFlyout>
-        </Button.Flyout>
-      </Button>
-      <ToggleButton x:Name="TypesPaneButton" Content="Types" IsChecked="True" Margin="0,0,6,0" ToolTip.Tip="Show or hide the entity types pane" />
-      <ToggleButton x:Name="PropertiesPaneButton" Content="Properties" IsChecked="True" Margin="0,0,6,0" ToolTip.Tip="Show or hide the properties pane" />
-      <Button x:Name="ZoomResetButton" Content="100%" Margin="0,0,6,0" ToolTip.Tip="Ctrl or Cmd with the mouse wheel zooms; drag with the middle button to pan; press to reset" />
-      <TextBlock x:Name="ViewNameText" VerticalAlignment="Center" Opacity="0.7" />
-    </WrapPanel>
+  <Grid x:Name="Panes" RowDefinitions="Auto,*,Auto" ColumnDefinitions="200,6,*,6,230">
+    <ui:PageToolbar Grid.ColumnSpan="5">
+      <ui:PageToolbar.RightContent>
+        <StackPanel Classes="group">
+          <ComboBox x:Name="RecentBox" Width="150" PlaceholderText="Recent views">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="local:RecentView">
+                <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Path}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+            <Button x:Name="OpenViewButton" Classes="ghost" ToolTip.Tip="Open a saved view"><ui:Icon Data="{DynamicResource IconOpen}" /></Button>
+            <Button x:Name="SaveViewButton" Classes="ghost" ToolTip.Tip="Save the view"><ui:Icon Data="{DynamicResource IconSave}" /></Button>
+          <Button x:Name="SaveViewAsButton" Classes="ghost" ToolTip.Tip="Save the view under a new name"><ui:Icon Data="{DynamicResource IconCopy}" /></Button>
+          <Button x:Name="ExportButton" Classes="ghost">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconExport}" /><TextBlock Text="Export" /><ui:Icon Data="{DynamicResource IconChevronDown}" Width="12" Height="12" /></StackPanel>
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem x:Name="ExportPngItem" Header="Picture (PNG)…" />
+                <MenuItem x:Name="ExportSvgItem" Header="Picture (SVG)…" />
+                <MenuItem x:Name="ExportTriplesItem" Header="Statements (N-Triples or CSV)…" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Border Classes="sep" />
+          <ToggleButton x:Name="TypesPaneButton" Classes="ghost" Content="Types" IsChecked="True" ToolTip.Tip="Show or hide the entity types pane" />
+          <ToggleButton x:Name="PropertiesPaneButton" Classes="ghost" Content="Properties" IsChecked="True" ToolTip.Tip="Show or hide the properties pane" />
+          <Button x:Name="ZoomResetButton" Classes="ghost" Content="100%" ToolTip.Tip="Ctrl or Cmd with the mouse wheel zooms; drag with the middle button to pan; press to reset" />
+        </StackPanel>
+      </ui:PageToolbar.RightContent>
+      <WrapPanel Classes="group">
+            <Button x:Name="AddButton" Classes="primary">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconPlus}" /><TextBlock Text="Add entity" /></StackPanel>
+            </Button>
+            <ToggleButton x:Name="LinkModeButton" Classes="ghost" ToolTip.Tip="Drag from one entity to another to link them">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconLink}" /><TextBlock Text="Link mode" /></StackPanel>
+            </ToggleButton>
+            <Button x:Name="EditButton" Classes="ghost" ToolTip.Tip="Edit the selected entity or link"><ui:Icon Data="{DynamicResource IconEdit}" /></Button>
+            <Button x:Name="ExpandButton" Classes="ghost" ToolTip.Tip="Add the entities linked to the selection"><ui:Icon Data="{DynamicResource IconExpand}" /></Button>
+            <Button x:Name="DeleteButton" Classes="ghost danger" ToolTip.Tip="Delete the selection"><ui:Icon Data="{DynamicResource IconDelete}" /></Button>
+        <Border Classes="sep" />
+            <Button x:Name="RefreshButton" Classes="ghost" ToolTip.Tip="Refresh from the store"><ui:Icon Data="{DynamicResource IconRefresh}" /></Button>
+            <Button x:Name="LayoutButton" Classes="ghost" ToolTip.Tip="Arrange the boxes"><ui:Icon Data="{DynamicResource IconLayout}" /></Button>
+        <Button x:Name="ClearButton" Classes="ghost" Content="Clear" ToolTip.Tip="Remove everything from the canvas (the store is not changed)" />
+      </WrapPanel>
+    </ui:PageToolbar>
 
-    <DockPanel x:Name="TypesPane" Grid.Row="1" Grid.Column="0">
-      <TextBlock DockPanel.Dock="Top" Text="Entity types" FontWeight="SemiBold" Margin="0,0,0,4" />
+    <ui:PagePanel x:Name="TypesPane" Grid.Row="1" Grid.Column="0" Header="Entity types" Margin="8,8,0,8">
+     <DockPanel>
       <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
         <Button x:Name="SetImageButton" Content="Set image…" HorizontalAlignment="Stretch" />
         <Button x:Name="ClearImageButton" Content="Remove image" HorizontalAlignment="Stretch" />
@@ -58,29 +71,34 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
-    </DockPanel>
-    <GridSplitter x:Name="TypesSplitter" Grid.Row="1" Grid.Column="1" />
+     </DockPanel>
+    </ui:PagePanel>
+    <GridSplitter x:Name="TypesSplitter" Grid.Row="1" Grid.Column="1" Background="Transparent" />
 
-    <ScrollViewer x:Name="Scroller" Grid.Row="1" Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#10808080">
+    <ScrollViewer x:Name="Scroller" Grid.Row="1" Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource UiBg0}" Margin="0">
       <Grid>
         <LayoutTransformControl x:Name="ZoomHost" HorizontalAlignment="Left" VerticalAlignment="Top">
           <Canvas x:Name="Surface" Focusable="True" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Top" />
         </LayoutTransformControl>
-        <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" Opacity="0.5" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+        <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" Foreground="{DynamicResource UiText2}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Text="Drag an entity type from the palette onto the canvas, or double-click one.&#10;Demo data: choose Recent views, then demo.morseview.json." />
       </Grid>
     </ScrollViewer>
-    <GridSplitter x:Name="PropertiesSplitter" Grid.Row="1" Grid.Column="3" />
+    <GridSplitter x:Name="PropertiesSplitter" Grid.Row="1" Grid.Column="3" Background="Transparent" />
 
-    <ScrollViewer x:Name="PropertiesPane" Grid.Row="1" Grid.Column="4">
-      <StackPanel Spacing="4" Margin="4">
-        <TextBlock Text="Properties" FontWeight="SemiBold" />
-        <TextBlock x:Name="PropertiesTitle" FontSize="15" TextWrapping="Wrap" />
-        <TextBlock x:Name="PropertiesType" Opacity="0.7" />
-        <ItemsControl x:Name="PropertiesList" />
-      </StackPanel>
-    </ScrollViewer>
+    <ui:PagePanel x:Name="PropertiesPane" Grid.Row="1" Grid.Column="4" Header="Properties" Margin="0,8,8,8">
+      <ScrollViewer>
+        <StackPanel Spacing="4">
+          <TextBlock x:Name="PropertiesTitle" FontSize="{DynamicResource UiFontSizeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock x:Name="PropertiesType" Foreground="{DynamicResource UiText2}" />
+          <ItemsControl x:Name="PropertiesList" />
+        </StackPanel>
+      </ScrollViewer>
+    </ui:PagePanel>
 
-    <TextBlock x:Name="StatusText" Grid.Row="2" Grid.ColumnSpan="5" Margin="0,6,0,0" Text="{Binding Status}" />
+    <DockPanel Grid.Row="2" Grid.ColumnSpan="5" Margin="12,4">
+      <TextBlock x:Name="ViewNameText" DockPanel.Dock="Right" FontSize="{DynamicResource UiFontSizeSmall}" Foreground="{DynamicResource UiText2}" />
+      <TextBlock x:Name="StatusText" FontSize="{DynamicResource UiFontSizeSmall}" Foreground="{DynamicResource UiText2}" Text="{Binding Status}" />
+    </DockPanel>
   </Grid>
 </UserControl>

@@ -452,3 +452,13 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Click the chip | The Overview tab comes to the front |
 | Use New tab, Settings and Disconnect in the top bar | They work as before; Disconnect returns to the connection screen, where the rail and chip are gone |
 | Switch between light and dark | All bars and the rail follow the theme |
+
+### UI: Canvas page layout (#81) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Open the Canvas tab at about 1000 and 1400 pixels wide | One toolbar: Add entity (accent), Link mode, icon buttons, with the file and export actions on the right; at the narrow width the left group wraps and nothing overlaps |
+| Hover the icon buttons | Each shows a tooltip |
+| Press Link mode, Types and Properties | They show as tinted when on; Types and Properties hide and show their panes |
+| Look at Delete | It is red; deleting still works as before |
+| Check the view file name | It shows at the bottom right next to the status line |
