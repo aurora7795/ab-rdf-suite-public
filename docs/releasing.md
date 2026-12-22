@@ -15,7 +15,7 @@ The package version comes from the tag and nothing else. Do not edit a version i
 ## Before tagging
 
 1. `main` is green on CI and contains everything the release should have.
-2. Move the `[Unreleased]` section of [CHANGELOG.md](../CHANGELOG.md) to a dated header for the version, for example `## [0.1.0] - 2026-12-30`, and add an empty `[Unreleased]` above it. A prerelease may skip this and use `[Unreleased]` as its notes.
+2. Run `scripts/assemble-changes.py` to fold the change fragments in `changes/` into `CHANGELOG.md` and `docs/manual_testing.md` (see [changes/README.md](../changes/README.md)), and commit the result. Then move the `[Unreleased]` section of [CHANGELOG.md](../CHANGELOG.md) to a dated header for the version, for example `## [0.1.0] - 2026-12-30`, and add an empty `[Unreleased]` above it. A prerelease may skip this and use `[Unreleased]` as its notes.
 3. Clear the ledger in [manual testing](manual_testing.md): every item for the areas that changed has been run since the last release.
 4. Run the dry run (below) and read the notes it produces.
 5. Check that the API changes since the last release are in the changelog; while the version is `0.x`, a breaking change must be named there.

@@ -25,7 +25,7 @@ The project is released under the [MIT licence](LICENSE). By sending a pull requ
 
 ## Releases
 
-Versions come from git tags (`vX.Y.Z[-preview.N]`) and are never edited by hand. The steps, the dry run and the rollback are in [docs/releasing.md](docs/releasing.md). Add every user-visible change to `CHANGELOG.md` under `[Unreleased]`.
+Versions come from git tags (`vX.Y.Z[-preview.N]`) and are never edited by hand. The steps, the dry run and the rollback are in [docs/releasing.md](docs/releasing.md). Do not edit `CHANGELOG.md` or `docs/manual_testing.md` in a pull request: add a change fragment under `changes/` instead (see [changes/README.md](changes/README.md)); `scripts/assemble-changes.py` folds the fragments into those files when a release is cut. A pull request with no user-visible change says `No changelog: <reason>` in its description.
 
 ## Style
 
