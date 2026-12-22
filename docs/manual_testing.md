@@ -489,3 +489,13 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Clear the selection | Inspector shows 'Nothing selected' with one line of help |
 | Open the Overview tab | Card shows connection name, short endpoint (no file:/// URI) and namespace |
 | Open EQL before running anything | Results area says 'No results yet'; after a run it shows the table |
+
+### RobinSPARQL shared shell (stage 7, #84) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Open RobinSPARQL | Top bar shows the product name, a connection chip with the short endpoint and History; Run is the only accent button |
+| Press the chip | The connection form opens and closes; the chip shows the name of the profile this tab uses |
+| Open the Syntax list | Names read SPARQL 1.1 query, Turtle, RDF/XML and so on, not SparqlQuery11 |
+| Type a query in dark and in light | Keywords, numbers and variables are readable in both; switching theme restores the colours |
+| Run a query | The count line is in the status bar; Copy as CSV and Export sit above the grid |

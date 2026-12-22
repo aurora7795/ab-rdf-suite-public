@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+RobinSPARQL uses the shared look: top bar with the connection chip, Run as the one accent button, readable syntax names, a status bar, and syntax colours that stay readable in dark and light (they were stuck on the dark values after a theme change) (#84).
 Shared inspector and empty states (Morse): a styled properties inspector on the Canvas and Graph, a useful Overview card and a friendly empty EQL results area (#83).
 - Morse: a redesigned connection screen: saved connections in a titled panel with a short description each (file name or host and path, not the raw path), a form with a visible label on every field, Connect as the one accent button with Test and Save beside it, and Open file, New file and Demo as quiet buttons (#82, stage 5 of docs/ui-design.md).
 - UI: the Search, Reports, EQL and Types pages use the shared toolbar and panels: Search, Run and Save are the one accent button on their page, Delete type is a danger button, the form fields on Types have visible labels, and fixed column widths are proportional (#81, stage 4b of docs/ui-design.md).

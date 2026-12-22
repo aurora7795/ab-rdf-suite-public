@@ -12,7 +12,7 @@ namespace AbRdfSuite.RobinSparql.Tests;
 public sealed class TestApp : Application
 {
     public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 
 /// <summary>One headless Avalonia session for all tests; the UI runs on its own thread, so each test dispatches into it.</summary>
@@ -430,6 +430,43 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
             });
         }
     }
+
+    [Theory]
+    [InlineData("SparqlQuery11", "SPARQL 1.1 query")]
+    [InlineData("SparqlUpdate11", "SPARQL 1.1 update")]
+    [InlineData("RdfXml", "RDF/XML")]
+    [InlineData("Turtle", "Turtle")]
+    public void Syntax_names_are_readable(string name, string label) =>
+        Assert.Equal(label, SyntaxLabels.Label.Convert(name, typeof(string), null, System.Globalization.CultureInfo.InvariantCulture));
+
+    /// <summary>Takes a picture of the window in both themes when <c>ABRDF_SHOTS</c> names a folder, so the look can be checked by eye.</summary>
+    /// <returns>A task that completes when the pictures are taken.</returns>
+    [Fact]
+    public Task The_window_is_photographed_in_both_themes_on_request() => ui.Run(async () =>
+    {
+        var target = Environment.GetEnvironmentVariable("ABRDF_SHOTS");
+        if (string.IsNullOrEmpty(target))
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(target);
+        foreach (var dark in (bool[])[true, false])
+        {
+            Application.Current!.RequestedThemeVariant = dark ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+            var store = new FixedStore(new QueryResult(["person", "name", "age"], [
+                new Dictionary<string, string?> { ["person"] = "http://example.org/ada", ["name"] = "Ada Byron", ["age"] = "36" },
+                new Dictionary<string, string?> { ["person"] = "http://example.org/grace", ["name"] = "Grace Hart", ["age"] = "45" },
+            ]));
+            var window = new MainWindow(_ => new QueryWorkbench(store)) { Width = 1100, Height = 760 };
+            window.Show();
+            window.FindControl<AvaloniaEdit.TextEditor>("Editor")!.Text = "# People\nPREFIX ex: <http://example.org/>\nSELECT ?person ?name ?age\nWHERE { ?person ex:name ?name ; ex:age ?age . FILTER (?age > 30) }\nLIMIT 10";
+            await window.RunAsync();
+            await Task.Delay(150);
+            window.CaptureRenderedFrame()?.Save(Path.Combine(target, (dark ? "dark" : "light") + "-robin.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            window.Close();
+        }
+    });
 
     private sealed class FixedStore : IStoreConnector
     {
