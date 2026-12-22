@@ -37,12 +37,15 @@ public static class CanvasExport
         var svg = new StringBuilder();
         svg.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{N(width)}\" height=\"{N(height)}\" viewBox=\"0 0 {N(width)} {N(height)}\" font-family=\"sans-serif\" font-size=\"13\">\n");
         svg.Append("<rect width=\"100%\" height=\"100%\" fill=\"white\"/>\n");
-        foreach (var edge in edges)
+        var offsets = EdgeGeometry.Offsets(edges);
+        for (var i = 0; i < edges.Count; i++)
         {
+            var edge = edges[i];
             if (byId.TryGetValue(edge.FromId, out var from) && byId.TryGetValue(edge.ToId, out var to))
             {
-                svg.Append(CultureInfo.InvariantCulture, $"<line x1=\"{N(from.X)}\" y1=\"{N(from.Y)}\" x2=\"{N(to.X)}\" y2=\"{N(to.Y)}\" stroke=\"gray\" stroke-width=\"1.5\"/>\n");
-                svg.Append(CultureInfo.InvariantCulture, $"<text x=\"{N((from.X + to.X) / 2)}\" y=\"{N((from.Y + to.Y) / 2)}\" text-anchor=\"middle\" fill=\"dimgray\" font-size=\"11\">{SecurityElement.Escape(edge.LinkName)}</text>\n");
+                var s = EdgeGeometry.Segment(from, to, offsets[i]);
+                svg.Append(CultureInfo.InvariantCulture, $"<line x1=\"{N(s.X1)}\" y1=\"{N(s.Y1)}\" x2=\"{N(s.X2)}\" y2=\"{N(s.Y2)}\" stroke=\"gray\" stroke-width=\"1.5\"/>\n");
+                svg.Append(CultureInfo.InvariantCulture, $"<text x=\"{N((s.X1 + s.X2) / 2)}\" y=\"{N((s.Y1 + s.Y2) / 2)}\" text-anchor=\"middle\" fill=\"dimgray\" font-size=\"11\">{SecurityElement.Escape(edge.LinkName)}</text>\n");
             }
         }
 

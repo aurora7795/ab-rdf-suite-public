@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Morse: links between the same two entities are drawn side by side instead of on top of each other, so each can be read and selected, on the canvas and in SVG export (part of #39).
 - Morse: the Reports tab says which entity is selected, keeps its buttons disabled until one is, says when nothing is found, and re-runs the last report when you select another entity on the Canvas (#162).
 - Morse: the entity and link dialogs have a fixed, sensible size, are never maximised, scroll when long and open centred on the main window; on Windows the edit dialog had opened full size and hidden the main window (#158).
 - Morse: text on canvas boxes and graph boxes follows the light or dark theme, and EQL highlighting is readable in dark mode (#151).

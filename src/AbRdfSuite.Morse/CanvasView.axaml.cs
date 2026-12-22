@@ -493,20 +493,7 @@ public sealed partial class CanvasView : UserControl
 
     private void OnNodeChanged(object? sender, PropertyChangedEventArgs e) => Redraw();
 
-    private static double WidthOf(CanvasNode node) => Math.Max(96, (node.Label.Length * 7.5) + 30);
-
-    private static Point EdgePoint(Point centre, Point other, double width, double height)
-    {
-        var dx = other.X - centre.X;
-        var dy = other.Y - centre.Y;
-        if (dx == 0 && dy == 0)
-        {
-            return centre;
-        }
-
-        var scale = Math.Min(dx == 0 ? double.MaxValue : (width / 2) / Math.Abs(dx), dy == 0 ? double.MaxValue : (height / 2) / Math.Abs(dy));
-        return new Point(centre.X + (dx * scale), centre.Y + (dy * scale));
-    }
+    private static double WidthOf(CanvasNode node) => EdgeGeometry.WidthOf(node);
 
     private void Redraw()
     {
@@ -529,9 +516,10 @@ public sealed partial class CanvasView : UserControl
 
         Surface.Width = right;
         Surface.Height = bottom;
-        foreach (var edge in model.Edges)
+        var offsets = EdgeGeometry.Offsets(model.Edges);
+        for (var i = 0; i < model.Edges.Count; i++)
         {
-            DrawEdge(edge);
+            DrawEdge(model.Edges[i], offsets[i]);
         }
 
         foreach (var node in model.Nodes)
@@ -542,7 +530,7 @@ public sealed partial class CanvasView : UserControl
         ShowProperties();
     }
 
-    private void DrawEdge(CanvasEdge edge)
+    private void DrawEdge(CanvasEdge edge, double offset)
     {
         var from = model!.Nodes.FirstOrDefault(n => n.Id == edge.FromId);
         var to = model.Nodes.FirstOrDefault(n => n.Id == edge.ToId);
@@ -551,10 +539,9 @@ public sealed partial class CanvasView : UserControl
             return;
         }
 
-        var a = new Point(from.X, from.Y);
-        var b = new Point(to.X, to.Y);
-        var start = EdgePoint(a, b, WidthOf(from), NodeHeight);
-        var end = EdgePoint(b, a, WidthOf(to), NodeHeight);
+        var segment = EdgeGeometry.Segment(from, to, offset);
+        var start = new Point(segment.X1, segment.Y1);
+        var end = new Point(segment.X2, segment.Y2);
         var selected = edge == model.SelectedEdge;
         var brush = selected ? Brushes.DodgerBlue : Brushes.Gray;
         var line = new Line { StartPoint = start, EndPoint = end, Stroke = brush, StrokeThickness = selected ? 3 : 1.5 };
