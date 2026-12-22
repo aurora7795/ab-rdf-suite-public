@@ -291,6 +291,16 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | With SPARQL XML showing press Export… | A save dialog suggests `result.srx`; the file holds the XML. SPARQL JSON suggests `result.srj` |
 | Run `ASK { ?s ?p ?o }` | Tabs Text, SPARQL XML and SPARQL JSON; the XML holds `<boolean>true</boolean>` |
 
+### RobinSPARQL: sign in to a connection (#34) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Start a Fuseki or Oxigraph behind HTTP Basic authentication (for example through a reverse proxy). In RobinSPARQL enter the query endpoint, a name, a user name and the password, press Save as | Status "Saved connection …". The password box is empty again and the user name stays |
+| Run `SELECT * WHERE { ?s ?p ?o } LIMIT 5` | The rows appear; with a wrong password the status shows the store's 401 error and no password |
+| Restart RobinSPARQL, select the connection and run again | The user name is still there; without `ABRDF_SECRET_ROBINSPARQL_<NAME>` in the environment the password is gone until typed again (OS-backed storage is #33) |
+| Set the environment variable for that connection and restart | Queries sign in without typing the password |
+| Delete the connection, then open `connections` file in the settings folder | No password anywhere in the file, and no entry for the deleted connection |
+
 ### RobinSPARQL: comment and completion (#124)
 
 | Step | Expected result |
