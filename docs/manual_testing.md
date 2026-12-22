@@ -499,3 +499,11 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Open the Syntax list | Names read SPARQL 1.1 query, Turtle, RDF/XML and so on, not SparqlQuery11 |
 | Type a query in dark and in light | Keywords, numbers and variables are readable in both; switching theme restores the colours |
 | Run a query | The count line is in the status bar; Copy as CSV and Export sit above the grid |
+
+### Visual check and style guide (stage 8, #86) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Run scripts/update-golden.sh | Six pictures in tests/ui-golden are rewritten and look right |
+| Change a colour token, run ABRDF_GOLDEN=1 dotnet test | The visual check fails and names the picture and the share of changed pixels |
+| Read docs/ui-style.md | The rules match how the views are written |

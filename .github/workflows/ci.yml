@@ -34,6 +34,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: scripts/check-contrast.py
+      - name: No hard-coded colours in views
+        run: scripts/check-ui-colours.sh
 
   markdown-lint:
     name: Markdown lint
@@ -84,7 +86,16 @@ jobs:
         env:
           # Only the Linux runner has Docker with Linux containers; the others skip the live store tests.
           ABRDF_TESTCONTAINERS: ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }}
+          # The stored pictures of the screens (tests/ui-golden) are made on Linux, so only the Linux runner compares them.
+          ABRDF_GOLDEN: ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }}
         run: dotnet test AbRdfSuite.slnx --no-build -c Release --logger "trx;LogFileName=results.trx"
+      - name: Keep the pictures of a failed visual check
+        if: failure() && matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-golden-actual
+          path: artifacts/ui-golden-actual
+          if-no-files-found: ignore
       - name: Format check
         if: matrix.os == 'ubuntu-latest'
         run: dotnet format AbRdfSuite.slnx --verify-no-changes --no-restore

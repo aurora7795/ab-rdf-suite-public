@@ -445,12 +445,11 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
     public Task The_window_is_photographed_in_both_themes_on_request() => ui.Run(async () =>
     {
         var target = Environment.GetEnvironmentVariable("ABRDF_SHOTS");
-        if (string.IsNullOrEmpty(target))
+        if (string.IsNullOrEmpty(target) && !AbRdfSuite.Support.GoldenImage.Active)
         {
             return;
         }
 
-        Directory.CreateDirectory(target);
         foreach (var dark in (bool[])[true, false])
         {
             Application.Current!.RequestedThemeVariant = dark ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
@@ -463,7 +462,14 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
             window.FindControl<AvaloniaEdit.TextEditor>("Editor")!.Text = "# People\nPREFIX ex: <http://example.org/>\nSELECT ?person ?name ?age\nWHERE { ?person ex:name ?name ; ex:age ?age . FILTER (?age > 30) }\nLIMIT 10";
             await window.RunAsync();
             await Task.Delay(150);
-            window.CaptureRenderedFrame()?.Save(Path.Combine(target, (dark ? "dark" : "light") + "-robin.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            var frame = window.CaptureRenderedFrame();
+            if (!string.IsNullOrEmpty(target))
+            {
+                Directory.CreateDirectory(target);
+                frame?.Save(Path.Combine(target, (dark ? "dark" : "light") + "-robin.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            }
+
+            AbRdfSuite.Support.GoldenImage.Check(frame, (dark ? "dark" : "light") + "-robinsparql");
             window.Close();
         }
     });

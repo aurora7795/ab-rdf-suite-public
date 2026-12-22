@@ -17,6 +17,10 @@
     <Compile Include="..\AbRdfSuite.Ariadne.Tests\Support\InMemoryStoreConnector.cs" Link="Support\InMemoryStoreConnector.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Support\GoldenImage.cs" Link="Support\GoldenImage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\AbRdfSuite.Morse\AbRdfSuite.Morse.csproj" />
   </ItemGroup>
 </Project>
