@@ -368,3 +368,13 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Drag one marked box | All marked boxes move together and keep their distances; none goes past the top or left edge |
 | Click on empty space or on an unmarked box | The marks clear |
 | With Link mode on, press on empty space | No rectangle is drawn |
+
+### Morse: table search (#51)
+
+| Step | Expected result |
+| --- | --- |
+| On the Search tab press Table, add one entity box of a type with data and one condition, then Search | A grid lists the matching entities with a column for each attribute; the EQL box shows `SELECT * FROM <type> WHERE …`; the status counts rows |
+| Paste that EQL into the EQL tab and run it | The same rows |
+| Select two rows (Shift or Cmd/Ctrl click) and press Add to canvas | The two entities appear on the Canvas |
+| Add a second entity box or a link and Search | The status explains that a table search needs one entity box and no links |
+| Press Table again | The networks view comes back |
