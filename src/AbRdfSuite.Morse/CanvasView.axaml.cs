@@ -29,6 +29,10 @@ public sealed partial class CanvasView : UserControl
     private CanvasNode? linkFrom;
     private Line? rubber;
     private bool refreshingRecent;
+    private bool draggingGroup;
+    private Point lastDrag;
+    private Point bandStart;
+    private Avalonia.Controls.Shapes.Rectangle? band;
     private PointerPressedEventArgs? dragStart;
     private Point dragOrigin;
 
@@ -76,6 +80,24 @@ public sealed partial class CanvasView : UserControl
             if (e.Source == Surface)
             {
                 model?.Select((CanvasNode?)null);
+                if (model is not null && LinkModeButton.IsChecked != true && e.GetCurrentPoint(Surface).Properties.IsLeftButtonPressed)
+                {
+                    bandStart = e.GetPosition(Surface);
+                    band = new Avalonia.Controls.Shapes.Rectangle
+                    {
+                        Stroke = Brushes.DodgerBlue,
+                        StrokeThickness = 1,
+                        StrokeDashArray = [4, 3],
+                        Fill = new SolidColorBrush(Color.FromArgb(30, 30, 144, 255)),
+                        IsHitTestVisible = false,
+                        Width = 0,
+                        Height = 0,
+                    };
+                    Canvas.SetLeft(band, bandStart.X);
+                    Canvas.SetTop(band, bandStart.Y);
+                    Surface.Children.Add(band);
+                    e.Pointer.Capture(Surface);
+                }
             }
 
             Surface.Focus();
@@ -453,7 +475,7 @@ public sealed partial class CanvasView : UserControl
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(EntityCanvasViewModel.SelectedNode) or nameof(EntityCanvasViewModel.SelectedEdge))
+        if (e.PropertyName is nameof(EntityCanvasViewModel.SelectedNode) or nameof(EntityCanvasViewModel.SelectedEdge) or nameof(EntityCanvasViewModel.Marked))
         {
             Redraw();
         }
@@ -575,7 +597,7 @@ public sealed partial class CanvasView : UserControl
     private void DrawNode(CanvasNode node)
     {
         var width = WidthOf(node);
-        var selected = node == model!.SelectedNode;
+        var selected = node == model!.SelectedNode || model.Marked.Contains(node);
         var colour = Color.Parse(TypeImageStore.ColourFor(node.TypeName));
         var picture = CanvasConverters.LoadPicture(NodeTypeIri(node));
         var text = new StackPanel
@@ -646,7 +668,12 @@ public sealed partial class CanvasView : UserControl
             return;
         }
 
-        model!.Select(node);
+        var inGroup = model!.Marked.Contains(node) && model.Marked.Count > 1;
+        if (!inGroup)
+        {
+            model.Select(node);
+        }
+
         Surface.Focus();
         if (e.ClickCount == 2)
         {
@@ -662,6 +689,11 @@ public sealed partial class CanvasView : UserControl
             rubber = new Line { StartPoint = new Point(node.X, node.Y), EndPoint = position, Stroke = Brushes.DodgerBlue, StrokeThickness = 2, StrokeDashArray = [4, 3] };
             Surface.Children.Add(rubber);
         }
+        else if (inGroup)
+        {
+            draggingGroup = true;
+            lastDrag = position;
+        }
         else
         {
             dragging = node;
@@ -675,7 +707,19 @@ public sealed partial class CanvasView : UserControl
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
         var position = e.GetPosition(Surface);
-        if (dragging is { } node)
+        if (draggingGroup)
+        {
+            model?.MoveMarked(position.X - lastDrag.X, position.Y - lastDrag.Y);
+            lastDrag = position;
+        }
+        else if (band is not null)
+        {
+            Canvas.SetLeft(band, Math.Min(bandStart.X, position.X));
+            Canvas.SetTop(band, Math.Min(bandStart.Y, position.Y));
+            band.Width = Math.Abs(position.X - bandStart.X);
+            band.Height = Math.Abs(position.Y - bandStart.Y);
+        }
+        else if (dragging is { } node)
         {
             node.X = Math.Max(WidthOf(node) / 2, position.X - dragOffset.X);
             node.Y = Math.Max(NodeHeight / 2, position.Y - dragOffset.Y);
@@ -691,8 +735,22 @@ public sealed partial class CanvasView : UserControl
         var position = e.GetPosition(Surface);
         var from = linkFrom;
         dragging = null;
+        draggingGroup = false;
         linkFrom = null;
         e.Pointer.Capture(null);
+        if (band is not null)
+        {
+            var finished = band;
+            band = null;
+            Surface.Children.Remove(finished);
+            if (model is not null && (finished.Width > 3 || finished.Height > 3))
+            {
+                model.Mark(model.NodesIn(bandStart.X, bandStart.Y, position.X, position.Y));
+            }
+
+            return;
+        }
+
         if (from is null || model is null)
         {
             return;

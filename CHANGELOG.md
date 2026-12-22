@@ -89,6 +89,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Async SPARQL-over-HTTP connector layer on dotNetRDF, and SPARQL 1.1 term and Update builders with IRI helpers (#73).
 - Golden files for the legacy EQL parser: 46 inputs and the exact XML or error each produces, with a `GoldenRunner` to regenerate and verify them, in `tests/golden/` (#11).
 - ADR 0002 recording the canonical source tree decision and what was dropped (#4).
+- Morse: drag a rectangle on the empty canvas to mark the boxes it touches, then drag any marked box to move them all together; clicking elsewhere clears the marks (part of #39).
 
 ### Changed
 
