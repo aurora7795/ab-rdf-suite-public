@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Docs: the GUI design review as [docs/ui-design.md](docs/ui-design.md) (workspace shell, shared design system, staged plan, decisions) and ADR 0011; the work is tracked in #77 to #86 (#87).
 - RobinSPARQL: Open… and Save… load a query or RDF file into the editor (the syntax follows the extension: `.rq`, `.ru`, `.ttl`, `.nt` and so on) and save the editor text to a file (#32).
 - `docs/dependency-audit.md`: every direct dependency with its licence and verdict, how CI enforces the licence allowlist, and what became of the legacy binaries (#22).
 - Ariadne: `RdfTransfer` imports a Turtle, N-Quads or JSON-LD document into a graph and exports the data of an entity type, or a graph, in the same three syntaxes. Documents with blank nodes go in one request so the nodes stay joined; others go in batches. Round-trip tests cover every format. Menu entries in the clients are a follow-up (#20).
