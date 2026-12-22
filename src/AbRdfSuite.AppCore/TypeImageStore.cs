@@ -80,15 +80,6 @@ public sealed class TypeImageStore
         }
     }
 
-    /// <summary>Gives a colour for a type that has no picture, the same each time, as <c>#RRGGBB</c>.</summary>
-    /// <param name="typeName">The entity type name.</param>
-    /// <returns>A mid-tone colour.</returns>
-    public static string ColourFor(string typeName)
-    {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(typeName ?? string.Empty));
-        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"#{90 + (hash[0] % 110):X2}{90 + (hash[1] % 110):X2}{90 + (hash[2] % 110):X2}");
-    }
-
     private static string Stem(string typeIri) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(typeIri)))[..16];
 
     private string PathFor(string typeIri, string extension) => Path.Combine(folder, Stem(typeIri) + extension);

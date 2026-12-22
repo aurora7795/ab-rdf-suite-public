@@ -695,7 +695,7 @@ public sealed partial class CanvasView : UserControl
     {
         var width = WidthOf(node);
         var selected = node == model!.SelectedNode || model.Marked.Contains(node);
-        var colour = Color.Parse(TypeImageStore.ColourFor(node.TypeName));
+        var colour = CanvasConverters.TypeColour(node.TypeName);
         var picture = CanvasConverters.LoadPicture(NodeTypeIri(node));
         var text = new StackPanel
         {
@@ -723,7 +723,7 @@ public sealed partial class CanvasView : UserControl
             Padding = new Thickness(8, 2),
             BorderThickness = new Thickness(selected ? 3 : 1),
             BorderBrush = selected ? Brushes.DodgerBlue : new SolidColorBrush(colour),
-            Background = new SolidColorBrush(Color.FromArgb(70, colour.R, colour.G, colour.B)),
+            Background = CanvasConverters.Fill(colour),
             Tag = node,
             Child = inner,
             Cursor = new Cursor(StandardCursorType.Hand),

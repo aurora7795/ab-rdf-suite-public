@@ -168,8 +168,8 @@ public sealed class EntityCanvasTests : IDisposable
             }
         }
 
-        Assert.Equal(TypeImageStore.ColourFor("Person"), TypeImageStore.ColourFor("Person"));
-        Assert.Matches("^#[0-9A-F]{6}$", TypeImageStore.ColourFor("Person"));
+        Assert.Equal(EntityPalette.ColourFor("Person", true), EntityPalette.ColourFor("Person", true));
+        Assert.Matches("^#[0-9A-F]{6}$", EntityPalette.ColourFor("Person", false));
     }
 
     [Fact]
