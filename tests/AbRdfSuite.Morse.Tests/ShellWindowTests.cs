@@ -111,6 +111,33 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task Dragging_a_tab_header_onto_another_reorders_the_tabs() => ui.Run(async () =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        await window.Model.ConnectAsync();
+        window.UpdateLayout();
+        var tabs = window.FindControl<TabControl>("Tabs")!;
+        Avalonia.Point Header(int index)
+        {
+            var item = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(tabs).OfType<TabItem>().Single(t => ReferenceEquals(t.DataContext, window.Model.Documents[index]));
+            var box = item.Bounds;
+            return Avalonia.VisualExtensions.TranslatePoint(item, new Avalonia.Point(Math.Min(20, box.Width / 2), box.Height / 2), window)!.Value;
+        }
+
+        var first = window.Model.Documents[0];
+        var start = Header(0);
+        var over = Header(2);
+        window.MouseDown(start, Avalonia.Input.MouseButton.Left);
+        window.MouseMove(over);
+        window.MouseUp(over, Avalonia.Input.MouseButton.Left);
+
+        Assert.Equal(2, window.Model.Documents.IndexOf(first));
+        Assert.Equal(["Canvas", "Search", "Overview"], window.Model.Documents.Take(3).Select(d => d.Title));
+    });
+
+    [Fact]
     public Task A_dead_endpoint_keeps_the_manager_open_and_says_why() => ui.Run(async () =>
     {
         using var handler = new Handler(HttpStatusCode.ServiceUnavailable);

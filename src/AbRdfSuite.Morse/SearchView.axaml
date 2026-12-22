@@ -9,6 +9,7 @@
       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
         <Button x:Name="AddEntityButton" Content="Add entity (any type)" />
         <Button x:Name="AddLinkButton" Content="Add link" />
+        <ToggleButton x:Name="TableModeButton" Content="Table" IsChecked="{Binding IsTable, Mode=TwoWay}" ToolTip.Tip="Search one entity type and show a table instead of networks" />
         <Button x:Name="SearchButton" Content="Search" FontWeight="SemiBold" />
         <Button x:Name="AddToCanvasButton" Content="Add to canvas" />
       </StackPanel>
@@ -70,14 +71,15 @@
     </DockPanel>
     <GridSplitter Grid.Column="1" />
     <DockPanel Grid.Column="2" Margin="4">
-      <ComboBox x:Name="NetworkBox" DockPanel.Dock="Top" ItemsSource="{Binding Networks}" SelectedItem="{Binding SelectedNetwork}" PlaceholderText="All networks together" HorizontalAlignment="Stretch" Margin="0,0,0,4">
+      <DataGrid x:Name="TableGrid" IsVisible="{Binding IsTable}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Extended" />
+      <ComboBox x:Name="NetworkBox" DockPanel.Dock="Top" IsVisible="{Binding !IsTable}" ItemsSource="{Binding Networks}" SelectedItem="{Binding SelectedNetwork}" PlaceholderText="All networks together" HorizontalAlignment="Stretch" Margin="0,0,0,4">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="core:NetworkItem">
             <TextBlock Text="{Binding Summary}" />
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <ContentControl Content="{Binding Graph}">
+      <ContentControl Content="{Binding Graph}" IsVisible="{Binding !IsTable}">
         <ContentControl.DataTemplates>
           <DataTemplate DataType="core:GraphExplorer"><local:GraphView /></DataTemplate>
         </ContentControl.DataTemplates>

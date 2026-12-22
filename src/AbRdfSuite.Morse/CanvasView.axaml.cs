@@ -29,6 +29,9 @@ public sealed partial class CanvasView : UserControl
     private CanvasNode? linkFrom;
     private Line? rubber;
     private bool refreshingRecent;
+    private readonly Dictionary<int, GridLength> paneWidths = [];
+    private double zoom = 1;
+    private Point? panFrom;
     private bool draggingGroup;
     private Point lastDrag;
     private Point bandStart;
@@ -53,6 +56,13 @@ public sealed partial class CanvasView : UserControl
         var layoutItem = new MenuItem { Name = "LayoutMenuItem", Header = "Layout" };
         layoutItem.Click += (_, _) => model?.Layout();
         Scroller.ContextMenu = new ContextMenu { ItemsSource = new[] { layoutItem } };
+        TypesPaneButton.IsCheckedChanged += (_, _) => ShowPane(0, TypesPane, TypesSplitter, TypesPaneButton.IsChecked == true);
+        PropertiesPaneButton.IsCheckedChanged += (_, _) => ShowPane(4, PropertiesPane, PropertiesSplitter, PropertiesPaneButton.IsChecked == true);
+        Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
+        Scroller.AddHandler(PointerPressedEvent, OnPanPressed, RoutingStrategies.Tunnel);
+        Scroller.AddHandler(PointerMovedEvent, OnPanMoved, RoutingStrategies.Tunnel);
+        Scroller.AddHandler(PointerReleasedEvent, (_, _) => panFrom = null, RoutingStrategies.Tunnel);
+        ZoomResetButton.Click += (_, _) => SetZoom(1);
         SetImageButton.Click += async (_, _) => await ChooseImageAsync();
         ClearImageButton.Click += (_, _) => ClearImage();
         OpenViewButton.Click += async (_, _) => await ChooseViewToOpenAsync();
@@ -123,8 +133,87 @@ public sealed partial class CanvasView : UserControl
 
     internal Canvas Drawing => Surface;
 
+    /// <summary>Gets the zoom, where 1 is full size.</summary>
+    internal double Zoom => zoom;
+
+    /// <summary>Sets the zoom, keeping it between a quarter and four times full size.</summary>
+    /// <param name="value">The zoom, where 1 is full size.</param>
+    internal void SetZoom(double value)
+    {
+        zoom = Math.Clamp(value, 0.25, 4);
+        ZoomHost.LayoutTransform = new ScaleTransform(zoom, zoom);
+        ZoomResetButton.Content = Math.Round(zoom * 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
+    }
+
+    private void OnWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) == 0)
+        {
+            return;
+        }
+
+        SetZoom(zoom * (e.Delta.Y > 0 ? 1.1 : 1 / 1.1));
+        e.Handled = true;
+    }
+
+    private void OnPanPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(Scroller).Properties.IsMiddleButtonPressed)
+        {
+            panFrom = e.GetPosition(Scroller);
+            e.Handled = true;
+        }
+    }
+
+    private void OnPanMoved(object? sender, PointerEventArgs e)
+    {
+        if (panFrom is not { } from)
+        {
+            return;
+        }
+
+        var now = e.GetPosition(Scroller);
+        Scroller.Offset = new Vector(Math.Max(0, Scroller.Offset.X - (now.X - from.X)), Math.Max(0, Scroller.Offset.Y - (now.Y - from.Y)));
+        panFrom = now;
+    }
+
+    internal bool IsPaneShown(string name) => name switch
+    {
+        "Types" => TypesPane.IsVisible,
+        "Properties" => PropertiesPane.IsVisible,
+        _ => throw new ArgumentOutOfRangeException(nameof(name)),
+    };
+
+    private void ShowPane(int column, Control pane, Control splitter, bool show)
+    {
+        var definition = Panes.ColumnDefinitions[column];
+        var splitterDefinition = Panes.ColumnDefinitions[column == 0 ? 1 : 3];
+        if (!show)
+        {
+            paneWidths[column] = definition.Width;
+            definition.Width = new GridLength(0);
+            splitterDefinition.Width = new GridLength(0);
+        }
+        else
+        {
+            definition.Width = paneWidths.TryGetValue(column, out var width) && width.Value > 0 ? width : new GridLength(column == 0 ? 200 : 230);
+            splitterDefinition.Width = new GridLength(6);
+        }
+
+        pane.IsVisible = show;
+        splitter.IsVisible = show;
+    }
+
+    /// <summary>Gets or sets what shows the dialogs opened from the canvas; tests set it, because a real modal dialog blocks the test host.</summary>
+    internal Func<Window, Task<bool>>? DialogRunner { get; set; }
+
     private async Task<bool> ShowAsync(Window dialog)
     {
+        if (DialogRunner is { } runner)
+        {
+            return await runner(dialog);
+        }
+
         if (TopLevel.GetTopLevel(this) is Window owner)
         {
             return await dialog.ShowDialog<bool>(owner);
@@ -284,7 +373,7 @@ public sealed partial class CanvasView : UserControl
         {
             Title = "Open view",
             AllowMultiple = false,
-            FileTypeFilter = [ViewFileType],
+            FileTypeFilter = [OpenViewFileType, ViewFileType],
         });
         if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
         {
@@ -389,6 +478,8 @@ public sealed partial class CanvasView : UserControl
     }
 
     private static FilePickerFileType ViewFileType { get; } = new("Morse views") { Patterns = ["*.json"] };
+
+    private static FilePickerFileType OpenViewFileType { get; } = new("Morse views, including the first Morse's XML") { Patterns = ["*.json", "*.xml"] };
 
     private void ShowViewState()
     {

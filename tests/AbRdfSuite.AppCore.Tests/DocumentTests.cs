@@ -33,6 +33,22 @@ public sealed class DocumentTests : IDisposable
     }
 
     [Fact]
+    public async Task A_tab_dragged_onto_another_takes_its_place()
+    {
+        using var shell = Shell();
+        await shell.ConnectAsync();
+        var search = shell.Documents[2];
+        var overview = shell.Documents[0];
+
+        shell.MoveDocumentTo(overview, search);
+        Assert.Equal(["Canvas", "Search", "Overview", "Reports", "EQL", "Types"], shell.Documents.Select(d => d.Title));
+        shell.MoveDocumentTo(overview, overview);
+        shell.MoveDocumentTo(shell.Documents[5], shell.Documents[0]);
+
+        Assert.Equal(["Types", "Canvas", "Search", "Overview", "Reports", "EQL"], shell.Documents.Select(d => d.Title));
+    }
+
+    [Fact]
     public async Task Tabs_can_be_opened_titled_moved_and_closed_and_the_search_follows_the_front_canvas()
     {
         using var shell = Shell();
