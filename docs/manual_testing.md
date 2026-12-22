@@ -387,3 +387,14 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Select two rows (Shift or Cmd/Ctrl click) and press Add to canvas | The two entities appear on the Canvas |
 | Add a second entity box or a link and Search | The status explains that a table search needs one entity box and no links |
 | Press Table again | The networks view comes back |
+
+### Morse: zoom and pan the Canvas (#39)
+
+| Step | Expected result |
+| --- | --- |
+| Hold Ctrl (Cmd on macOS) and turn the mouse wheel up over the Canvas | The picture grows in steps and the button beside Properties shows the zoom, up to 400% |
+| Turn the wheel down | It shrinks, down to 25% |
+| Turn the wheel without Ctrl | The Canvas scrolls as before |
+| With the picture bigger than the pane, drag with the middle button | The Canvas pans with the mouse |
+| While zoomed, drag a box, draw a rectangle and link two entities in Link mode | They work where the pointer is, not offset by the zoom |
+| Press the zoom button | The zoom returns to 100% |
