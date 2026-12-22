@@ -471,3 +471,12 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Open Reports with an entity selected on a canvas | What it owns is the accent button, the title is at the right, the found list sits in a panel |
 | Open EQL, press Run | Run is the accent button; the status is at the right of the toolbar; results and the editor use the width |
 | Open Types, select a type | Name, Parent type and Attributes are labelled above their fields; Save is accent, Delete type is red |
+
+### UI: connection screen (#82) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Start Morse | A Connections panel on the left lists saved connections with a short description under each name; the form on the right has a label above every field and the window width is used |
+| Press Demo | The name and the file path appear in their labelled fields; Connect is the only accent button |
+| Resize the window to 1000 pixels wide | Nothing is clipped; the password hint fits |
+| Open the window in light and dark mode | Both readable |

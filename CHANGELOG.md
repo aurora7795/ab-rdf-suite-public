@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Morse: a redesigned connection screen: saved connections in a titled panel with a short description each (file name or host and path, not the raw path), a form with a visible label on every field, Connect as the one accent button with Test and Save beside it, and Open file, New file and Demo as quiet buttons (#82, stage 5 of docs/ui-design.md).
 - UI: the Search, Reports, EQL and Types pages use the shared toolbar and panels: Search, Run and Save are the one accent button on their page, Delete type is a danger button, the form fields on Types have visible labels, and fixed column widths are proportional (#81, stage 4b of docs/ui-design.md).
 - UI: shared `PageToolbar` and `PagePanel` controls (grouped actions left, file and export right, wrapping instead of clipping), and the Morse Canvas page uses them: Add entity is the one primary button, Delete is a danger button, icons with tooltips replace words, the entity types and properties sit in titled panels (#81, stage 4a of docs/ui-design.md).
 - Morse: a shell around the tabs: a top bar with the connection chip (name, endpoint, green dot; click for the Overview) and the window actions, a left rail (Canvas, Search, Reports, EQL, Types) that shows the first tab of that kind or opens one, and a status bar at the bottom with the status line and the connection name. The tabs stay for several documents of a kind (#80, stage 3 of docs/ui-design.md).

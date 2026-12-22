@@ -76,48 +76,81 @@
     </Expander>
 
     <!-- Connection manager: shown until a connection is open. -->
-    <Grid x:Name="ManagerPanel" Margin="16" ColumnDefinitions="260,12,*" IsVisible="{Binding !IsConnected}">
-      <DockPanel Grid.Column="0">
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
-          <Button x:Name="NewButton" Content="New" />
-          <Button x:Name="DeleteButton" Content="Delete" />
-        </StackPanel>
-        <ListBox x:Name="ProfileList" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="core:ConnectionProfile">
-              <StackPanel>
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding QueryEndpoint}" Opacity="0.7" FontSize="11" />
-              </StackPanel>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-      </DockPanel>
+    <Grid x:Name="ManagerPanel" Margin="16" ColumnDefinitions="280,16,*" IsVisible="{Binding !IsConnected}">
+      <ui:PagePanel Grid.Column="0" Header="Connections">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+            <Button x:Name="NewButton" Classes="ghost">
+              <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconPlus}" /><TextBlock Text="New connection" /></StackPanel>
+            </Button>
+            <Button x:Name="DeleteButton" Classes="ghost danger" Content="Delete" />
+          </StackPanel>
+          <ListBox x:Name="ProfileList" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="core:ConnectionProfile">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource UiText2}" FontSize="{DynamicResource UiFontSizeCaption}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </ui:PagePanel>
 
       <ScrollViewer Grid.Column="2">
-        <StackPanel Spacing="8" MaxWidth="620" HorizontalAlignment="Left">
-          <DockPanel>
-            <Button x:Name="ManagerSettingsButton" DockPanel.Dock="Right" Content="Settings" />
-            <TextBlock Text="Connection" FontSize="18" FontWeight="SemiBold" />
-          </DockPanel>
-          <TextBox x:Name="NameBox" Text="{Binding Name}" PlaceholderText="Name" />
-          <TextBox x:Name="QueryBox" Text="{Binding QueryEndpoint}" PlaceholderText="Query endpoint, e.g. http://localhost:3030/ds/sparql, or the path of a local file" />
-          <TextBox x:Name="UpdateBox" Text="{Binding UpdateEndpoint}" PlaceholderText="Update endpoint (blank: same as query)" />
-          <TextBox x:Name="GraphBox" Text="{Binding DefaultGraph}" PlaceholderText="Default graph (optional)" />
-          <TextBox x:Name="NamespaceBox" Text="{Binding AriadneNamespace}" PlaceholderText="Ariadne namespace for bare type names (optional)" />
-          <TextBox x:Name="UserBox" Text="{Binding Username}" PlaceholderText="User name (optional)" />
-          <TextBox x:Name="PasswordBox" Text="{Binding Password}" PasswordChar="●" PlaceholderText="Password (kept in the credential store, never in the profile file)" />
-          <TextBlock x:Name="PasswordNote" TextWrapping="Wrap" Opacity="0.7" FontSize="11" IsVisible="{Binding !CanStorePassword}"
-                     Text="This system has no writable credential store. Set the password in the environment variable named after the connection (shown after Save)." />
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button x:Name="DemoButton" Content="Demo" ToolTip.Tip="Use the sample data, no server needed" />
-            <Button x:Name="OpenFileButton" Content="Open file…" ToolTip.Tip="Use a local file as the store, no server needed" />
-            <Button x:Name="NewFileButton" Content="New file…" />
-            <Button x:Name="SaveButton" Content="Save" />
-            <Button x:Name="TestButton" Content="Test" />
-            <Button x:Name="ConnectButton" Content="Connect" />
+        <ui:PagePanel MaxWidth="720" HorizontalAlignment="Left" Padding="20">
+          <StackPanel Spacing="4">
+            <DockPanel>
+              <Button x:Name="ManagerSettingsButton" DockPanel.Dock="Right" Classes="ghost" Content="Settings" />
+              <StackPanel>
+                <TextBlock Text="Connection" FontSize="{DynamicResource UiFontSizeHeading}" FontWeight="SemiBold" />
+                <TextBlock Text="Where the data lives. Pick a saved connection on the left, or fill this in and Save." Foreground="{DynamicResource UiText2}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+
+            <TextBlock Classes="field-label" Text="Name" />
+            <TextBox x:Name="NameBox" Text="{Binding Name}" PlaceholderText="For example Local Fuseki" />
+            <TextBlock Classes="field-label" Text="Query endpoint or file" />
+            <TextBox x:Name="QueryBox" Text="{Binding QueryEndpoint}" PlaceholderText="http://localhost:3030/ds/sparql, or the path of a local file" />
+            <TextBlock Classes="field-label" Text="Update endpoint" />
+            <TextBox x:Name="UpdateBox" Text="{Binding UpdateEndpoint}" PlaceholderText="Blank: same as the query endpoint" />
+            <Grid ColumnDefinitions="*,12,*">
+              <StackPanel Grid.Column="0">
+                <TextBlock Classes="field-label" Text="Default graph" />
+                <TextBox x:Name="GraphBox" Text="{Binding DefaultGraph}" PlaceholderText="Optional" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="field-label" Text="Ariadne namespace" />
+                <TextBox x:Name="NamespaceBox" Text="{Binding AriadneNamespace}" PlaceholderText="For bare type names; optional" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,12,*">
+              <StackPanel Grid.Column="0">
+                <TextBlock Classes="field-label" Text="User name" />
+                <TextBox x:Name="UserBox" Text="{Binding Username}" PlaceholderText="Optional" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="field-label" Text="Password" />
+                <TextBox x:Name="PasswordBox" Text="{Binding Password}" PasswordChar="●" PlaceholderText="Saved in the system credential store" />
+              </StackPanel>
+            </Grid>
+            <TextBlock x:Name="PasswordNote" TextWrapping="Wrap" Foreground="{DynamicResource UiText2}" FontSize="{DynamicResource UiFontSizeSmall}" IsVisible="{Binding !CanStorePassword}"
+                       Text="This system has no writable credential store. Set the password in the environment variable named after the connection (shown after Save)." />
+            <DockPanel Margin="0,16,0,0">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                <Button x:Name="OpenFileButton" Classes="ghost" Content="Open file…" ToolTip.Tip="Use a local file as the store, no server needed" />
+                <Button x:Name="NewFileButton" Classes="ghost" Content="New file…" ToolTip.Tip="Create a file to use as the store" />
+                <Button x:Name="DemoButton" Classes="ghost" Content="Demo" ToolTip.Tip="Use the sample data, no server needed" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="ConnectButton" Classes="primary" Content="Connect" />
+                <Button x:Name="TestButton" Content="Test" />
+                <Button x:Name="SaveButton" Content="Save" />
+              </StackPanel>
+            </DockPanel>
           </StackPanel>
-        </StackPanel>
+        </ui:PagePanel>
       </ScrollViewer>
     </Grid>
 
