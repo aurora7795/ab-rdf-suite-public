@@ -147,10 +147,10 @@ public sealed class AriadneXmlTests : IDisposable
     }
 
     [Fact]
-    public async Task Delete_by_search_is_reported_as_not_yet_supported()
+    public async Task Delete_without_a_where_clause_is_refused()
     {
         var delete = await Executor().ExecuteAsync("<EntityManipulation><DeleteEntity><Namespace>x</Namespace><EntityType>Y</EntityType></DeleteEntity></EntityManipulation>");
-        Assert.Contains("not supported yet", delete[0].Value);
+        Assert.Contains("needs a Where clause", delete[0].Value);
     }
 
     [Fact]

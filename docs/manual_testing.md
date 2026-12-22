@@ -88,6 +88,14 @@ DESCRIBE ENTITY_TYPE Person;
 LIST ALL_ENTITY_TYPES;
 ```
 
+### EQL: update and delete by search (#31) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Against Fuseki, then Oxigraph, create a few `Person` entities and run `UPDATE ENTITY Person SET (age 50) WHERE name = 'Ann';` | "1 entity updated"; `SELECT name, age FROM Person;` shows the new age for Ann only |
+| Run `DELETE ENTITY Person WHERE age > 30;` | "N entities deleted"; the entities and their links are gone, other types are untouched |
+| Run `DELETE ENTITY Person;` | Refused: "needs a Where clause"; nothing is deleted |
+
 ### Morse: canvas
 
 Needs a connection with an Ariadne namespace such as `http://example.org/ont#`, and at least two entity types and one
@@ -200,7 +208,7 @@ Needs a connection with an Ariadne namespace such as `http://example.org/ont#`. 
 | Delete type | It leaves the list. A type name such as `1st` or `my_type` is refused with a message |
 | Open EQL and run `DESCRIBE ENTITY_TYPE Person;` | Shows what the Types tab created |
 
-Not supported yet, and reported as such: `UPDATE ENTITY`, `UPDATE LINK` and `DELETE ENTITY` (#87), parameters (#86).
+Not supported yet, and reported as such: `UPDATE LINK`, parameters (#86).
 
 Automated: `AbRdfSuite.Morse.Tests` drives the real window headlessly, and `AbRdfSuite.AppCore.Tests` covers validation,
 credentials (including that no password reaches the workspace file) and connection tests against a stubbed endpoint.

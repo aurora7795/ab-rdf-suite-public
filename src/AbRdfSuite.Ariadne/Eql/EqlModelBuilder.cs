@@ -137,6 +137,22 @@ internal sealed class EqlModelBuilder(string defaultNamespace)
         return new AriadneLink(fromNs, fromUid, toNs, toUid, ns, name);
     }
 
+    /// <summary>Builds the search that finds the entities a DELETE ENTITY or UPDATE ENTITY statement acts on.</summary>
+    public SimpleSearchQuery EntitySearch(string entityType, EqlWhere? where)
+    {
+        var result = new SimpleSearchQuery();
+        var (ns, name) = TypeRef(entityType);
+        result.EntityTypes.Add(new AriadneEntityType(ns, name));
+        foreach (var filter in where?.Filters ?? [])
+        {
+            var holder = new AriadneSearchEntity();
+            holder.Attributes.Add(Filter(filter));
+            result.AndFilters.Add(holder);
+        }
+
+        return result;
+    }
+
     public SimpleSearchQuery SimpleSearch(EqlTabularQuery query)
     {
         var result = new SimpleSearchQuery { QueryAs = query.QueryAs is null ? null : "%" + query.QueryAs };
