@@ -2,18 +2,27 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="using:AbRdfSuite.AppCore"
              xmlns:local="using:AbRdfSuite.Morse"
+             xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.SearchView"
              x:DataType="core:SearchBuilderViewModel">
-  <Grid ColumnDefinitions="720,6,*">
-    <DockPanel Margin="4">
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
-        <Button x:Name="AddEntityButton" Content="Add entity (any type)" />
-        <Button x:Name="AddLinkButton" Content="Add link" />
-        <ToggleButton x:Name="TableModeButton" Content="Table" IsChecked="{Binding IsTable, Mode=TwoWay}" ToolTip.Tip="Search one entity type and show a table instead of networks" />
-        <Button x:Name="SearchButton" Content="Search" FontWeight="SemiBold" />
-        <Button x:Name="AddToCanvasButton" Content="Add to canvas" />
-      </StackPanel>
-      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,4,0,0" />
+  <DockPanel>
+   <ui:PageToolbar DockPanel.Dock="Top">
+    <ui:PageToolbar.RightContent>
+     <StackPanel Classes="group">
+      <ToggleButton x:Name="TableModeButton" Classes="ghost" Content="Table" IsChecked="{Binding IsTable, Mode=TwoWay}" ToolTip.Tip="Search one entity type and show a table instead of networks" />
+      <Button x:Name="AddToCanvasButton" Classes="ghost" Content="Add to canvas" />
+     </StackPanel>
+    </ui:PageToolbar.RightContent>
+    <StackPanel Classes="group">
+      <Button x:Name="SearchButton" Classes="primary"><StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconPlay}" /><TextBlock Text="Search" /></StackPanel></Button>
+      <Border Classes="sep" />
+      <Button x:Name="AddEntityButton" Classes="ghost" Content="Add entity" ToolTip.Tip="Add an entity of any type to the pattern" />
+      <Button x:Name="AddLinkButton" Classes="ghost" Content="Add link" />
+    </StackPanel>
+   </ui:PageToolbar>
+   <Grid ColumnDefinitions="3*,6,2*">
+    <DockPanel Margin="12,8,0,8">
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="{DynamicResource UiFontSizeSmall}" Foreground="{DynamicResource UiText2}" />
       <TextBox DockPanel.Dock="Bottom" x:Name="EqlBox" Text="{Binding Eql}" IsReadOnly="True" TextWrapping="Wrap" Height="70" PlaceholderText="The EQL for this search appears here after Search" Margin="0,4,0,0" />
       <Grid RowDefinitions="2*,4,*">
       <local:PatternView Grid.Row="0" Margin="0,6,0,0" />
@@ -25,7 +34,7 @@
           <ItemsControl x:Name="EntityList" ItemsSource="{Binding Entities}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="core:SearchEntityRow">
-                <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="3" Padding="6" Margin="0,0,0,6">
+                <Border BorderBrush="{DynamicResource UiBorder}" Background="{DynamicResource UiBg1}" BorderThickness="1" CornerRadius="{DynamicResource UiRadiusMd}" Padding="8" Margin="0,0,0,6">
                   <StackPanel Spacing="4">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <TextBlock Text="{Binding Alias}" FontWeight="Bold" VerticalAlignment="Center" Width="20" />
@@ -69,8 +78,8 @@
       </ScrollViewer>
       </Grid>
     </DockPanel>
-    <GridSplitter Grid.Column="1" />
-    <DockPanel Grid.Column="2" Margin="4">
+    <GridSplitter Grid.Column="1" Background="Transparent" />
+    <DockPanel Grid.Column="2" Margin="0,8,12,8">
       <DataGrid x:Name="TableGrid" IsVisible="{Binding IsTable}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Extended" />
       <ComboBox x:Name="NetworkBox" DockPanel.Dock="Top" IsVisible="{Binding !IsTable}" ItemsSource="{Binding Networks}" SelectedItem="{Binding SelectedNetwork}" PlaceholderText="All networks together" HorizontalAlignment="Stretch" Margin="0,0,0,4">
         <ComboBox.ItemTemplate>
@@ -85,5 +94,6 @@
         </ContentControl.DataTemplates>
       </ContentControl>
     </DockPanel>
-  </Grid>
+   </Grid>
+  </DockPanel>
 </UserControl>

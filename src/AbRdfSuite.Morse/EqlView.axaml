@@ -3,39 +3,45 @@
              xmlns:ae="using:AvaloniaEdit"
              xmlns:core="using:AbRdfSuite.AppCore"
              xmlns:local="using:AbRdfSuite.Morse"
+             xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.EqlView"
              x:DataType="core:EqlConsoleViewModel">
-  <Grid RowDefinitions="Auto,*,6,*" Margin="8">
-    <DockPanel Grid.Row="0" Margin="0,0,0,6">
-      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6">
-        <Button x:Name="RunButton" Content="Run" IsEnabled="{Binding !IsRunning}" />
-        <Button x:Name="CheckButton" Content="Check syntax" />
-        <Button x:Name="CancelButton" Content="Cancel" IsEnabled="{Binding IsRunning}" />
+  <Grid RowDefinitions="Auto,*,6,*">
+    <ui:PageToolbar Grid.Row="0">
+      <ui:PageToolbar.RightContent>
+        <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="{DynamicResource UiText2}" TextTrimming="CharacterEllipsis" MaxWidth="500" Text="{Binding Status}" />
+      </ui:PageToolbar.RightContent>
+      <StackPanel Classes="group">
+        <Button x:Name="RunButton" Classes="primary" IsEnabled="{Binding !IsRunning}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconPlay}" /><TextBlock Text="Run" /></StackPanel>
+        </Button>
+        <Button x:Name="CancelButton" Classes="ghost" Content="Cancel" IsEnabled="{Binding IsRunning}" />
+        <Border Classes="sep" />
+        <Button x:Name="CheckButton" Classes="ghost" Content="Check syntax" />
       </StackPanel>
-      <TextBlock x:Name="StatusText" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding Status}" />
-    </DockPanel>
+    </ui:PageToolbar>
 
-    <ae:TextEditor x:Name="Editor" Grid.Row="1" FontFamily="Menlo,Consolas,monospace" ShowLineNumbers="True" />
-    <GridSplitter Grid.Row="2" />
+    <ae:TextEditor x:Name="Editor" Grid.Row="1" Margin="12,8,12,0" FontFamily="{DynamicResource UiMonoFont}" ShowLineNumbers="True" />
+    <GridSplitter Grid.Row="2" Background="Transparent" />
 
-    <TabControl Grid.Row="3">
+    <TabControl Grid.Row="3" Margin="12,0,12,8">
       <TabItem Header="Results">
-        <Grid ColumnDefinitions="300,6,*">
+        <Grid ColumnDefinitions="300,6,*" Margin="0,8,0,0">
           <ListBox x:Name="OutcomeList" Grid.Column="0" ItemsSource="{Binding Outcomes}" SelectedItem="{Binding Selected}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="core:EqlOutcome">
                 <StackPanel>
-                  <TextBlock Text="{Binding Statement}" TextTrimming="CharacterEllipsis" FontFamily="Menlo,Consolas,monospace" FontSize="11" />
-                  <TextBlock Text="{Binding Kind}" Opacity="0.6" FontSize="11" />
+                  <TextBlock Text="{Binding Statement}" TextTrimming="CharacterEllipsis" FontFamily="{DynamicResource UiMonoFont}" FontSize="11" />
+                  <TextBlock Text="{Binding Kind}" Foreground="{DynamicResource UiText2}" FontSize="11" />
                 </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <GridSplitter Grid.Column="1" />
+          <GridSplitter Grid.Column="1" Background="Transparent" />
           <Grid Grid.Column="2">
             <DataGrid x:Name="ResultsGrid" IsReadOnly="True" AutoGenerateColumns="False" />
             <ScrollViewer x:Name="MessageScroll" IsVisible="False">
-              <TextBox x:Name="MessageText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Menlo,Consolas,monospace" />
+              <TextBox x:Name="MessageText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="{DynamicResource UiMonoFont}" />
             </ScrollViewer>
           </Grid>
         </Grid>
@@ -48,7 +54,7 @@
         </ContentControl>
       </TabItem>
       <TabItem Header="Generated SPARQL">
-        <TextBox x:Name="SparqlText" IsReadOnly="True" AcceptsReturn="True" FontFamily="Menlo,Consolas,monospace" Text="{Binding GeneratedSparql, Mode=OneWay}" />
+        <TextBox x:Name="SparqlText" IsReadOnly="True" AcceptsReturn="True" FontFamily="{DynamicResource UiMonoFont}" Text="{Binding GeneratedSparql, Mode=OneWay}" />
       </TabItem>
       <TabItem Header="Problems">
         <ListBox x:Name="ProblemList" ItemsSource="{Binding Problems}">

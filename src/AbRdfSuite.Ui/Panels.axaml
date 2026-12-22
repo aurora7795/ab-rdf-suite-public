@@ -56,4 +56,10 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource UiText2}" />
   </Style>
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="FontSize" Value="{DynamicResource UiFontSizeSmall}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource UiText2}" />
+    <Setter Property="Margin" Value="0,6,0,0" />
+  </Style>
 </Styles>
