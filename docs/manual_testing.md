@@ -303,3 +303,12 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Click each arrow in turn | Each is selected on its own and the properties show its link name |
 | Drag one box around | The arrows follow and stay apart |
 | Export as SVG and open the file | The arrows are apart in the picture too |
+
+### Morse: rectangle selection (#39)
+
+| Step | Expected result |
+| --- | --- |
+| On a Canvas with five or more entities, press on empty space and drag a rectangle over some of them | A dashed blue rectangle follows the mouse. On release the boxes it touches have a blue border and the status says how many are marked |
+| Drag one marked box | All marked boxes move together and keep their distances; none goes past the top or left edge |
+| Click on empty space or on an unmarked box | The marks clear |
+| With Link mode on, press on empty space | No rectangle is drawn |

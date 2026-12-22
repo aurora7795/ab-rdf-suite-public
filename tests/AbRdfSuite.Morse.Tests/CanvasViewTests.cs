@@ -243,6 +243,40 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task Dragging_a_rectangle_marks_boxes_and_dragging_one_moves_them_all() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var (view, model, window) = await OpenAsync(store);
+        model.SelectedType = model.Palette.Single(t => t.Name == "Person");
+        await view.AddEntityAsync(Fill(("name", "Ann")), 100, 100);
+        await view.AddEntityAsync(Fill(("name", "Bob")), 400, 100);
+        await view.AddEntityAsync(Fill(("name", "Cy")), 100, 400);
+        window.UpdateLayout();
+        Avalonia.Point At(double x, double y) => Avalonia.VisualExtensions.TranslatePoint(view.Drawing, new Avalonia.Point(x, y), window)!.Value;
+
+        window.MouseDown(At(10, 10), Avalonia.Input.MouseButton.Left);
+        window.MouseMove(At(300, 60));
+        window.MouseMove(At(520, 160));
+        window.MouseUp(At(520, 160), Avalonia.Input.MouseButton.Left);
+
+        Assert.Equal(2, model.Marked.Count);
+        Assert.DoesNotContain(model.Nodes.Single(n => n.Label == "Cy"), model.Marked);
+        var ann = model.Nodes.Single(n => n.Label == "Ann");
+        var bob = model.Nodes.Single(n => n.Label == "Bob");
+        var (annX, bobX) = (ann.X, bob.X);
+
+        var grab = At(ann.X, ann.Y);
+        window.MouseDown(grab, Avalonia.Input.MouseButton.Left);
+        window.MouseMove(new Avalonia.Point(grab.X + 50, grab.Y + 30));
+        window.MouseUp(new Avalonia.Point(grab.X + 50, grab.Y + 30), Avalonia.Input.MouseButton.Left);
+
+        Assert.Equal(annX + 50, ann.X, 1);
+        Assert.Equal(bobX + 50, bob.X, 1);
+        Assert.Equal(2, model.Marked.Count);
+        Assert.Equal(400, model.Nodes.Single(n => n.Label == "Cy").Y, 1);
+    });
+
+    [Fact]
     public Task A_view_is_saved_and_reopened_from_the_recent_list() => ui.Run(async () =>
     {
         var folder = IoPath.Combine(IoPath.GetTempPath(), "abrdf-view-" + Guid.NewGuid().ToString("N"));
