@@ -185,7 +185,16 @@ public sealed class EntityCanvasViewModel : ObservableObject
 
     /// <summary>Reads the entity types and link types from the store.</summary>
     /// <returns>A task that completes when the palette is filled.</returns>
-    public Task RefreshAsync() => RunAsync(async () =>
+    public async Task RefreshAsync()
+    {
+        await LoadSchemaAsync().ConfigureAwait(true);
+        await SyncPicturesAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Raised when pictures fetched from the store changed what is on this computer, so the client can draw them.</summary>
+    public event EventHandler? PicturesChanged;
+
+    private Task<bool> LoadSchemaAsync() => RunAsync(async () =>
     {
         snapshot = await schema.LoadAsync().ConfigureAwait(true);
         var keep = SelectedType?.Name;
@@ -197,8 +206,7 @@ public sealed class EntityCanvasViewModel : ObservableObject
 
         SelectedType = Palette.FirstOrDefault(t => t.Name == keep);
         OnPropertyChanged(nameof(LinkTypes));
-        var pictures = await SyncPicturesAsync().ConfigureAwait(true);
-        return string.Create(CultureInfo.InvariantCulture, $"{Palette.Count} entity type(s), {snapshot.LinkTypes.Count} link type(s).") + pictures;
+        return string.Create(CultureInfo.InvariantCulture, $"{Palette.Count} entity type(s), {snapshot.LinkTypes.Count} link type(s).");
     });
 
     /// <summary>Gives an entity type a picture, on this computer and in the store.</summary>
@@ -245,21 +253,29 @@ public sealed class EntityCanvasViewModel : ObservableObject
         }
     }
 
-    private async Task<string> SyncPicturesAsync()
+    private async Task SyncPicturesAsync()
     {
         if (Images is not { } images)
         {
-            return string.Empty;
+            return;
         }
 
         try
         {
             var (fetched, sent) = await TypeImageSync.SyncAsync(connector, images, Palette.Select(t => t.Namespace + t.Name)).ConfigureAwait(true);
-            return fetched + sent == 0 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $" Pictures: {fetched} fetched from the store, {sent} sent to it.");
+            if (fetched + sent > 0)
+            {
+                Status += string.Create(CultureInfo.InvariantCulture, $" Pictures: {fetched} fetched from the store, {sent} sent to it.");
+            }
+
+            if (fetched > 0)
+            {
+                PicturesChanged?.Invoke(this, EventArgs.Empty);
+            }
         }
         catch (Exception ex) when (ex is StoreException or HttpRequestException or IOException)
         {
-            return " Pictures were not synchronised: " + ex.Message;
+            Status += " Pictures were not synchronised: " + ex.Message;
         }
     }
 

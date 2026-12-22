@@ -417,4 +417,3 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | On a second computer (or after deleting the local `type-images` folder) connect to the same store and open the Canvas | The picture appears, and the status says how many were fetched |
 | Press Remove image, then connect from the second computer again | The picture is gone there too |
 | Before updating, set a picture with an older build, then connect with this build | The picture is sent to the store (status: "sent") |
-

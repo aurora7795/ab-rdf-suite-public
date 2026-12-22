@@ -550,6 +550,7 @@ public sealed partial class CanvasView : UserControl
             model.Nodes.CollectionChanged -= OnNodesChanged;
             model.Edges.CollectionChanged -= OnEdgesChanged;
             model.PropertyChanged -= OnModelChanged;
+            model.PicturesChanged -= OnPicturesChanged;
         }
 
         model = next;
@@ -559,12 +560,15 @@ public sealed partial class CanvasView : UserControl
             model.Nodes.CollectionChanged += OnNodesChanged;
             model.Edges.CollectionChanged += OnEdgesChanged;
             model.PropertyChanged += OnModelChanged;
+            model.PicturesChanged += OnPicturesChanged;
         }
 
         Watch();
         Redraw();
         ShowViewState();
     }
+
+    private void OnPicturesChanged(object? sender, EventArgs e) => RefreshPictures();
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {

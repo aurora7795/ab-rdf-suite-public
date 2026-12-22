@@ -108,4 +108,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - `AriadneInfo` placeholder and its smoke test, superseded by the real library and its tests.
-
