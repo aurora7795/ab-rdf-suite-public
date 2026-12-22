@@ -200,7 +200,7 @@ internal sealed class AriadneXmlReader(string defaultNamespace)
         return new AriadneLink(fromNs, fromUid, toNs, toUid, ns, name);
     }
 
-    private static string? Clean(string? value) => value?.Trim().Trim('"').Trim('\'');
+    internal static string? Clean(string? value) => value?.Trim().Trim('"').Trim('\'');
 
     public static AriadneSearchAttribute ReadFilter(XElement filter)
     {
@@ -221,7 +221,18 @@ internal sealed class AriadneXmlReader(string defaultNamespace)
             token = token[4..];
         }
 
-        var value = Clean(single?.Value);
+        return BuildFilter(name, token, negated, Clean(single?.Value), values);
+    }
+
+    /// <summary>Makes a search condition from an operator token (<c>EQUALITY</c>, <c>LIKE</c>, <c>GREATERTHAN</c>, ...) and already cleaned values.</summary>
+    /// <param name="name">The attribute name.</param>
+    /// <param name="token">The operator, in upper case, without <c>NOT</c>.</param>
+    /// <param name="negated">Whether the condition is negated.</param>
+    /// <param name="value">The single value.</param>
+    /// <param name="values">The values of <c>BETWEEN</c> and <c>IN</c>.</param>
+    /// <returns>The condition.</returns>
+    internal static AriadneSearchAttribute BuildFilter(string name, string token, bool negated, string? value, IReadOnlyList<string> values)
+    {
         if (negated)
         {
             return token switch

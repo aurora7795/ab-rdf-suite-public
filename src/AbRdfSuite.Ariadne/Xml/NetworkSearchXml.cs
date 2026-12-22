@@ -62,31 +62,11 @@ internal static class NetworkSearchXml
 
     private static async Task ReadEqlFormAsync(XElement searchQuery, NetworkSearchQuery query, AriadneXmlReader reader, DdlService schema, CancellationToken cancellationToken)
     {
-        var entityTypes = new List<(NetworkSearchEntity Entity, string Iri)>();
-        var unnamed = 0;
+        var spec = new NetworkSearchSpec();
         foreach (var from in searchQuery.Descendants("From").Descendants("EntityType"))
         {
             var (ns, name) = reader.TypeRef(from, "EntityTypeUrl", ["EntityName"]);
-            if (ns.Length == 0)
-            {
-                ns = query.Namespace;
-            }
-
-            var iri = ns + name;
-            var alias = AriadneXmlReader.Text(from, "Alias");
-            if (alias.Length == 0)
-            {
-                alias = iri + (unnamed++).ToString(CultureInfo.InvariantCulture);
-            }
-
-            var entity = new NetworkSearchEntity { Alias = alias, EntityType = iri };
-            query.Entities.Add(entity);
-            entityTypes.Add((entity, iri));
-        }
-
-        if (query.Namespace.Length == 0 && entityTypes.Count > 0)
-        {
-            query.Namespace = RdfNames.SplitIri(entityTypes[0].Iri).Namespace;
+            spec.EntityTypes.Add(new NetworkEntitySpec(ns, name, AriadneXmlReader.Text(from, "Alias")));
         }
 
         foreach (var filter in searchQuery.Descendants("Where").Descendants("Filter"))
@@ -101,79 +81,29 @@ internal static class NetworkSearchXml
                 continue;
             }
 
-            var condition = AriadneXmlReader.ReadFilter(filter);
-            var target = await FindEntityAsync(filter, condition.AttributeName, entityTypes, query.Namespace, schema, cancellationToken).ConfigureAwait(false);
-            target.Conditions.Add(new NetworkSearchCondition(condition.AttributeName, condition.AttributeOperator, condition.AttributeValue ?? string.Empty));
+            spec.Filters.Add(new NetworkFilterSpec(AriadneXmlReader.Text(filter, "Alias"), AriadneXmlReader.ReadFilter(filter)));
         }
 
         foreach (var link in searchQuery.Descendants("FixedLink"))
         {
-            var directionality = AriadneXmlReader.Text(link, "Directionality");
-            query.Links.Add(new NetworkSearchLink
-            {
-                FromAlias = AriadneXmlReader.Text(link, "LinkFrom"),
-                ToAlias = AriadneXmlReader.Text(link, "LinkTo"),
-                Description = EmptyToWildcard(AriadneXmlReader.Text(link, "LinkName")),
-                NonDirectional = directionality.Replace("_", string.Empty, StringComparison.Ordinal).ToUpperInvariant() switch
-                {
-                    "DIRECTIONAL" => false,
-                    "NONDIRECTIONAL" => true,
-                    _ => throw new AriadneGeneralException("illegal Directionality type"),
-                },
-            });
+            spec.FixedLinks.Add(new NetworkFixedLinkSpec(
+                AriadneXmlReader.Text(link, "LinkFrom"),
+                AriadneXmlReader.Text(link, "LinkTo"),
+                AriadneXmlReader.Text(link, "LinkName"),
+                AriadneXmlReader.Text(link, "Directionality")));
         }
 
         foreach (var link in searchQuery.Descendants("ElasticLink"))
         {
-            query.Links.Add(ElasticLink(AriadneXmlReader.Text(link, "LinkFrom"), AriadneXmlReader.Text(link, "LinkTo"), AriadneXmlReader.Text(link, "MaxHops")));
+            spec.ElasticLinks.Add(new NetworkElasticLinkSpec(AriadneXmlReader.Text(link, "LinkFrom"), AriadneXmlReader.Text(link, "LinkTo"), AriadneXmlReader.Text(link, "MaxHops")));
         }
+
+        await NetworkSearchBuilder.BuildAsync(spec, query, schema, cancellationToken).ConfigureAwait(false);
     }
 
-    private static async Task<NetworkSearchEntity> FindEntityAsync(
-        XElement filter,
-        string attributeName,
-        List<(NetworkSearchEntity Entity, string Iri)> entityTypes,
-        string defaultNamespace,
-        DdlService schema,
-        CancellationToken cancellationToken)
-    {
-        var alias = AriadneXmlReader.Text(filter, "Alias");
-        if (alias.Length > 0)
-        {
-            var named = entityTypes.Where(e => e.Entity.Alias == alias).Select(e => e.Entity).FirstOrDefault();
-            return named ?? throw new AriadneGeneralException($"Filter refers to alias '{alias}', which is not in the From list");
-        }
+    internal static string EmptyToWildcard(string? text) => string.IsNullOrWhiteSpace(text) ? "*" : text;
 
-        // A filter without an alias belongs to the one entity type that has the attribute in its domain.
-        var attributeIri = attributeName == "*" || attributeName == "http://www.w3.org/2000/01/rdf-schema#label" ? attributeName : DdlContext.Resolve(defaultNamespace, attributeName);
-        var matches = new List<NetworkSearchEntity>();
-        foreach (var (entity, iri) in entityTypes)
-        {
-            if (attributeIri == "*" || attributeIri == "http://www.w3.org/2000/01/rdf-schema#label")
-            {
-                matches.Add(entity);
-                continue;
-            }
-
-            var (typeNamespace, typeName) = RdfNames.SplitIri(iri);
-            var (attributeNamespace, attributeLocal) = RdfNames.SplitIri(attributeIri);
-            if (await schema.AttributeTypes.IsEntityTypeInDomainAsync(typeNamespace, typeName, attributeNamespace, attributeLocal, cancellationToken).ConfigureAwait(false))
-            {
-                matches.Add(entity);
-            }
-        }
-
-        if (matches.Count > 1 && attributeIri is not ("*" or "http://www.w3.org/2000/01/rdf-schema#label"))
-        {
-            throw new AriadneGeneralException($"Ambiguous refernce found for {attributeIri}");
-        }
-
-        return matches.Count > 0 ? matches[0] : throw new AriadneGeneralException($"No entity type in the search has the attribute {attributeIri}");
-    }
-
-    private static string EmptyToWildcard(string? text) => string.IsNullOrWhiteSpace(text) ? "*" : text;
-
-    private static NetworkSearchLink ElasticLink(string? from, string? to, string? maxHops) => new()
+    internal static NetworkSearchLink ElasticLink(string? from, string? to, string? maxHops) => new()
     {
         FromAlias = from ?? string.Empty,
         ToAlias = to ?? string.Empty,

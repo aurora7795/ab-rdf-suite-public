@@ -17,8 +17,8 @@ All store access goes through `IStoreConnector` and the SPARQL 1.1 Protocol, so 
 | `NetworkSearch` | Graph search (fixed, elastic and non-directional links) | `NetworkSearchService`, `NetworkSearchQuery`, `NetworkSearchResult` |
 | `Reports` | Owned and owner reports | `ReportService` |
 | `Transactions` | Buffered transactions over the Protocol | `StoreTransaction` (commit sends one request, rollback discards) |
-| `Eql` | Entity Query Language | `EqlParser`, `EqlTranslator`, `EqlLexer`, `EqlSyntaxException`; grammar in [eql-grammar.md](eql-grammar.md) |
-| `Xml` | Legacy XML form and sessions | `AriadneSession` (runs EQL scripts), `AriadneXmlExecutor`, `IEqlTranslator`, `EqlStatements` |
+| `Eql` | Entity Query Language | `EqlParser` (`ParseStatement` gives the syntax tree, `Parse` the legacy XML), the tree (`EqlStatement` and its records), `EqlExecutor` (runs a tree), `EqlXmlWriter`, `EqlTranslator`, `EqlLexer`, `EqlSyntaxException`; grammar in [eql-grammar.md](eql-grammar.md), design in [ADR 0009](adr/0009-eql-direct-compilation.md) |
+| `Xml` | Legacy XML form and sessions | `AriadneSession` (runs EQL scripts from the syntax tree, or XML), `AriadneXmlExecutor`, `IEqlTranslator`, `IEqlCompiler`, `EqlStatements` |
 
 ## Typical use
 
