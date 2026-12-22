@@ -11,6 +11,13 @@
             BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,0,0,1">
       <DockPanel Margin="12,0">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <TextBox x:Name="GraphBox" Width="200" PlaceholderText="Graph IRI (optional)" ToolTip.Tip="The graph for Import and Export RDF; blank uses the graphs named in the file, or every graph" />
+          <Button x:Name="ImportRdfButton" Classes="ghost" ToolTip.Tip="Load a Turtle, N-Quads or JSON-LD file into the store of this tab">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconOpen}" /><TextBlock Text="Import RDF…" /></StackPanel>
+          </Button>
+          <Button x:Name="ExportRdfButton" Classes="ghost" ToolTip.Tip="Save the data of this tab's store as Turtle, N-Quads or JSON-LD">
+            <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconExport}" /><TextBlock Text="Export RDF…" /></StackPanel>
+          </Button>
           <Button x:Name="HistoryButton" Classes="ghost" ToolTip.Tip="Show the history of runs">
             <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconHistory}" /><TextBlock Text="History" /></StackPanel>
           </Button>

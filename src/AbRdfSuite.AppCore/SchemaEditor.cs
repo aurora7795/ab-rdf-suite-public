@@ -45,9 +45,13 @@ public sealed class SchemaEditor
     /// <summary>The data types the editor offers, as XSD local names.</summary>
     public static readonly IReadOnlyList<string> DataTypes = ["string", "integer", "decimal", "float", "double", "boolean", "dateTime"];
 
+    private readonly IStoreConnector connector;
     private readonly DdlService ddl;
     private readonly DescribeService describe;
     private readonly string defaultNamespace;
+
+    /// <summary>Gets the store the editor works on, for exporting type data.</summary>
+    public IStoreConnector Connector => connector;
 
     /// <summary>Initializes a new instance of the <see cref="SchemaEditor"/> class.</summary>
     /// <param name="connector">The store.</param>
@@ -56,6 +60,7 @@ public sealed class SchemaEditor
     {
         ArgumentNullException.ThrowIfNull(connector);
         ArgumentException.ThrowIfNullOrWhiteSpace(defaultNamespace);
+        this.connector = connector;
         ddl = new DdlService(connector);
         describe = new DescribeService(connector);
         this.defaultNamespace = defaultNamespace;

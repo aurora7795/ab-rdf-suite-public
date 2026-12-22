@@ -77,6 +77,20 @@ public sealed class WorkbenchViewModel : ObservableObject
         activeTab.PropertyChanged += ActiveTabChanged;
     }
 
+    /// <summary>Reads an RDF file into the active tab's store.</summary>
+    /// <param name="path">The file (<c>.ttl</c>, <c>.nq</c> or <c>.jsonld</c>).</param>
+    /// <param name="graph">The graph IRI that receives every triple, or blank.</param>
+    /// <returns>The outcome; a file that does not parse changes nothing.</returns>
+    public Task<TransferOutcome> ImportRdfAsync(string path, string? graph) =>
+        RdfFileTransfer.ImportAsync(workbenchFactory(Profile).Connector, path, graph);
+
+    /// <summary>Writes the active tab's store, or one graph of it, to an RDF file.</summary>
+    /// <param name="path">The file to write.</param>
+    /// <param name="graph">The graph IRI to read, or blank for every graph.</param>
+    /// <returns>The outcome.</returns>
+    public Task<TransferOutcome> ExportRdfAsync(string path, string? graph) =>
+        RdfFileTransfer.ExportGraphAsync(workbenchFactory(Profile).Connector, path, graph);
+
     /// <summary>Gets the saved connections.</summary>
     public ObservableCollection<ConnectionProfile> Profiles => profileList.Items;
 

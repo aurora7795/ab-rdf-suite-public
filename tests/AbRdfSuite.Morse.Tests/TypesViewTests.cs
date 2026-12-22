@@ -49,6 +49,44 @@ public sealed class TypesViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task Export_type_data_writes_the_selected_types_entities_to_a_file() => ui.Run(async () =>
+    {
+        using var store = new AbRdfSuite.Ariadne.Connectors.LocalStoreConnector();
+        var model = new SchemaEditorViewModel(new SchemaEditor(store, "http://example.org/ont#"));
+        var view = new TypesView { DataContext = model };
+        var window = new Window { Content = view, Width = 900, Height = 600 };
+        window.Show();
+        await WaitAsync(() => !model.IsBusy);
+        var export = view.FindControl<Button>("ExportTypeButton")!;
+        Assert.False(export.IsEnabled);
+        view.FindControl<TextBox>("EntityNameBox")!.Text = "Person";
+        Click(view, "SaveEntityButton");
+        await WaitAsync(() => model.SelectedEntityType is not null);
+        await store.UpdateAsync("INSERT DATA { <http://example.org/ont#p1> a <http://example.org/ont#Person> ; <http://example.org/ont#name> \"Ann\" . }");
+        model.SelectedEntityType = null;
+
+        var folder = Directory.CreateTempSubdirectory("morse-export-").FullName;
+        try
+        {
+            await view.ExportTypeDataAsync(Path.Combine(folder, "none.ttl"));
+            Assert.Equal("Select an entity type first.", model.Status);
+
+            model.SelectedEntityType = model.EntityTypes.Single(t => t.Name == "Person");
+            window.UpdateLayout();
+            Assert.True(export.IsEnabled);
+            var path = Path.Combine(folder, "person.ttl");
+            await view.ExportTypeDataAsync(path);
+
+            Assert.Equal("Exported Person to person.ttl.", model.Status);
+            Assert.Contains("Ann", await File.ReadAllTextAsync(path), StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    });
+
+    [Fact]
     public Task A_colour_chosen_on_the_Types_page_is_used_for_the_type_and_can_be_reset() => ui.Run(async () =>
     {
         using var store = new InMemoryStoreConnector();

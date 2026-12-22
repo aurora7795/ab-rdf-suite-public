@@ -20,6 +20,9 @@ public sealed class QueryWorkbench
         this.connector = connector;
     }
 
+    /// <summary>Gets the store this workbench runs against, for imports and exports.</summary>
+    public IStoreConnector Connector => connector;
+
     /// <summary>Tells a SPARQL update from a query by its first keyword after any prologue.</summary>
     /// <param name="sparql">The statement text.</param>
     /// <returns><see langword="true"/> for an update.</returns>

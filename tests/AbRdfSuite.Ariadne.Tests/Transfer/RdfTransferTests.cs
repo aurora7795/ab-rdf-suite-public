@@ -111,7 +111,7 @@ public sealed class RdfTransferTests
         using var store = new LocalStoreConnector();
 
         await Assert.ThrowsAnyAsync<Exception>(() => new RdfTransfer(store).ImportAsync("<a> <b> ", RdfFormat.Turtle));
-        await Assert.ThrowsAnyAsync<Exception>(() => new RdfTransfer(store).ImportAsync("{ not json", RdfFormat.JsonLd));
+        await Assert.ThrowsAsync<VDS.RDF.Parsing.RdfParseException>(() => new RdfTransfer(store).ImportAsync("{ not json", RdfFormat.JsonLd));
 
         Assert.Equal("0", await CountAsync(store, "?s ?p ?o"));
     }

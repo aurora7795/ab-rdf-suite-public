@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Import and export RDF in the clients: RobinSPARQL has Import RDF… and Export RDF… (with a graph box) and Morse has Import RDF… on the connection screen and Export type data… on the Types tab, for Turtle, N-Quads and JSON-LD by file extension. A file that does not parse reports the error and changes nothing (#76). A JSON-LD syntax error now surfaces as a parse error like the other formats.
 - The Types page can set the colour of an entity type, as the Canvas list already could.
 - Query parameters in scripts: a search or `CREATE ENTITY` named with `QUERYAS %p` keeps its rows, and a later statement that uses `%p.column` (or `%p.UID`; use `SELECT *` to get the UID) runs once per row. Several aliases are joined row by row (an alias with one row serves every row); a search with no rows skips the statement and says so; aliases last until the transaction ends (outside a transaction, until the script ends); one statement runs at most 1,000 times (`AriadneSession.MaxParameterRows`). Unknown aliases and columns are left as written, so the store answers as before (#30).
 Empty states on Search and Reports: before the first run the result area says what to do instead of staying blank.

@@ -12,6 +12,7 @@ public sealed partial class TypesView : UserControl
     {
         InitializeComponent();
         RefreshButton.Click += async (_, _) => await Run(m => m.RefreshAsync());
+        ExportTypeButton.Click += async (_, _) => await PickAndExportAsync();
         NewEntityButton.Click += (_, _) => Model?.NewEntityType();
         AddAttributeButton.Click += (_, _) => Model?.AddAttribute();
         SaveEntityButton.Click += async (_, _) => await Run(m => m.SaveEntityTypeAsync());
@@ -38,6 +39,37 @@ public sealed partial class TypesView : UserControl
         if (Model is { } model)
         {
             await action(model);
+        }
+    }
+
+    /// <summary>Writes the selected entity type's data to a file. Tests drive the view with this.</summary>
+    /// <param name="path">The file; its extension gives the syntax.</param>
+    /// <returns>A task that completes when the file is written.</returns>
+    internal async Task ExportTypeDataAsync(string path)
+    {
+        if (Model is { } model)
+        {
+            await model.ExportSelectedTypeAsync(path, ExportGraphBox.Text);
+        }
+    }
+
+    private async Task PickAndExportAsync()
+    {
+        if (Model?.SelectedEntityType is not { } selected || TopLevel.GetTopLevel(this)?.StorageProvider is not { CanSave: true } storage)
+        {
+            return;
+        }
+
+        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        {
+            Title = "Export " + selected.Name + " data",
+            SuggestedFileName = selected.Name + ".ttl",
+            DefaultExtension = "ttl",
+            FileTypeChoices = [new Avalonia.Platform.Storage.FilePickerFileType("Turtle, N-Quads, JSON-LD") { Patterns = [.. RdfFileTransfer.Patterns] }],
+        });
+        if (file?.Path is { IsFile: true, LocalPath: { } path })
+        {
+            await ExportTypeDataAsync(path);
         }
     }
 
