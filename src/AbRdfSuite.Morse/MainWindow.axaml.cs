@@ -47,6 +47,19 @@ public sealed partial class MainWindow : Window
                 model.UseFile(path);
             }
         };
+        ImportRdfButton.Click += async (_, _) =>
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Import an RDF file",
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType("Turtle, N-Quads, JSON-LD") { Patterns = [.. RdfFileTransfer.Patterns] }],
+            });
+            if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
+            {
+                await ImportRdfFileAsync(path);
+            }
+        };
         NewFileButton.Click += async (_, _) =>
         {
             var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Create a file to use as the store", SuggestedFileName = "store.nq", DefaultExtension = "nq" });
@@ -115,6 +128,11 @@ public sealed partial class MainWindow : Window
         };
         Closed += (_, _) => model.Dispose();
     }
+
+    /// <summary>Reads an RDF file into the connected store, into the graph in the graph box. Tests drive the window with this.</summary>
+    /// <param name="path">The file (<c>.ttl</c>, <c>.nq</c> or <c>.jsonld</c>).</param>
+    /// <returns>A task that completes when the import has finished.</returns>
+    internal Task ImportRdfFileAsync(string path) => model.ImportFileAsync(path, ImportGraphBox.Text);
 
     private void OnRailClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {

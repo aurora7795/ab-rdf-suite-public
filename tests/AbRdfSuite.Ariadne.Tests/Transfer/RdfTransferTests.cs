@@ -33,6 +33,32 @@ public sealed class RdfTransferTests
         Assert.Contains(copy.Triples, t => t.Object is ILiteralNode { Value: "Ann \"the\" <&> é\nline two", Language: "" });
     }
 
+    [Theory]
+    [InlineData("<< <http://example.org/a> <http://example.org/b> <http://example.org/c> >> <http://example.org/certainty> \"0.9\" .")]
+    [InlineData("<http://example.org/a> <http://example.org/b> <http://example.org/c> {| <http://example.org/src> <http://example.org/x> |} .")]
+    public async Task A_quoted_triple_is_refused_before_anything_is_written(string document)
+    {
+        using var store = new LocalStoreConnector();
+        var transfer = new RdfTransfer(store) { BatchSize = 1 };
+
+        // The plain triple that comes first in the annotation form must not reach the store when the document is refused.
+        var error = await Assert.ThrowsAsync<NotSupportedException>(() => transfer.ImportAsync(document, RdfFormat.Turtle));
+
+        Assert.Contains("ADR 0012", error.Message, StringComparison.Ordinal);
+        var graph = await GraphOfAsync(store, "?s ?p ?o .");
+        Assert.Empty(graph.Triples);
+    }
+
+    [Theory]
+    [InlineData("<http://example.org/a> <http://example.org/b> <<( <http://example.org/a> <http://example.org/b> <http://example.org/c> )>> .")]
+    [InlineData("<http://example.org/a> <http://example.org/b> \"hello\"@ar--rtl .")]
+    public async Task RDF_1_2_only_syntax_is_a_parse_error_until_the_parser_supports_it(string document)
+    {
+        using var store = new LocalStoreConnector();
+
+        await Assert.ThrowsAsync<VDS.RDF.Parsing.RdfParseException>(() => new RdfTransfer(store).ImportAsync(document, RdfFormat.Turtle));
+    }
+
     [Fact]
     public async Task Export_leaves_out_other_types_and_can_read_one_graph()
     {
@@ -85,7 +111,7 @@ public sealed class RdfTransferTests
         using var store = new LocalStoreConnector();
 
         await Assert.ThrowsAnyAsync<Exception>(() => new RdfTransfer(store).ImportAsync("<a> <b> ", RdfFormat.Turtle));
-        await Assert.ThrowsAnyAsync<Exception>(() => new RdfTransfer(store).ImportAsync("{ not json", RdfFormat.JsonLd));
+        await Assert.ThrowsAsync<VDS.RDF.Parsing.RdfParseException>(() => new RdfTransfer(store).ImportAsync("{ not json", RdfFormat.JsonLd));
 
         Assert.Equal("0", await CountAsync(store, "?s ?p ?o"));
     }

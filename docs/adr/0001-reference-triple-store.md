@@ -21,4 +21,4 @@ Tests today need a private Virtuoso server with hardcoded connection details, so
 
 - Tests run anywhere Docker runs; no private infrastructure.
 - Some legacy behaviour that relied on Virtuoso extensions may need re-expressing in plain SPARQL 1.1 or be dropped; this is audited in the Virtuoso dependency audit issue.
-- RDF 1.2 and SPARQL 1.2 are not yet required; revisit once they reach Recommendation and stores support them.
+- RDF 1.2 and SPARQL 1.2 are not yet required; revisit once they reach Recommendation and stores support them (see [ADR 0012](0012-rdf-1-2-readiness.md)).

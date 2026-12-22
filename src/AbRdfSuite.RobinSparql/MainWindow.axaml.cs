@@ -155,6 +155,8 @@ public sealed partial class MainWindow : Window
         HistoryButton.Click += (_, _) => ShowHistory();
         OpenFileButton.Click += async (_, _) => await PickAndOpenAsync();
         SaveFileButton.Click += async (_, _) => await PickAndSaveAsync();
+        ImportRdfButton.Click += async (_, _) => await PickAndImportRdfAsync();
+        ExportRdfButton.Click += async (_, _) => await PickAndExportRdfAsync();
         RunButton.Click += async (_, _) => await RunAsync();
         CancelButton.Click += (_, _) => model.Cancel();
         SaveButton.Click += (_, _) => SaveProfile();
@@ -441,6 +443,65 @@ public sealed partial class MainWindow : Window
         }
 
         StatusText.Text = "Saved " + Path.GetFileName(path) + ".";
+    }
+
+    /// <summary>Reads an RDF file into the store of the active tab, into the graph named in the graph box. Public so tests can drive the window.</summary>
+    /// <param name="path">The file (<c>.ttl</c>, <c>.nq</c> or <c>.jsonld</c>).</param>
+    /// <returns>A task that completes when the import has finished.</returns>
+    public async Task ImportRdfFileAsync(string path)
+    {
+        StatusText.Text = "Importing " + System.IO.Path.GetFileName(path) + "…";
+        var outcome = await model.ImportRdfAsync(path, GraphBox.Text);
+        StatusText.Text = outcome.Succeeded ? outcome.Message : "Error: " + outcome.Message;
+    }
+
+    /// <summary>Writes the data of the active tab's store to an RDF file, from the graph named in the graph box. Public so tests can drive the window.</summary>
+    /// <param name="path">The file to write; its extension gives the syntax.</param>
+    /// <returns>A task that completes when the file is written.</returns>
+    public async Task ExportRdfFileAsync(string path)
+    {
+        StatusText.Text = "Exporting…";
+        var outcome = await model.ExportRdfAsync(path, GraphBox.Text);
+        StatusText.Text = outcome.Succeeded ? outcome.Message : "Error: " + outcome.Message;
+    }
+
+    private async Task PickAndImportRdfAsync()
+    {
+        if (StorageProvider is not { CanOpen: true } storage)
+        {
+            return;
+        }
+
+        var files = await storage.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
+        {
+            Title = "Import an RDF file",
+            AllowMultiple = false,
+            FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("Turtle, N-Quads, JSON-LD") { Patterns = [.. RdfFileTransfer.Patterns] }],
+        });
+        if (files.Count == 1 && files[0].Path is { IsFile: true, LocalPath: { } path })
+        {
+            await ImportRdfFileAsync(path);
+        }
+    }
+
+    private async Task PickAndExportRdfAsync()
+    {
+        if (StorageProvider is not { CanSave: true } storage)
+        {
+            return;
+        }
+
+        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        {
+            Title = "Export the store as RDF",
+            SuggestedFileName = "export.ttl",
+            DefaultExtension = "ttl",
+            FileTypeChoices = [new Avalonia.Platform.Storage.FilePickerFileType("Turtle, N-Quads, JSON-LD") { Patterns = [.. RdfFileTransfer.Patterns] }],
+        });
+        if (file?.Path is { IsFile: true, LocalPath: { } path })
+        {
+            await ExportRdfFileAsync(path);
+        }
     }
 
     private async Task PickAndOpenAsync()

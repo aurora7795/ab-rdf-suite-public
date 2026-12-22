@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Import and export RDF in the clients: RobinSPARQL has Import RDF… and Export RDF… (with a graph box) and Morse has Import RDF… on the connection screen and Export type data… on the Types tab, for Turtle, N-Quads and JSON-LD by file extension. A file that does not parse reports the error and changes nothing (#76). A JSON-LD syntax error now surfaces as a parse error like the other formats.
+- The Types page can set the colour of an entity type, as the Canvas list already could.
 - Query parameters in scripts: a search or `CREATE ENTITY` named with `QUERYAS %p` keeps its rows, and a later statement that uses `%p.column` (or `%p.UID`; use `SELECT *` to get the UID) runs once per row. Several aliases are joined row by row (an alias with one row serves every row); a search with no rows skips the statement and says so; aliases last until the transaction ends (outside a transaction, until the script ends); one statement runs at most 1,000 times (`AriadneSession.MaxParameterRows`). Unknown aliases and columns are left as written, so the store answers as before (#30).
 Empty states on Search and Reports: before the first run the result area says what to do instead of staying blank.
 Choose a colour for an entity type: pick one of the eight palette colours in the Canvas type list; it shows on the canvas, swatches, Search, Reports and the SVG export, is kept between runs and can be reset (#99).
@@ -112,6 +114,7 @@ Shared inspector and empty states (Morse): a styled properties inspector on the 
 - Morse: drag a tab's header onto another tab to move it there; the order is remembered with the open tabs (part of #55).
 - Morse: entity type pictures are kept in the store (a `foaf:depiction` statement holding a `data:` URI, up to 192 KB) as well as in the local cache, so a picture set on one computer shows on any other that connects to the same store. Opening the Canvas fetches the store's pictures, and sends local pictures the store lacks, which migrates existing ones; clearing a picture clears it in the store (#40).
 - Morse: drag a tab's header well clear of the tab strip, or choose Open in new window from its menu, to give it a window of its own; closing that window puts the tab back at the end of the strip (#55). A tab in its own window is not kept in the saved layout until it is put back.
+- Importing a Turtle, N-Quads or JSON-LD document that holds an RDF-star quoted triple now fails before anything is written, with a message that names ADR 0012; before, earlier batches could already be in the store. The ADR records the RDF 1.2 go/no-go and what the pinned dotNetRdf can and cannot read (#18).
 - Licence: the project is released under the MIT licence (`LICENSE`); the NuGet package carries the `MIT` licence expression, the VS Code extension ships the licence file, and the release check now fails a package without it (#56).
 
 ### Changed
