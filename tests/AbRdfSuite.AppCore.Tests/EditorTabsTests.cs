@@ -6,8 +6,8 @@ namespace AbRdfSuite.AppCore.Tests;
 
 public sealed class EditorTabsTests : IDisposable
 {
-    private static readonly ConnectionProfile Fuseki = new("Fuseki", new Uri("http://192.168.1.30:3030/ds/sparql"));
-    private static readonly ConnectionProfile Oxigraph = new("Oxigraph", new Uri("http://192.168.1.30:7879/query"));
+    private static readonly ConnectionProfile Fuseki = new("Fuseki", new Uri("http://fuseki.example:3030/ds/sparql"));
+    private static readonly ConnectionProfile Oxigraph = new("Oxigraph", new Uri("http://oxigraph.example:7879/query"));
 
     private readonly string directory = Path.Combine(Path.GetTempPath(), "abrdf-tabs-" + Guid.NewGuid().ToString("N"));
 
