@@ -8,6 +8,7 @@ Thanks for your interest. Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) f
 - **Standards first.** New code talks to triple stores through SPARQL 1.1 (Query, Update, Protocol) only. No store-specific extensions without an ADR in `docs/adr/`.
 - **Cross-platform.** New code must build and test on Windows, Linux and macOS.
 - Work in `src/` and `tests/` (solution `AbRdfSuite.slnx`, .NET 11 SDK; see [ADR 0003](docs/adr/0003-solution-layout-and-toolchain.md)). Build and test with `dotnet test AbRdfSuite.slnx`; see [docs/testing.md](docs/testing.md).
+- **UI changes** follow [docs/ui-style.md](docs/ui-style.md): style classes and theme resources, no inline colours. CI compares screenshots of key screens; after a deliberate change to the look run `scripts/update-golden.sh` and commit `tests/ui-golden`.
 
 ## Dependency policy
 

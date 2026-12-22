@@ -25,7 +25,7 @@
         <Button x:Name="RemoveButton" Content="Delete selected" />
         <TextBlock Text="Drag a type in; join boxes with arrows." Opacity="0.6" VerticalAlignment="Center" />
       </StackPanel>
-      <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#10808080">
+      <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource UiBg1}">
         <Grid>
           <Canvas x:Name="Surface" Focusable="True" Background="Transparent" Width="1200" Height="800" HorizontalAlignment="Left" VerticalAlignment="Top" />
           <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" Opacity="0.5" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
