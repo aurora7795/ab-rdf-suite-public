@@ -37,6 +37,20 @@ jobs:
       - name: No hard-coded colours in views
         run: scripts/check-ui-colours.sh
 
+  change-fragment:
+    name: Change fragment
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the pull request adds a change fragment
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: scripts/check-change-fragment.sh
+
   markdown-lint:
     name: Markdown lint
     runs-on: ubuntu-latest
