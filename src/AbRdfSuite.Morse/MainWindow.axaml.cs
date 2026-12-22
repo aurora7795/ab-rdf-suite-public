@@ -55,6 +55,9 @@ public sealed partial class MainWindow : Window
                 model.UseFile(path);
             }
         };
+        Tabs.AddHandler(PointerMovedEvent, OnTabsMoved, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        Tabs.AddHandler(PointerReleasedEvent, OnTabsReleased, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        Deactivated += (_, _) => draggedTab = null;
         DisconnectButton.Click += (_, _) => model.Disconnect();
         SettingsButton.Click += async (_, _) => await EditSettingsAsync();
         ManagerSettingsButton.Click += async (_, _) => await EditSettingsAsync();
@@ -126,6 +129,42 @@ public sealed partial class MainWindow : Window
         if (TabOf(sender) is { } tab)
         {
             model.MoveDocument(tab, 1);
+        }
+    }
+
+    private DocumentTab? draggedTab;
+
+    private void OnTabHeaderPressed(object? sender, Avalonia.Input.PointerPressedEventArgs e)
+    {
+        draggedTab = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && e.Source is not Button ? TabOf(sender) : null;
+        if (draggedTab is not null)
+        {
+            // Hold the pointer so the release always arrives, even outside the tab strip.
+            e.Pointer.Capture(Tabs);
+        }
+    }
+
+    private void OnTabsReleased(object? sender, Avalonia.Input.PointerReleasedEventArgs e)
+    {
+        if (draggedTab is not null)
+        {
+            draggedTab = null;
+            e.Pointer.Capture(null);
+        }
+    }
+
+    private void OnTabsMoved(object? sender, Avalonia.Input.PointerEventArgs e)
+    {
+        if (draggedTab is not { } tab)
+        {
+            return;
+        }
+
+        if (Avalonia.VisualTree.VisualExtensions.GetVisualAt(Tabs, e.GetPosition(Tabs)) is { } hit
+            && Avalonia.VisualTree.VisualExtensions.FindAncestorOfType<TabItem>(hit) is { DataContext: DocumentTab target }
+            && !ReferenceEquals(target, tab))
+        {
+            model.MoveDocumentTo(tab, target);
         }
     }
 
