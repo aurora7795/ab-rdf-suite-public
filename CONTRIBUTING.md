@@ -29,3 +29,5 @@ Versions come from git tags (`vX.Y.Z[-preview.N]`) and are never edited by hand.
 ## Style
 
 `.editorconfig` defines formatting. `dotnet format AbRdfSuite.slnx --verify-no-changes` is enforced in CI.
+
+Do not commit private IP addresses, internal host names or absolute home paths. Use placeholders such as `http://fuseki.example:3030` and environment variables. CI runs `scripts/check-private-hosts.sh`; run it locally before pushing.

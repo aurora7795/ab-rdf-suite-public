@@ -46,7 +46,7 @@ network search builder (`NetworkSearchBuilder`), are now used by both paths.
   (`TabularSearchService.BuildQueryAsync` is public) but not for the rest, for the reason above. A public API that did only part
   of the job would mislead, so none was added. If the AI work needs a "what would this send" mode, the way to get it is a
   recording `IStoreConnector`, as the tests use, and not a second SPARQL writer.
-- `UPDATE ENTITY`, `DELETE ENTITY ... WHERE` and `UPDATE LINK` are parsed into the tree and answer "not supported yet", as they did.
+- `UPDATE LINK` is parsed into the tree and answers "not supported yet", as it did. `UPDATE ENTITY` and `DELETE ENTITY ... WHERE` now run by search (#31).
 - `SOUNDSLIKE` is in the grammar and the tree and is rejected when a search is built, as before.
 - Two corner cases of the XML text are not reproduced from the tree: `NOT NOT IN (...)` writes one `<Not>` and not two. The
   meaning (negated) is the same.

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Removed a private LAN address from the docs and tests (placeholders such as `http://fuseki.example:3030` now); a new CI check, `scripts/check-private-hosts.sh`, fails on private IPv4 addresses, internal host names and absolute home paths in tracked files (#66; whether to rewrite git history is #67).
 - Morse: links between the same two entities are drawn side by side instead of on top of each other, so each can be read and selected, on the canvas and in SVG export (part of #39).
 - Morse: the Reports tab says which entity is selected, keeps its buttons disabled until one is, says when nothing is found, and re-runs the last report when you select another entity on the Canvas (#162).
 - Morse: the entity and link dialogs have a fixed, sensible size, are never maximised, scroll when long and open centred on the main window; on Windows the edit dialog had opened full size and hidden the main window (#158).
@@ -19,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `docs/dependency-audit.md`: every direct dependency with its licence and verdict, how CI enforces the licence allowlist, and what became of the legacy binaries (#22).
+- `UPDATE ENTITY ... WHERE` and `DELETE ENTITY ... WHERE` work, in EQL and in the XML form: the Where clause runs as a tabular search for the UIDs, then each entity is updated or deleted (with its links). The answer says how many entities changed. A statement with no Where clause is refused (#31).
 - RobinSPARQL: SELECT and ASK results can be viewed and exported as SPARQL Results XML and JSON, with IRIs, literals, languages, datatypes and blank nodes kept typed. `QueryResult` and `WorkbenchResult` carry the typed `SparqlResultSet` (#53).
 - EQL runs straight from a syntax tree, with no XML in between (#32, [ADR 0009](docs/adr/0009-eql-direct-compilation.md)). `EqlParser.ParseStatement` returns a typed tree (`EqlStatement` and its records); `EqlExecutor` and `AriadneSession.ExecuteAsync(EqlStatement)` run it; `EqlXmlWriter` writes the legacy XML from it, byte for byte as before (all 46 golden files pass unchanged). `AriadneSession` now runs EQL from the tree whenever its translator is an `IEqlCompiler`, which `EqlTranslator` is, so existing code moves to the direct path with no change; a translator that is only an `IEqlTranslator` still goes through XML, and `AriadneXmlExecutor` still runs XML. Both paths share one set of operations, and tests run the golden statements and a 90-statement script by each path and require identical SPARQL and answers.
 - NuGet release pipeline: the package version comes from a `vX.Y.Z[-preview.N]` git tag (MinVer), a dry-run workflow packs and verifies the package on pull requests, and a tag publishes to nuget.org with trusted publishing and creates a GitHub Release with notes from this changelog (ADR 0010, #141, #26). Nothing is published until the owner sets up nuget.org.
@@ -57,7 +59,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Logging test showing the connector logs through `Microsoft.Extensions.Logging` (#18).
 
 - Morse EQL tab: script editor with EQL highlighting, Run, Check syntax, Cancel, a result per statement (table, message or description), the SPARQL generated for each statement, and a problems list with line and column (#40). Backed by `EqlConsole` and `EqlConsoleViewModel` in `AppCore`.
-- `docker/docker-compose.yml`: Fuseki 6.4 (TDB2, persistent) and Oxigraph 0.5 with a seed script and test dataset; deployed on the Intel NUC. See `docs/backend.md`.
+- `docker/docker-compose.yml`: Fuseki 6.4 (TDB2, persistent) and Oxigraph 0.5 with a seed script and test dataset; deployed on a home server. See `docs/backend.md`.
 - Live tests (skipped unless `ABRDF_LIVE_FUSEKI` or `ABRDF_LIVE_OXIGRAPH` is set) for the connector, the Ariadne EQL path and the client logic, passing on both stores.
 - `AbRdfSuite.Morse`: Avalonia shell with a connection manager (create, edit, delete, test, connect) and placeholder tabs for the EQL, type and network views (#39).
 - Credentials without plaintext secrets: `ICredentialStore` with environment-variable, in-memory and chained stores, and HTTP Basic authentication from them; see `docs/credentials.md` (#19, partly).

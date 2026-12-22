@@ -54,4 +54,4 @@ The steps for each tab are in [demo.md](demo.md).
 
 Morse and RobinSPARQL talk to Fuseki or Oxigraph over HTTP: give the query endpoint (and update endpoint) in the
 connection manager. [connecting-stores.md](connecting-stores.md) lists the endpoints and how credentials are kept, and
-[backend.md](backend.md) describes the containers on the NUC.
+[backend.md](backend.md) describes the containers on the home server.
