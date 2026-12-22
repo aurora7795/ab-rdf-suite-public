@@ -309,6 +309,17 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Set the environment variable for that connection and restart | Queries sign in without typing the password |
 | Delete the connection, then open `connections` file in the settings folder | No password anywhere in the file, and no entry for the deleted connection |
 
+### RobinSPARQL: history window (#38) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Run a query on Fuseki, a failing one (wrong endpoint) and one on Oxigraph, then press History… | A window lists the three runs, newest first, each with date and time, connection, ok or failed, run time in ms and the first line of the statement |
+| Click a run | The whole statement shows in the box below |
+| Type part of an earlier statement, a connection name or an error word in the search box | The list narrows to the runs that contain every word; the status says "N of M run(s)" |
+| Select a run and press Open (or double-click it) | The editor holds that statement and the tab switches to the run's connection; the window stays open |
+| Select a run and press Delete, then Clear all | The run, then every run, is gone; close and start RobinSPARQL again and they stay gone |
+| Run a query, close RobinSPARQL, start it again, open History… | The run is still listed with its time and connection (kept in `run-history.json` next to the workspace file) |
+
 ### RobinSPARQL: comment and completion (#124)
 
 | Step | Expected result |
