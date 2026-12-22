@@ -247,6 +247,12 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public void On_Linux_tool_tips_are_drawn_inside_the_window_not_in_windows_of_their_own()
+    {
+        Assert.True(Program.X11Options().OverlayPopups);
+    }
+
+    [Fact]
     public Task A_dead_endpoint_keeps_the_manager_open_and_says_why() => ui.Run(async () =>
     {
         using var handler = new Handler(HttpStatusCode.ServiceUnavailable);
