@@ -53,12 +53,44 @@ public sealed class ResultViewsTests
         var table = await workbench.RunAsync("SELECT ?s ?o { ?s <http://example.org/knows> ?o }");
         var ask = await workbench.RunAsync("ASK { ?s ?p ?o }");
 
-        Assert.Equal(["Grid", "Text", "CSV", "HTML"], ResultView.For(table).Select(v => v.Name));
+        Assert.Equal(["Grid", "Text", "CSV", "HTML", "SPARQL XML", "SPARQL JSON"], ResultView.For(table).Select(v => v.Name));
         Assert.Equal("s\to\r\nhttp://example.org/a\thttp://example.org/b\r\n", ResultView.Text.Render(table));
-        Assert.Equal([ResultView.Text], ResultView.For(ask));
+        Assert.Equal([ResultView.Text, ResultView.SparqlXml, ResultView.SparqlJson], ResultView.For(ask));
         Assert.Equal("true", ResultView.Text.Render(ask));
         Assert.Empty(ResultView.For(null));
         Assert.Equal(string.Empty, ResultView.Turtle.Render(table));
+    }
+
+    [Fact]
+    public async Task A_select_result_is_written_as_typed_sparql_results_xml_and_json()
+    {
+        using var store = new LocalStoreConnector();
+        await store.UpdateAsync("INSERT DATA { <http://example.org/a> <http://example.org/name> \"Ann\"@en . <http://example.org/a> <http://example.org/age> 7 }");
+        var table = await new QueryWorkbench(store).RunAsync("SELECT ?s ?n ?age { ?s <http://example.org/name> ?n . ?s <http://example.org/age> ?age }");
+
+        var xml = ResultView.SparqlXml.Render(table);
+        Assert.Contains("<uri>http://example.org/a</uri>", xml, StringComparison.Ordinal);
+        Assert.Contains("xml:lang=\"en\"", xml, StringComparison.Ordinal);
+        Assert.Contains("datatype=\"http://www.w3.org/2001/XMLSchema#integer\"", xml, StringComparison.Ordinal);
+
+        var json = ResultView.SparqlJson.Render(table);
+        Assert.Contains("\"type\": \"uri\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"xml:lang\": \"en\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"datatype\": \"http://www.w3.org/2001/XMLSchema#integer\"", json, StringComparison.Ordinal);
+
+        var ask = await new QueryWorkbench(store).RunAsync("ASK { ?s ?p ?o }");
+        Assert.Contains("<boolean>true</boolean>", ResultView.SparqlXml.Render(ask), StringComparison.Ordinal);
+        Assert.Contains("\"boolean\": true", ResultView.SparqlJson.Render(ask), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_result_without_a_typed_result_set_has_no_sparql_results_views()
+    {
+        var store = new TableOnlyStore();
+        var result = await new QueryWorkbench(store).RunAsync("SELECT * { ?s ?p ?o }");
+
+        Assert.DoesNotContain(ResultView.SparqlXml, ResultView.For(result));
+        Assert.Equal(string.Empty, ResultView.SparqlXml.Render(result));
     }
 
     [Fact]

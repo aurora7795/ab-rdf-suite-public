@@ -64,7 +64,7 @@ public sealed partial class SparqlHttpConnector : IStoreConnector, IGraphQueryCo
 
         if (results.ResultsType == SparqlResultsType.Boolean)
         {
-            return new QueryResult([], [], results.Result);
+            return new QueryResult([], [], results.Result, ResultSet: results);
         }
 
         var variables = results.Variables.ToList();
@@ -80,7 +80,7 @@ public sealed partial class SparqlHttpConnector : IStoreConnector, IGraphQueryCo
             rows.Add(row);
         }
 
-        return new QueryResult(variables, rows);
+        return new QueryResult(variables, rows, ResultSet: results);
     }
 
     /// <inheritdoc/>
