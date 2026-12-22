@@ -15,3 +15,4 @@ Copy [the template](0000-template.md) for a new record. Each record has a status
 | [0009](0009-eql-direct-compilation.md) | Run EQL from a syntax tree, not through XML | accepted |
 | [0010](0010-versioning-and-release-pipeline.md) | Versioning and the NuGet release pipeline | accepted |
 | [0011](0011-ui-shell-and-design-system.md) | Workspace shell and shared UI design system | accepted |
+| [0012](0012-rdf-1-2-readiness.md) | RDF 1.2 and RDF-star readiness | accepted |
