@@ -1,6 +1,7 @@
 using AbRdfSuite.AppCore;
 using AbRdfSuite.Ariadne.Tests.Support;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless;
 using Avalonia.Interactivity;
@@ -274,6 +275,38 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
         Assert.Equal(bobX + 50, bob.X, 1);
         Assert.Equal(2, model.Marked.Count);
         Assert.Equal(400, model.Nodes.Single(n => n.Label == "Cy").Y, 1);
+    });
+
+    [Fact]
+    public Task The_types_and_properties_panes_collapse_and_come_back_at_their_width() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var (view, _, window) = await OpenAsync(store);
+        window.UpdateLayout();
+        var panes = view.FindControl<Grid>("Panes")!;
+        var types = view.FindControl<ToggleButton>("TypesPaneButton")!;
+        var properties = view.FindControl<ToggleButton>("PropertiesPaneButton")!;
+        Assert.True(view.IsPaneShown("Types"));
+        Assert.True(view.IsPaneShown("Properties"));
+
+        types.IsChecked = false;
+        properties.IsChecked = false;
+        window.UpdateLayout();
+
+        Assert.False(view.IsPaneShown("Types"));
+        Assert.False(view.IsPaneShown("Properties"));
+        Assert.Equal(0, panes.ColumnDefinitions[0].Width.Value);
+        Assert.Equal(0, panes.ColumnDefinitions[4].Width.Value);
+        Assert.Equal(0, panes.ColumnDefinitions[1].Width.Value);
+
+        types.IsChecked = true;
+        properties.IsChecked = true;
+        window.UpdateLayout();
+
+        Assert.True(view.IsPaneShown("Types"));
+        Assert.Equal(200, panes.ColumnDefinitions[0].Width.Value);
+        Assert.Equal(230, panes.ColumnDefinitions[4].Width.Value);
+        Assert.Equal(6, panes.ColumnDefinitions[3].Width.Value);
     });
 
     [Fact]

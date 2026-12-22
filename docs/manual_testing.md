@@ -368,3 +368,12 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Drag one marked box | All marked boxes move together and keep their distances; none goes past the top or left edge |
 | Click on empty space or on an unmarked box | The marks clear |
 | With Link mode on, press on empty space | No rectangle is drawn |
+
+### Morse: collapse the Canvas side panes (#55)
+
+| Step | Expected result |
+| --- | --- |
+| On the Canvas press Types | The entity types pane and its splitter disappear and the canvas widens; the button is no longer pressed |
+| Press Properties | The properties pane disappears in the same way |
+| Press either button again | The pane returns at the width it had, including after you dragged its splitter |
+| Resize the window with a pane hidden | The canvas fills the free space |
