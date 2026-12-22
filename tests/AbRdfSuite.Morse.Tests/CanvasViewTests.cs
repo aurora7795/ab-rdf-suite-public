@@ -83,6 +83,28 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task A_colour_chosen_for_a_type_shows_on_its_swatch_and_can_be_reset() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var (view, model, _) = await OpenAsync(store);
+        model.SelectedType = model.Palette.Single(t => t.Name == "Person");
+        var before = AbRdfSuite.AppCore.EntityPalette.ColourFor("Person", CanvasConverters.IsDark);
+        try
+        {
+            var hue = (AbRdfSuite.AppCore.EntityPalette.IndexFor("Person") + 1) % AbRdfSuite.AppCore.EntityPalette.Count;
+            ((Button)view.FindControl<WrapPanel>("ColourRow")!.Children[hue]).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(AbRdfSuite.AppCore.EntityPalette.Hue(hue, CanvasConverters.IsDark), AbRdfSuite.AppCore.EntityPalette.ColourFor("Person", CanvasConverters.IsDark));
+
+            view.FindControl<Button>("ResetColourButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(before, AbRdfSuite.AppCore.EntityPalette.ColourFor("Person", CanvasConverters.IsDark));
+        }
+        finally
+        {
+            AbRdfSuite.AppCore.EntityPalette.UseStore(null);
+        }
+    });
+
+    [Fact]
     public Task Right_clicking_the_canvas_background_offers_an_automatic_layout() => ui.Run(async () =>
     {
         using var store = new InMemoryStoreConnector();
