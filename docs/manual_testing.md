@@ -88,6 +88,14 @@ DESCRIBE ENTITY_TYPE Person;
 LIST ALL_ENTITY_TYPES;
 ```
 
+### EQL: update and delete by search (#31) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Against Fuseki, then Oxigraph, create a few `Person` entities and run `UPDATE ENTITY Person SET (age 50) WHERE name = 'Ann';` | "1 entity updated"; `SELECT name, age FROM Person;` shows the new age for Ann only |
+| Run `DELETE ENTITY Person WHERE age > 30;` | "N entities deleted"; the entities and their links are gone, other types are untouched |
+| Run `DELETE ENTITY Person;` | Refused: "needs a Where clause"; nothing is deleted |
+
 ### Morse: canvas
 
 Needs a connection with an Ariadne namespace such as `http://example.org/ont#`, and at least two entity types and one
@@ -200,7 +208,7 @@ Needs a connection with an Ariadne namespace such as `http://example.org/ont#`. 
 | Delete type | It leaves the list. A type name such as `1st` or `my_type` is refused with a message |
 | Open EQL and run `DESCRIBE ENTITY_TYPE Person;` | Shows what the Types tab created |
 
-Not supported yet, and reported as such: `UPDATE ENTITY`, `UPDATE LINK` and `DELETE ENTITY` (#87), parameters (#86).
+Not supported yet, and reported as such: `UPDATE LINK`, parameters (#86).
 
 Automated: `AbRdfSuite.Morse.Tests` drives the real window headlessly, and `AbRdfSuite.AppCore.Tests` covers validation,
 credentials (including that no password reaches the workspace file) and connection tests against a stubbed endpoint.
@@ -231,9 +239,9 @@ Not covered: a live endpoint, a real Oxigraph, and Basic authentication against 
 | Step | Expected result |
 | --- | --- |
 | Start RobinSPARQL. On the left is a Connections list, above the editor a tab strip with one tab, "Query 1 · Local Fuseki" | One tab, its connection named on the header |
-| Fill the fields and press Save as to add a second connection (for example Oxigraph `http://192.168.1.30:7879/query`) | It appears in the Connections list |
+| Fill the fields and press Save as to add a second connection (for example Oxigraph `http://oxigraph.example:7879/query`) | It appears in the Connections list |
 | Select Oxigraph in the list and press New editor (or double-click it) | A tab "Query 2 · Oxigraph" opens in front with the default query. "This tab uses" shows Oxigraph |
-| Run in Query 2, switch to Query 1 and run there against Fuseki (`http://192.168.1.30:3030/ds/sparql`) | Each tab shows its own result and status; switching tabs switches the text, syntax, connection and grid. A run in one tab keeps going while you look at another |
+| Run in Query 2, switch to Query 1 and run there against Fuseki (`http://fuseki.example:3030/ds/sparql`) | Each tab shows its own result and status; switching tabs switches the text, syntax, connection and grid. A run in one tab keeps going while you look at another |
 | Type in one tab, press Ctrl+Z, switch tabs and back | Undo applies per tab |
 | Change a tab's syntax to Turtle | Only that tab changes |
 | Press the × on a tab | The tab closes; the last tab cannot be closed |
@@ -270,16 +278,47 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 
 | Step | Expected result |
 | --- | --- |
-| Connect to Fuseki `http://192.168.1.30:3030/ds/sparql` and run `CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o } LIMIT 20` | Status "N triple(s). (X ms)". Tabs Grid, Turtle, RDF/XML, RDF/JSON, N-Triples and HTML appear above the results; the grid has subject, predicate and object columns |
+| Connect to Fuseki `http://fuseki.example:3030/ds/sparql` and run `CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o } LIMIT 20` | Status "N triple(s). (X ms)". Tabs Grid, Turtle, RDF/XML, RDF/JSON, N-Triples and HTML appear above the results; the grid has subject, predicate and object columns |
 | Click Turtle, RDF/XML and RDF/JSON in turn | The text of the graph in that syntax, coloured, and readable in light and dark themes |
 | Click HTML | An HTML table of the triples (markup, not rendered) |
 | With RDF/XML showing press Export… | A save dialog suggests `result.rdf`; the saved file holds the RDF/XML |
-| Repeat on Oxigraph `http://192.168.1.30:7879/query` | The same views |
+| Repeat on Oxigraph `http://oxigraph.example:7879/query` | The same views |
 | Run `DESCRIBE <http://example.org/ada>` | A graph result with the same tabs |
 | Run a SELECT | Tabs Grid, Text, CSV and HTML. Export saves the one showing (CSV, TSV or HTML) |
 | Run an ASK | The Text tab shows true or false |
 | Run a query that fails | No tabs, Export is disabled and the status shows the error |
 | Run a second query after choosing the CSV tab | The CSV tab stays chosen when the new result has it |
+
+### RobinSPARQL: SPARQL Results XML and JSON (#53) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Run `SELECT * WHERE { ?s ?p ?o } LIMIT 5` against Fuseki, then Oxigraph | Tabs Grid, Text, CSV, HTML, SPARQL XML and SPARQL JSON |
+| Click SPARQL XML | A `<sparql>` document with `<uri>`, `<literal>` (with `datatype` or `xml:lang` where the data has them) and `<bnode>` bindings, coloured as XML |
+| Click SPARQL JSON | A document with `head.vars` and `results.bindings`, each value with `type`, `value`, and `datatype` or `xml:lang` where present |
+| With SPARQL XML showing press Export… | A save dialog suggests `result.srx`; the file holds the XML. SPARQL JSON suggests `result.srj` |
+| Run `ASK { ?s ?p ?o }` | Tabs Text, SPARQL XML and SPARQL JSON; the XML holds `<boolean>true</boolean>` |
+
+### RobinSPARQL: sign in to a connection (#34) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Start a Fuseki or Oxigraph behind HTTP Basic authentication (for example through a reverse proxy). In RobinSPARQL enter the query endpoint, a name, a user name and the password, press Save as | Status "Saved connection …". The password box is empty again and the user name stays |
+| Run `SELECT * WHERE { ?s ?p ?o } LIMIT 5` | The rows appear; with a wrong password the status shows the store's 401 error and no password |
+| Restart RobinSPARQL, select the connection and run again | The user name is still there; without `ABRDF_SECRET_ROBINSPARQL_<NAME>` in the environment the password is gone until typed again (OS-backed storage is #33) |
+| Set the environment variable for that connection and restart | Queries sign in without typing the password |
+| Delete the connection, then open `connections` file in the settings folder | No password anywhere in the file, and no entry for the deleted connection |
+
+### RobinSPARQL: history window (#38) — pending
+
+| Step | Expected result |
+| --- | --- |
+| Run a query on Fuseki, a failing one (wrong endpoint) and one on Oxigraph, then press History… | A window lists the three runs, newest first, each with date and time, connection, ok or failed, run time in ms and the first line of the statement |
+| Click a run | The whole statement shows in the box below |
+| Type part of an earlier statement, a connection name or an error word in the search box | The list narrows to the runs that contain every word; the status says "N of M run(s)" |
+| Select a run and press Open (or double-click it) | The editor holds that statement and the tab switches to the run's connection; the window stays open |
+| Select a run and press Delete, then Clear all | The run, then every run, is gone; close and start RobinSPARQL again and they stay gone |
+| Run a query, close RobinSPARQL, start it again, open History… | The run is still listed with its time and connection (kept in `run-history.json` next to the workspace file) |
 
 ### RobinSPARQL: comment and completion (#124)
 
@@ -311,3 +350,11 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Connect to a store holding entities that a view from the first Morse refers to, press Open view and choose the XML file (the file type list includes `*.xml`) | The entities that exist appear on the canvas, links between them are drawn, and the status says how many entities no longer exist |
 | Press Save view | A save dialog asks for a new JSON file; the XML file is untouched |
 | Choose a file that is not a Morse view (for example another XML file) | The status shows an error and the canvas is unchanged |
+### Morse: rectangle selection (#39)
+
+| Step | Expected result |
+| --- | --- |
+| On a Canvas with five or more entities, press on empty space and drag a rectangle over some of them | A dashed blue rectangle follows the mouse. On release the boxes it touches have a blue border and the status says how many are marked |
+| Drag one marked box | All marked boxes move together and keep their distances; none goes past the top or left edge |
+| Click on empty space or on an unmarked box | The marks clear |
+| With Link mode on, press on empty space | No rectangle is drawn |

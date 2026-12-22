@@ -332,6 +332,72 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
         return Task.CompletedTask;
     });
 
+    [Fact]
+    public Task A_connection_with_a_user_name_keeps_its_password_in_the_credential_store_and_signs_in() => ui.Run(async () =>
+    {
+        var handler = new AuthHandler();
+        var credentials = new InMemoryCredentialStore();
+        var pool = new WorkbenchPool(new ConnectionFactory(credentials, handler));
+        var window = new MainWindow(pool.Get, credentials: credentials, pool: pool);
+        window.Show();
+        window.FindControl<TextBox>("NameBox")!.Text = "Secured";
+        window.FindControl<TextBox>("EndpointBox")!.Text = "http://store.test/sparql";
+        window.FindControl<TextBox>("UserBox")!.Text = "ada";
+        window.FindControl<TextBox>("PasswordBox")!.Text = "s3cret";
+
+        window.FindControl<Button>("SaveButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await window.RunAsync();
+
+        Assert.Equal("s3cret", credentials.GetSecret("robinsparql:Secured"));
+        Assert.Equal(string.Empty, window.FindControl<TextBox>("PasswordBox")!.Text);
+        Assert.Equal("ada", window.FindControl<TextBox>("UserBox")!.Text);
+        Assert.Equal(Convert.ToBase64String("ada:s3cret"u8.ToArray()), handler.Parameter);
+        window.Close();
+    });
+
+    [Fact]
+    public Task The_history_window_finds_a_run_by_text_and_reopens_it_in_the_editor() => ui.Run(async () =>
+    {
+        var window = new MainWindow(_ => new QueryWorkbench(new FixedStore(QueryResult.Empty)));
+        window.Show();
+        var editor = window.FindControl<AvaloniaEdit.TextEditor>("Editor")!;
+        editor.Text = "SELECT ?needle { ?s ?p ?needle }";
+        await window.RunAsync();
+        editor.Text = "SELECT ?hay { ?s ?p ?hay }";
+        await window.RunAsync();
+
+        var history = window.ShowHistory();
+        var list = history.List;
+        Assert.Equal(2, ((IReadOnlyCollection<object>)list.ItemsSource!).Count);
+        history.Search.Text = "needle";
+        var found = Assert.IsType<RunRecord>(Assert.Single((IEnumerable<object>)list.ItemsSource!));
+        Assert.Equal("Local Fuseki", found.Connection);
+
+        list.SelectedItem = found;
+        Assert.Equal(found.Text, history.Preview.Text);
+        history.OpenSelected();
+
+        Assert.Equal("SELECT ?needle { ?s ?p ?needle }", editor.Text);
+        history.DeleteSelected();
+        Assert.Empty((IEnumerable<object>)list.ItemsSource!);
+        history.Close();
+        window.Close();
+    });
+
+    private sealed class AuthHandler : HttpMessageHandler
+    {
+        public string? Parameter { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Parameter = request.Headers.Authorization?.Parameter;
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"head\":{\"vars\":[\"s\"]},\"results\":{\"bindings\":[]}}", System.Text.Encoding.UTF8, "application/sparql-results+json"),
+            });
+        }
+    }
+
     private sealed class FixedStore : IStoreConnector
     {
         private readonly QueryResult? result;

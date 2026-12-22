@@ -7,13 +7,15 @@ namespace AbRdfSuite.AppCore;
 /// <param name="Message">A one-line summary, or the error text.</param>
 /// <param name="Elapsed">How long the request took.</param>
 /// <param name="Graph">The graph of a CONSTRUCT or DESCRIBE query; <see langword="null"/> for other kinds.</param>
+/// <param name="ResultSet">The typed SELECT or ASK result, kept so it can be written as SPARQL Results XML or JSON; <see langword="null"/> when the connector did not keep it.</param>
 public sealed record WorkbenchResult(
     WorkbenchResultKind Kind,
     IReadOnlyList<string> Columns,
     IReadOnlyList<IReadOnlyList<string>> Rows,
     string Message,
     TimeSpan Elapsed,
-    VDS.RDF.IGraph? Graph = null);
+    VDS.RDF.IGraph? Graph = null,
+    VDS.RDF.Query.SparqlResultSet? ResultSet = null);
 
 /// <summary>What a <see cref="WorkbenchResult"/> holds.</summary>
 public enum WorkbenchResultKind

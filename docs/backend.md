@@ -38,11 +38,11 @@ Fuseki admin API on first start. It is not needed for the endpoints above.
 
 ## Where it runs now
 
-The stack is deployed on the Intel NUC (192.168.1.30) from `~/abrdf-backend`, with containers `abrdf-fuseki` and
+The stack is deployed on a home server from `~/abrdf-backend`, with containers `abrdf-fuseki` and
 `abrdf-oxigraph` (restart policy `unless-stopped`):
 
-- Fuseki: `http://192.168.1.30:3030/ds/sparql`, update `http://192.168.1.30:3030/ds/update`
-- Oxigraph: `http://192.168.1.30:7879/query`, update `http://192.168.1.30:7879/update`
+- Fuseki: `http://fuseki.example:3030/ds/sparql`, update `http://fuseki.example:3030/ds/update`
+- Oxigraph: `http://oxigraph.example:7879/query`, update `http://oxigraph.example:7879/update`
 
 Other containers on that machine were not touched.
 
@@ -50,11 +50,11 @@ Other containers on that machine were not touched.
 
 Tests that talk to real stores (`LiveStoreTests` in `tests/AbRdfSuite.Ariadne.Tests/Live`) find their stores in this order:
 
-1. **Environment variables**, which point the tests at a store you already run (for example the NUC above):
+1. **Environment variables**, which point the tests at a store you already run (for example the one above, with your own host name):
 
    ```bash
-   export ABRDF_LIVE_FUSEKI=http://192.168.1.30:3030/ds
-   export ABRDF_LIVE_OXIGRAPH=http://192.168.1.30:7879
+   export ABRDF_LIVE_FUSEKI=http://fuseki.example:3030/ds
+   export ABRDF_LIVE_OXIGRAPH=http://oxigraph.example:7879
    dotnet test AbRdfSuite.slnx --filter "FullyQualifiedName~Live"
    ```
 

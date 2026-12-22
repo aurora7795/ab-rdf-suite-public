@@ -171,4 +171,42 @@ public sealed class EntityCanvasTests : IDisposable
         Assert.Equal(TypeImageStore.ColourFor("Person"), TypeImageStore.ColourFor("Person"));
         Assert.Matches("^#[0-9A-F]{6}$", TypeImageStore.ColourFor("Person"));
     }
+
+    [Fact]
+    public async Task A_rectangle_marks_the_boxes_it_touches_and_they_move_together()
+    {
+        var canvas = await OpenAsync();
+        await canvas.AddEntityAsync(Form(canvas, "Person", ("name", "Ann")), 100, 80);
+        await canvas.AddEntityAsync(Form(canvas, "Person", ("name", "Bob")), 300, 80);
+        await canvas.AddEntityAsync(Form(canvas, "Person", ("name", "Cy")), 100, 400);
+
+        var inside = canvas.NodesIn(350, 120, 40, 20);
+        Assert.Equal(["Ann", "Bob"], inside.Select(n => n.Label).Order());
+        canvas.Mark(inside);
+        Assert.Null(canvas.SelectedNode);
+        Assert.Equal(2, canvas.Marked.Count);
+
+        canvas.MoveMarked(25, 10);
+
+        Assert.Equal([125.0, 325.0, 100.0], canvas.Nodes.Select(n => n.X));
+        Assert.Equal([90.0, 90.0, 400.0], canvas.Nodes.Select(n => n.Y));
+    }
+
+    [Fact]
+    public async Task Marked_boxes_stop_at_the_top_left_edge_together_and_selecting_clears_the_marks()
+    {
+        var canvas = await OpenAsync();
+        await canvas.AddEntityAsync(Form(canvas, "Person", ("name", "Ann")), 100, 80);
+        await canvas.AddEntityAsync(Form(canvas, "Person", ("name", "Bob")), 300, 80);
+        canvas.Mark(canvas.Nodes);
+        var gap = canvas.Nodes[1].X - canvas.Nodes[0].X;
+
+        canvas.MoveMarked(-1000, -1000);
+
+        Assert.Equal(gap, canvas.Nodes[1].X - canvas.Nodes[0].X, 6);
+        Assert.True(canvas.Nodes[0].X - (EdgeGeometry.WidthOf(canvas.Nodes[0]) / 2) >= -0.0001);
+        Assert.True(canvas.Nodes.All(n => n.Y - (EdgeGeometry.BoxHeight / 2) >= -0.0001));
+        canvas.Select(canvas.Nodes[0]);
+        Assert.Empty(canvas.Marked);
+    }
 }

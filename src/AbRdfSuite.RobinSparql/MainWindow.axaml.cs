@@ -16,9 +16,10 @@ namespace AbRdfSuite.RobinSparql;
 /// <summary>The workbench window. It only moves data between controls and <see cref="WorkbenchViewModel"/>.</summary>
 public sealed partial class MainWindow : Window
 {
-    private static readonly HttpClient Http = new();
 
     private readonly WorkbenchViewModel model;
+    private readonly ICredentialStore credentials;
+    private readonly WorkbenchPool? pool;
     private readonly Dictionary<EditorTabViewModel, TextDocument> documents = [];
     private bool showingTab;
     private ResultView? currentView;
@@ -27,10 +28,21 @@ public sealed partial class MainWindow : Window
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
         : this(
-            profile => new QueryWorkbench(new SparqlHttpConnector(Http, profile.QueryEndpoint, profile.UpdateEndpoint, profile.DefaultGraph)),
+            new ChainedCredentialStore(new EnvironmentCredentialStore(), new InMemoryCredentialStore()),
             new WorkspaceStore(WorkspaceStore.DefaultPath()),
             new TabsStore(TabsStore.DefaultPath()),
-            new SettingsStore(SettingsStore.DefaultPath()))
+            new SettingsStore(SettingsStore.DefaultPath()),
+            new RunHistoryStore(RunHistoryStore.DefaultPath()))
+    {
+    }
+
+    private MainWindow(ICredentialStore credentials, WorkspaceStore store, TabsStore tabsStore, SettingsStore settingsStore, RunHistoryStore runStore)
+        : this(new WorkbenchPool(new ConnectionFactory(credentials)), credentials, store, tabsStore, settingsStore, runStore)
+    {
+    }
+
+    private MainWindow(WorkbenchPool pool, ICredentialStore credentials, WorkspaceStore store, TabsStore tabsStore, SettingsStore settingsStore, RunHistoryStore runStore)
+        : this(pool.Get, store, tabsStore, settingsStore, credentials, pool, runStore)
     {
     }
 
@@ -39,8 +51,13 @@ public sealed partial class MainWindow : Window
     /// <param name="store">Where connections and history are kept; <see langword="null"/> keeps them in memory.</param>
     /// <param name="tabsStore">Where the open tabs are kept; <see langword="null"/> keeps none.</param>
     /// <param name="settingsStore">Where the settings shared with Morse are kept; <see langword="null"/> uses the defaults.</param>
-    internal MainWindow(Func<ConnectionProfile, QueryWorkbench> workbenchFactory, WorkspaceStore? store = null, TabsStore? tabsStore = null, SettingsStore? settingsStore = null)
+    /// <param name="credentials">Where passwords are kept; <see langword="null"/> keeps them in memory.</param>
+    /// <param name="runStore">Where the runs shown in the history window are kept; <see langword="null"/> keeps them in memory.</param>
+    /// <param name="pool">The pool behind <paramref name="workbenchFactory"/>, reset when a connection or its password changes and disposed on close; <see langword="null"/> when the factory needs none.</param>
+    internal MainWindow(Func<ConnectionProfile, QueryWorkbench> workbenchFactory, WorkspaceStore? store = null, TabsStore? tabsStore = null, SettingsStore? settingsStore = null, ICredentialStore? credentials = null, WorkbenchPool? pool = null, RunHistoryStore? runStore = null)
     {
+        this.credentials = credentials ?? new InMemoryCredentialStore();
+        this.pool = pool;
         InitializeComponent();
         var settings = settingsStore?.Load() ?? AppSettings.Default;
         FontSize = settings.FontSize;
@@ -49,7 +66,7 @@ public sealed partial class MainWindow : Window
             app.RequestedThemeVariant = settings.Theme == "Dark" ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
         }
 
-        model = new WorkbenchViewModel(workbenchFactory, ConnectionProfile.LocalFuseki, store, tabsStore) { HistorySize = settings.HistorySize };
+        model = new WorkbenchViewModel(workbenchFactory, ConnectionProfile.LocalFuseki, store, tabsStore, runStore) { HistorySize = settings.HistorySize };
 
         RegisterHighlightings();
         SyntaxBox.ItemsSource = SyntaxNames;
@@ -133,16 +150,25 @@ public sealed partial class MainWindow : Window
                 HistoryBox.SelectedItem = null;
             }
         };
+        HistoryButton.Click += (_, _) => ShowHistory();
         RunButton.Click += async (_, _) => await RunAsync();
         CancelButton.Click += (_, _) => model.Cancel();
         SaveButton.Click += (_, _) => SaveProfile();
         DeleteButton.Click += (_, _) =>
         {
-            if (model.DeleteProfile(model.Profile.Name))
+            var deleted = model.Profile;
+            if (model.DeleteProfile(deleted.Name))
             {
+                if (deleted.CredentialKey is { } key)
+                {
+                    this.credentials.RemoveSecret(key);
+                }
+
+                pool?.Reset();
                 ShowTab();
             }
         };
+        Closed += (_, _) => pool?.Dispose();
         CopyCsvButton.Click += async (_, _) =>
         {
             if (model.Result is { Kind: WorkbenchResultKind.Table or WorkbenchResultKind.Graph } table && Clipboard is { } clipboard)
@@ -173,6 +199,21 @@ public sealed partial class MainWindow : Window
         ExportButton.Click += async (_, _) => await PickAndExportAsync();
     }
 
+    /// <summary>Opens the history window, as the History button does. Tests use it to drive the window.</summary>
+    /// <returns>The window that was opened.</returns>
+    internal HistoryWindow ShowHistory()
+    {
+        var history = new HistoryWindow(model, run =>
+        {
+            model.UseConnectionOf(run);
+            Editor.Text = run.Text;
+            model.QueryText = run.Text;
+            StatusText.Text = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Opened the run of {run.RunAt.LocalDateTime:yyyy-MM-dd HH:mm} on {run.Connection}.");
+        });
+        history.Show(this);
+        return history;
+    }
+
     /// <summary>Gets the highlighting definitions offered in the syntax list, in display order.</summary>
     internal static IReadOnlyList<string> SyntaxNames { get; } =
         ["SparqlQuery11", "SparqlQuery10", "SparqlUpdate11", "Turtle", "Notation3", "NTriples", "NQuads", "TriG", "RdfXml", "RdfJson"];
@@ -186,6 +227,18 @@ public sealed partial class MainWindow : Window
         model.QueryText = Editor.Text;
         if (ReadProfile(model.Profile.Name) is { } edited)
         {
+            var typedPassword = !string.IsNullOrEmpty(PasswordBox.Text);
+            var note = StorePassword(model.Profile, edited);
+            if (note.Length > 0)
+            {
+                StatusText.Text = note.TrimStart();
+            }
+
+            if (typedPassword)
+            {
+                pool?.Reset();
+            }
+
             model.Profile = edited;
         }
 
@@ -391,6 +444,8 @@ public sealed partial class MainWindow : Window
         NameBox.Text = profile.Name;
         EndpointBox.Text = profile.QueryEndpoint.AbsoluteUri;
         UpdateEndpointBox.Text = profile.UpdateEndpoint?.AbsoluteUri;
+        UserBox.Text = profile.Username;
+        PasswordBox.Text = string.Empty;
     }
 
     /// <summary>Reads the endpoint boxes into a profile; <see langword="null"/> when the query endpoint is not a URL.</summary>
@@ -402,7 +457,9 @@ public sealed partial class MainWindow : Window
         }
 
         Uri? update = Uri.TryCreate(UpdateEndpointBox.Text, UriKind.Absolute, out var parsed) ? parsed : null;
-        return model.Profile with { Name = name, QueryEndpoint = query, UpdateEndpoint = update };
+        var user = UserBox.Text?.Trim() ?? string.Empty;
+        var key = user.Length > 0 ? "robinsparql:" + name : null;
+        return model.Profile with { Name = name, QueryEndpoint = query, UpdateEndpoint = update, Username = user.Length > 0 ? user : null, CredentialKey = key };
     }
 
     private void SaveProfile()
@@ -420,9 +477,41 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        var note = StorePassword(model.Profile, profile);
         model.SaveProfile(profile);
+        pool?.Reset();
         ShowTab();
-        StatusText.Text = "Saved connection " + name + ".";
+        StatusText.Text = "Saved connection " + name + "." + note;
+    }
+
+    /// <summary>Keeps the typed password in the credential store, or carries the old one over when a connection is renamed.</summary>
+    /// <returns>A sentence for the status line when the password could not be kept, otherwise an empty string.</returns>
+    private string StorePassword(ConnectionProfile previous, ConnectionProfile saved)
+    {
+        var typed = PasswordBox.Text ?? string.Empty;
+        PasswordBox.Text = string.Empty;
+        if (saved.CredentialKey is not { } key)
+        {
+            return string.Empty;
+        }
+
+        if (typed.Length == 0)
+        {
+            if (previous.CredentialKey is { } old && old != key && credentials.CanStore && credentials.GetSecret(old) is { } secret)
+            {
+                credentials.SetSecret(key, secret);
+            }
+
+            return string.Empty;
+        }
+
+        if (!credentials.CanStore)
+        {
+            return " The password was not saved: set " + EnvironmentCredentialStore.VariableName(key) + " in the environment.";
+        }
+
+        credentials.SetSecret(key, typed);
+        return string.Empty;
     }
 
     private void ShowResult(WorkbenchResult? result)
