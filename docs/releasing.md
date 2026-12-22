@@ -10,7 +10,7 @@ How a release is cut for the three kinds of artefact: the NuGet package, the cli
 | Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | Attached to the same GitHub Release when the self-contained build workflow exists (#43) | Not built yet |
 | VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | Its own workflow when it exists (#142) | Not packaged yet |
 
-The package version comes from the tag and nothing else. Do not edit a version in a project file. A tag that is not `vX.Y.Z[-preview.N]` is ignored by the library, so the extension tag does not disturb it.
+The package version comes from the tag and nothing else. Do not edit a version in a project file. The package carries the licence expression `MIT` from `Directory.Build.props`, and `scripts/verify-package.sh` fails any package without it, so a tagged release cannot ship unlicensed. A tag that is not `vX.Y.Z[-preview.N]` is ignored by the library, so the extension tag does not disturb it.
 
 ## Before tagging
 

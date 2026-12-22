@@ -15,7 +15,8 @@
     <RepositoryUrl>https://github.com/aurora7795/ab-rdf-suite-public</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/aurora7795/ab-rdf-suite-public</PackageProjectUrl>
-    <Copyright>Copyright (c) Martin Bradford Gago</Copyright>
+    <Copyright>Copyright (c) 2011-2026 Martin Bradford Gago</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <!-- Packages are opt-in: a project sets IsPackable to true (ADR 0008). -->
     <IsPackable>false</IsPackable>
     <!-- Source Link (built into the SDK) and symbol packages. -->

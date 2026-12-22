@@ -21,14 +21,8 @@ done
 
 nuspec="$(unzip -p "$nupkg" AbRdfSuite.Ariadne.nuspec)"
 grep -q "<version>$version</version>" <<<"$nuspec" || fail "nuspec version is not $version"
-# The repository has no licence yet. A dry run passes without one; a tagged release (REQUIRE_LICENCE=1) must not ship unlicensed.
-if grep -q '<license ' <<<"$nuspec"; then
-  grep -q '<license type="expression">MIT</license>' <<<"$nuspec" || fail "licence expression is not MIT"
-elif [ "${REQUIRE_LICENCE:-0}" = "1" ]; then
-  fail "package has no licence; choose one before releasing"
-else
-  echo "verify-package: warning: package has no licence yet" >&2
-fi
+# The package must carry the MIT licence expression (Directory.Build.props, ADR 0008).
+grep -q '<license type="expression">MIT</license>' <<<"$nuspec" || fail "licence expression is not MIT"
 grep -q '<repository type="git"' <<<"$nuspec" || fail "no repository metadata (Source Link)"
 grep -q 'commit="' <<<"$nuspec" || fail "no repository commit"
 

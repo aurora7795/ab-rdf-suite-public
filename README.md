@@ -48,7 +48,7 @@ Design decisions are recorded as [ADRs](docs/adr/README.md). The planned look of
 
 ## Licence
 
-No licence has been chosen yet, so all rights are reserved: you can read the code, but you may not copy, modify or redistribute it until a licence is added. Third-party packages are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+AB RDF Suite is released under the [MIT licence](LICENSE). Third-party packages are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing and security
 

@@ -23,6 +23,10 @@ Then open [samples/golden.eql](samples/golden.eql), which holds every valid stat
 
 To package it, run `npx @vscode/vsce package` in this folder.
 
+## Licence
+
+[MIT](LICENSE), the same as the rest of AB RDF Suite.
+
 ## Limits
 
 It is a grammar only: no completion, diagnostics or formatting. EQL has no comment syntax, so none is highlighted.
