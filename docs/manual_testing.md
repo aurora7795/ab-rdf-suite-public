@@ -442,4 +442,3 @@ Run once, after the owner has reserved the package ID on nuget.org and configure
 | Open the demo Canvas in dark and then light mode | Person boxes are purple, Company teal, Project blue, City green; the same colours show in the type list; boxes have a faint tint of the colour |
 | Open Search and add a Person and a Company box | The same colours as on the Canvas |
 | Export the canvas as SVG and open it in a browser | White page, boxes outlined and tinted in the light-mode colours |
-
