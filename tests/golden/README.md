@@ -42,3 +42,9 @@ The new parser (`AbRdfSuite.Ariadne.Eql`, ADR 0005) is tested against these file
 - `query-select-multiple`: every chained query is wrapped in `SearchQuery`.
 
 The `.err` cases only check that the new parser rejects the input with an `EqlSyntaxException`. Its message is `Syntax error, unexpected X, expecting Y` with the token, line and column on the exception, not the legacy text.
+
+## Direct path
+
+Since #32 (ADR 0009) the XML in `outputs/` is still what `EqlParser.Parse` writes from the syntax tree, byte for byte. EQL is run
+from the tree and no longer through that XML. `EqlDirectPathTests` runs every valid case by the XML path and by the direct path
+and compares the SPARQL each sends and each answer.

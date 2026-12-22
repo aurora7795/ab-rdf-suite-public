@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-22
+- Update: the XML-only output described below was replaced by a syntax tree that the XML is written from ([ADR 0009](0009-eql-direct-compilation.md), #32).
 
 ## Context
 
@@ -25,8 +26,9 @@ Write the lexer and parser by hand in C# (`AbRdfSuite.Ariadne.Eql`), as recursiv
   `Syntax error, unexpected X, expecting Y`.
 - XML is still built as text, as in the legacy parser, but values are escaped.
 
-The parser produces XML and not a syntax tree, because the executor reads XML and the golden files are XML. A typed AST
-(#32) is a later change that this decision does not prevent: the parser methods are the places an AST would be built.
+The parser produced XML and not a syntax tree, because the executor read XML and the golden files are XML. A typed AST (#32)
+was left for later, and [ADR 0009](0009-eql-direct-compilation.md) did it: the parser methods now build the tree, the XML is
+written from it (`EqlXmlWriter`) and the golden files still pass byte for byte.
 
 ## Differences from the legacy parser
 

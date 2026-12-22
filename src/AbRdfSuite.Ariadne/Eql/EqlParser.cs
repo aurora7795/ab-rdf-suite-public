@@ -1,17 +1,12 @@
-using System.Globalization;
-using System.Text;
-
 namespace AbRdfSuite.Ariadne.Eql;
 
 /// <summary>
-/// Parses EQL into Ariadne XML. This is a hand-written recursive-descent parser for the grammar of the legacy
-/// <c>Parser.y</c>; the output matches the legacy parser for every golden case, except where ADR 0005 and
-/// <c>docs/eql-grammar.md</c> list a deliberate fix.
+/// Parses EQL into a syntax tree (<see cref="EqlStatement"/>). This is a hand-written recursive-descent parser for the grammar of
+/// the legacy <c>Parser.y</c>. <see cref="Parse"/> writes the tree as the legacy Ariadne XML with <see cref="EqlXmlWriter"/>, and the
+/// result matches the legacy parser for every golden case, except where ADR 0005 and <c>docs/eql-grammar.md</c> list a deliberate fix.
 /// </summary>
 public sealed class EqlParser
 {
-    private const string Declaration = "<?xml version=\"1.0\" encoding=\"utf-8\" ?>";
-
     private readonly List<EqlToken> _tokens;
     private int _position;
 
@@ -20,18 +15,24 @@ public sealed class EqlParser
         _tokens = tokens;
     }
 
-    /// <summary>Parses one EQL statement.</summary>
-    /// <param name="statement">The statement. A closing semicolon is optional.</param>
-    /// <returns>The Ariadne XML document, on one line.</returns>
+    /// <summary>Parses one EQL statement into a syntax tree.</summary>
+    /// <param name="statement">The statement. A closing semicolon is required except for <c>BEGIN TRANSACTION</c> and <c>END TRANSACTION</c>.</param>
+    /// <returns>The statement.</returns>
     /// <exception cref="EqlSyntaxException">The statement is not valid EQL.</exception>
-    public static string Parse(string statement)
+    public static EqlStatement ParseStatement(string statement)
     {
         ArgumentNullException.ThrowIfNull(statement);
         var parser = new EqlParser(EqlLexer.Tokenize(statement));
-        var body = parser.ParseStatement();
+        var result = parser.Statement();
         parser.Expect("EOF");
-        return Declaration + body;
+        return result;
     }
+
+    /// <summary>Parses one EQL statement into the legacy Ariadne XML.</summary>
+    /// <param name="statement">The statement.</param>
+    /// <returns>The Ariadne XML document, on one line.</returns>
+    /// <exception cref="EqlSyntaxException">The statement is not valid EQL.</exception>
+    public static string Parse(string statement) => EqlXmlWriter.Write(ParseStatement(statement));
 
     private EqlToken Current => _tokens[_position];
 
@@ -66,11 +67,7 @@ public sealed class EqlParser
         return new EqlSyntaxException(message, Current.Text, Current.Line, Current.Column);
     }
 
-    private static string Text(string value) => value.Replace("&", "&amp;", StringComparison.Ordinal).Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal);
-
-    private static string Attr(string value) => Text(value).Replace("\"", "&quot;", StringComparison.Ordinal);
-
-    private string ParseStatement()
+    private EqlStatement Statement()
     {
         if (Is("BEGIN"))
         {
@@ -79,7 +76,7 @@ public sealed class EqlParser
             Expect("IN");
             var url = Expect("URL").Text;
             Accept(";");
-            return $"<Transactions><BeginTransaction>{Text(url)}</BeginTransaction></Transactions>";
+            return new EqlBeginTransaction(url);
         }
 
         if (Is("END"))
@@ -87,15 +84,15 @@ public sealed class EqlParser
             _position++;
             Expect("TRANSACTION");
             Accept(";");
-            return "<Transactions><EndTransaction></EndTransaction></Transactions>";
+            return new EqlEndTransaction();
         }
 
-        var (wrapper, body) = Is("SELECT") ? ("SearchQueries", ParseQueries()) : ParseDefinitionOrManipulation();
+        var statement = Is("SELECT") ? ParseQueries() : ParseDefinitionOrManipulation();
         Expect(";");
-        return $"<{wrapper}>{body}</{wrapper}>";
+        return statement;
     }
 
-    private (string Wrapper, string Body) ParseDefinitionOrManipulation()
+    private EqlStatement ParseDefinitionOrManipulation()
     {
         var verb = Current.Kind;
         if (verb is not ("CREATE" or "ALTER" or "DELETE" or "DESCRIBE" or "LIST" or "UPDATE"))
@@ -109,68 +106,71 @@ public sealed class EqlParser
         {
             case ("CREATE", "ENTITY_TYPE"):
                 _position++;
-                return ("EntityDefinition", $"<CreateEntityType>{EntityTypeName()}{EntityTypeDefinition()}</CreateEntityType>");
+                return CreateEntityType();
             case ("ALTER", "ENTITY_TYPE"):
                 _position++;
-                return ("EntityDefinition", $"<AlterEntityType>{EntityTypeName()}{AlterEntityTypeList()}</AlterEntityType>");
+                return new EqlAlterEntityType(IdOrUrl(), AlterEntityTypeList());
             case ("DELETE", "ENTITY_TYPE"):
                 _position++;
-                return ("EntityDefinition", $"<DeleteEntityType>{EntityTypeName()}</DeleteEntityType>");
+                return new EqlDeleteEntityType(IdOrUrl());
             case ("DESCRIBE", "ENTITY_TYPE"):
                 _position++;
-                return ("EntityDefinition", $"<DescribeEntityType>{EntityTypeName()}</DescribeEntityType>");
+                return new EqlDescribeEntityType(IdOrUrl());
             case ("DESCRIBE", "ATTRIBUTE"):
                 _position++;
-                return ("EntityDefinition", DescribeAttribute());
+                return new EqlDescribeAttributeType(Instance());
             case ("LIST", "ALL_ENTITY_TYPES"):
                 _position++;
-                return ("EntityDefinition", "<ListEntityTypes/>");
+                return new EqlListEntityTypes();
             case ("CREATE", "DIRECTIONAL_LINK_TYPE"):
                 _position++;
-                return ("LinkDefinition", $"<CreateDirectionalLinkType>{LinkTypeName()}{LinkTypeDefinition()}</CreateDirectionalLinkType>");
+                return CreateLinkType(directional: true);
             case ("CREATE", "NON_DIRECTIONAL_LINK_TYPE"):
                 _position++;
-                return ("LinkDefinition", $"<CreateNonDirectionalLinkType>{LinkTypeName()}{LinkTypeDefinition()}</CreateNonDirectionalLinkType>");
+                return CreateLinkType(directional: false);
             case ("ALTER", "LINK_TYPE"):
                 _position++;
-                return ("LinkDefinition", $"<AlterLinkType>{LinkTypeName()}{AlterLinkTypeList()}</AlterLinkType>");
+                return new EqlAlterLinkType(IdOrUrl(), AlterLinkTypeList());
             case ("DELETE", "LINK_TYPE"):
                 _position++;
-                return ("LinkDefinition", $"<DeleteLinkType>{LinkTypeName()}</DeleteLinkType>");
+                return new EqlDeleteLinkType(IdOrUrl());
             case ("DESCRIBE", "LINK_TYPE"):
                 _position++;
-                return ("LinkDefinition", $"<DescribeLinkType>{LinkTypeName()}</DescribeLinkType>");
+                return new EqlDescribeLinkType(IdOrUrl());
             case ("LIST", "ALL_LINK_TYPES"):
                 _position++;
-                return ("LinkDefinition", "<ListLinkTypes/>");
+                return new EqlListLinkTypes();
             case ("CREATE", "ENTITY"):
                 _position++;
-                return ("EntityManipulation", CreateEntity());
+                return CreateEntity();
             case ("UPDATE", "ENTITY"):
                 _position++;
-                return ("EntityManipulation", $"<UpdateEntity>{EntityTypeName()}{UpdateEntityDefinition()}{Selection()}</UpdateEntity>");
+                var updated = IdOrUrl();
+                var set = UpdateEntityDefinition();
+                return new EqlUpdateEntity(updated, set, Selection());
             case ("DELETE", "ENTITY"):
                 _position++;
-                return ("EntityManipulation", $"<DeleteEntity>{EntityTypeName()}{Selection()}</DeleteEntity>");
+                var deleted = IdOrUrl();
+                return new EqlDeleteEntity(deleted, Selection());
             case ("CREATE", "LINK"):
                 _position++;
-                return ("LinkManipulation", $"<CreateLink>{LinkTypeName()}{LinkEnds()}</CreateLink>");
+                var created = IdOrUrl();
+                var (createFrom, createTo) = LinkEnds();
+                return new EqlCreateLink(created, createFrom, createTo);
             case ("DELETE", "LINK"):
                 _position++;
-                return ("LinkManipulation", $"<DeleteLink>{LinkTypeName()}{LinkEnds()}</DeleteLink>");
+                var removed = IdOrUrl();
+                var (removeFrom, removeTo) = LinkEnds();
+                return new EqlDeleteLink(removed, removeFrom, removeTo);
             case ("UPDATE", "LINK"):
                 _position++;
-                return ("LinkManipulation", UpdateLink());
+                return UpdateLink();
             default:
                 throw Error("ENTITY_TYPE", "ENTITY", "LINK", "LINK_TYPE", "ATTRIBUTE", "ALL_ENTITY_TYPES", "ALL_LINK_TYPES");
         }
     }
 
     // ----- names and values -----
-
-    private string EntityTypeName() => $"<EntityTypeUrl>{Text(IdOrUrl())}</EntityTypeUrl>";
-
-    private string LinkTypeName() => $"<LinkTypeUrl>{Text(IdOrUrl())}</LinkTypeUrl>";
 
     private string IdOrUrl()
     {
@@ -257,62 +257,64 @@ public sealed class EqlParser
         return text;
     }
 
+
     // ----- entity type DDL -----
 
-    private string EntityTypeDefinition()
+    private EqlCreateEntityType CreateEntityType()
     {
-        var prefix = string.Empty;
+        var name = IdOrUrl();
+        string? parent = null;
         if (Accept("AS"))
         {
             Expect("SUBCLASSOF");
-            prefix = $"<SubClassOf>{Text(Instance())}</SubClassOf>";
+            parent = Instance();
         }
 
         Expect("(");
         var attributes = AttributeDefinitions();
         Expect(")");
-        return $"{prefix}<EntityAttributes>{attributes}</EntityAttributes>";
+        return new EqlCreateEntityType(name, parent, attributes);
     }
 
-    private string AttributeDefinitions()
+    private List<EqlAttributeDefinition> AttributeDefinitions()
     {
-        var builder = new StringBuilder();
+        var attributes = new List<EqlAttributeDefinition>();
         do
         {
             var name = Attribute();
-            builder.Append(CultureInfo.InvariantCulture, $"<EntityAttribute name=\"{Attr(name)}\" dataType=\"{DataType()}\"/>");
+            attributes.Add(new EqlAttributeDefinition(name, DataType()));
         }
         while (Accept(","));
-        return builder.ToString();
+        return attributes;
     }
 
-    private string AlterEntityTypeList()
+    private List<EqlEntityTypeChange> AlterEntityTypeList()
     {
-        var builder = new StringBuilder();
+        var changes = new List<EqlEntityTypeChange>();
         do
         {
             switch (Current.Kind)
             {
                 case "RENAMETO":
                     _position++;
-                    builder.Append(CultureInfo.InvariantCulture, $"<RenameTo>{Text(Instance())}</RenameTo>");
+                    changes.Add(new EqlRenameEntityType(Instance()));
                     break;
                 case "ADDATTRIBUTES":
                     _position++;
                     Expect("(");
-                    builder.Append(CultureInfo.InvariantCulture, $"<AddAttributes>{AttributeDefinitions()}</AddAttributes>");
+                    changes.Add(new EqlAddAttributes(AttributeDefinitions()));
                     Expect(")");
                     break;
                 case "DROPATTRIBUTES":
                     _position++;
                     Expect("(");
-                    builder.Append(CultureInfo.InvariantCulture, $"<DropAttributes>{AttributeDefinitions()}</DropAttributes>");
+                    changes.Add(new EqlDropAttributes(AttributeDefinitions()));
                     Expect(")");
                     break;
                 case "MODIFYATTRIBUTES":
                     _position++;
                     Expect("(");
-                    builder.Append(CultureInfo.InvariantCulture, $"<ModifyAttributes>{AttributeModifications()}</ModifyAttributes>");
+                    changes.Add(new EqlModifyAttributes(AttributeModifications()));
                     Expect(")");
                     break;
                 default:
@@ -320,22 +322,22 @@ public sealed class EqlParser
             }
         }
         while (Accept(","));
-        return builder.ToString();
+        return changes;
     }
 
-    private string AttributeModifications()
+    private List<EqlAttributeModification> AttributeModifications()
     {
-        var builder = new StringBuilder();
+        var modifications = new List<EqlAttributeModification>();
         do
         {
             var name = Attribute();
             if (Accept("RENAMETO"))
             {
-                builder.Append(CultureInfo.InvariantCulture, $"<EntityAttribute oldName=\"{Attr(name)}\" newName=\"{Attr(Attribute())}\"/>");
+                modifications.Add(new EqlRenameAttributeType(name, Attribute()));
             }
             else if (Accept("ATTRIBUTEDATATYPECHANGE"))
             {
-                builder.Append(CultureInfo.InvariantCulture, $"<EntityAttribute name=\"{Attr(name)}\" dataType=\"{DataType()}\"/>");
+                modifications.Add(new EqlChangeAttributeDataType(name, DataType()));
             }
             else
             {
@@ -343,27 +345,19 @@ public sealed class EqlParser
             }
         }
         while (Accept(","));
-        return builder.ToString();
-    }
-
-    private string DescribeAttribute()
-    {
-        // The legacy parser always wrote this namespace; see docs/eql-grammar.md.
-        var name = Instance();
-        return $"<DescribeAttribute><Namespace>http://morsedata.com</Namespace><AttributeName>{Text(name)}</AttributeName></DescribeAttribute>";
+        return modifications;
     }
 
     // ----- link type DDL -----
 
-    private string LinkTypeDefinition()
+    private EqlCreateLinkType CreateLinkType(bool directional)
     {
-        var subProperty = string.Empty;
-        var separator = " ";
+        var name = IdOrUrl();
+        string? subProperty = null;
         if (Accept("AS"))
         {
             Expect("SUBPROPERTYOF");
-            subProperty = $"<SubPropertyOf>{Text(Instance())}</SubPropertyOf>";
-            separator = string.Empty;
+            subProperty = Instance();
         }
 
         Expect("LINKFROM");
@@ -371,75 +365,74 @@ public sealed class EqlParser
         Expect(",");
         Expect("LINKTO");
         var to = Instance();
-        return $"{subProperty}<LinkFrom>{Text(from)}</LinkFrom>{separator}<LinkTo>{Text(to)}</LinkTo>";
+        return new EqlCreateLinkType(name, directional, subProperty, from, to);
     }
 
-    private string AlterLinkTypeList()
+    private List<EqlLinkTypeChange> AlterLinkTypeList()
     {
-        var builder = new StringBuilder();
+        var changes = new List<EqlLinkTypeChange>();
         do
         {
             switch (Current.Kind)
             {
                 case "RENAMETO":
                     _position++;
-                    builder.Append(CultureInfo.InvariantCulture, $"<RenameTo>{Text(Instance())}</RenameTo>");
+                    changes.Add(new EqlRenameLinkType(Instance()));
                     break;
                 case "MODIFY_DIRECTIONALITY":
                     _position++;
-                    var direction = Current.Kind switch
+                    var directional = Current.Kind switch
                     {
-                        "DIRECTIONAL" => "DIRECTIONAL",
-                        "NON_DIRECTIONAL" => "NON_DIRECTIONAL",
+                        "DIRECTIONAL" => true,
+                        "NON_DIRECTIONAL" => false,
                         _ => throw Error("DIRECTIONAL", "NON_DIRECTIONAL"),
                     };
                     _position++;
-                    builder.Append(CultureInfo.InvariantCulture, $"<ModifyDirectionality>{direction}</ModifyDirectionality>");
+                    changes.Add(new EqlModifyDirectionality(directional));
                     break;
                 case "ADDDOMAIN":
                 case "DROPDOMAIN":
                 case "ADDRANGE":
                 case "DROPRANGE":
-                    builder.Append("<Amendments>");
+                    var items = new List<EqlDomainRangeItem>();
                     do
                     {
-                        var tag = Current.Kind switch
+                        var action = Current.Kind switch
                         {
-                            "ADDDOMAIN" => "AddDomain",
-                            "DROPDOMAIN" => "DropDomain",
-                            "ADDRANGE" => "AddRange",
-                            _ => "DropRange",
+                            "ADDDOMAIN" => EqlDomainRangeAction.AddDomain,
+                            "DROPDOMAIN" => EqlDomainRangeAction.DropDomain,
+                            "ADDRANGE" => EqlDomainRangeAction.AddRange,
+                            _ => EqlDomainRangeAction.DropRange,
                         };
                         _position++;
-                        builder.Append(CultureInfo.InvariantCulture, $"<{tag} name=\"{Attr(Instance())}\"/>");
+                        items.Add(new EqlDomainRangeItem(action, Instance()));
                     }
                     while (Is(",") && Peek().Kind is "ADDDOMAIN" or "DROPDOMAIN" or "ADDRANGE" or "DROPRANGE" && Accept(","));
-                    builder.Append("</Amendments>");
+                    changes.Add(new EqlAmendDomainRange(items));
                     break;
                 default:
                     throw Error("RENAMETO", "MODIFY_DIRECTIONALITY", "ADDDOMAIN", "DROPDOMAIN", "ADDRANGE", "DROPRANGE");
             }
         }
         while (Accept(","));
-        return builder.ToString();
+        return changes;
     }
 
     // ----- entity and link DML -----
 
-    private string CreateEntity()
+    private EqlCreateEntity CreateEntity()
     {
-        var name = EntityTypeName();
+        var name = IdOrUrl();
         Expect("(");
         var attributes = EntityAttributes();
         Expect(")");
-        var parameter = string.Empty;
+        string? parameter = null;
         if (Accept("QUERYAS"))
         {
             parameter = ParameterName();
         }
 
-        var open = parameter.Length > 0 ? $"<CreateEntity queryAs = \"%{Attr(parameter)}\">" : "<CreateEntity>";
-        return $"{open}{name}<EntityAttributes>{attributes}</EntityAttributes></CreateEntity>";
+        return new EqlCreateEntity(name, attributes, parameter);
     }
 
     private string ParameterName()
@@ -448,45 +441,41 @@ public sealed class EqlParser
         return Id();
     }
 
-    private string EntityAttributes()
+    private List<EqlAttributeValue> EntityAttributes()
     {
-        var builder = new StringBuilder();
+        var attributes = new List<EqlAttributeValue>();
         do
         {
             var name = Attribute();
-            builder.Append(CultureInfo.InvariantCulture, $"<EntityAttribute name=\"{Attr(name)}\" value=\"{Attr(Value())}\"/>");
+            attributes.Add(new EqlAttributeValue(name, Value()));
         }
         while (Accept(","));
-        return builder.ToString();
+        return attributes;
     }
 
-    private string UpdateEntityDefinition()
+    private List<EqlAttributeValue> UpdateEntityDefinition()
     {
         Expect("SET");
         Expect("(");
         var attributes = EntityAttributes();
         Expect(")");
-        return $"<EntityAttributes>{attributes}</EntityAttributes>";
+        return attributes;
     }
 
-    private string LinkEnds()
+    private (string From, string To) LinkEnds()
     {
         Expect("LINKFROM");
         var from = Instance();
         Expect(",");
         Expect("LINKTO");
         var to = Instance();
-        return $"<LinkFrom>{Text(from)}</LinkFrom><LinkTo>{Text(to)}</LinkTo>";
+        return (from, to);
     }
 
-    private string UpdateLink()
+    private EqlUpdateLink UpdateLink()
     {
-        var name = LinkTypeName();
-        Expect("LINKFROM");
-        var from = Instance();
-        Expect(",");
-        Expect("LINKTO");
-        var to = Instance();
+        var name = IdOrUrl();
+        var (from, to) = LinkEnds();
         Expect(",");
         Expect("NEW_LINKFROM");
         var newFrom = Instance();
@@ -496,89 +485,83 @@ public sealed class EqlParser
         Expect(",");
         Expect("NEW_LINKNAME");
         var newName = Instance();
-        return $"<UpdateLink>{name}<OldLinkFrom>{Text(from)}</OldLinkFrom><OldLinkTo>{Text(to)}</OldLinkTo><NewLinkFrom>{Text(newFrom)}</NewLinkFrom><NewLinkTo>{Text(newTo)}</NewLinkTo><NewLinkName>{Text(newName)}</NewLinkName></UpdateLink>";
+        return new EqlUpdateLink(name, from, to, newFrom, newTo, newName);
     }
 
     // ----- queries -----
 
-    private string ParseQueries()
+    private EqlSearch ParseQueries()
     {
-        var builder = new StringBuilder();
+        var queries = new List<EqlQuery>();
         while (true)
         {
-            var query = Peek().Kind == "NETWORK" ? NetworkQuery() : Query();
-            var open = "<SearchQuery>";
+            var network = Peek().Kind == "NETWORK";
+            EqlQuery query = network ? NetworkQuery() : Query();
             if (Accept("QUERYAS"))
             {
-                open = $"<SearchQuery queryAs = \"%{Attr(ParameterName())}\">";
+                query = query with { QueryAs = ParameterName() };
             }
 
-            builder.Append(open).Append(query).Append("</SearchQuery>");
+            queries.Add(query);
             if (Is(",") && Peek().Kind == "SELECT")
             {
                 _position++;
                 continue;
             }
 
-            return builder.ToString();
+            return new EqlSearch(queries);
         }
     }
 
-    private string Query()
+    private EqlTabularQuery Query()
     {
         Expect("SELECT");
-        string select;
-        if (Accept("*"))
+        var selectAll = Accept("*");
+        var attributes = new List<EqlSelectedColumn>();
+        if (!selectAll)
         {
-            select = "<Select><EntityAttributes><EntityAttribute><AttributeName>*</AttributeName></EntityAttribute></EntityAttributes></Select>";
-        }
-        else
-        {
-            var builder = new StringBuilder();
             do
             {
-                builder.Append(SelectAttribute());
+                attributes.Add(SelectAttribute());
             }
             while (Is(",") && Peek().Kind != "SELECT" && Accept(","));
-            select = $"<Select><EntityAttributes>{builder}</EntityAttributes></Select>";
         }
 
         Expect("FROM");
-        var from = Is("URL") ? $"<EntityTypeUrl>{Text(Expect("URL").Text)}</EntityTypeUrl>" : $"<EntityTypeUrl>{Text(Id())}</EntityTypeUrl>";
-        return $"{select}<From>{from}</From>{Selection()}";
+        var from = Is("URL") ? Expect("URL").Text : Id();
+        return new EqlTabularQuery(attributes, selectAll, from, Selection(), null);
     }
 
-    private string SelectAttribute()
+    private EqlSelectedColumn SelectAttribute()
     {
         var first = Id();
         if (Accept("@"))
         {
             var alias = Id();
             Expect(".");
-            return $"<EntityAttribute><NameSpace>{Text(first)}</NameSpace><Alias>{Text(alias)}</Alias><AttributeName>{Text(Id())}</AttributeName></EntityAttribute>";
+            return new EqlSelectedColumn(Id(), alias, first);
         }
 
         if (Accept("."))
         {
-            return $"<EntityAttribute><Alias>{Text(first)}</Alias><AttributeName>{Text(Id())}</AttributeName></EntityAttribute>";
+            return new EqlSelectedColumn(Id(), first, null);
         }
 
-        return $"<EntityAttribute><AttributeName>{Text(first)}</AttributeName></EntityAttribute>";
+        return new EqlSelectedColumn(first, null, null);
     }
 
-    private string NetworkQuery()
+    private EqlNetworkQuery NetworkQuery()
     {
         Expect("SELECT");
         Expect("NETWORK");
         Expect("IN");
         var url = Expect("URL").Text;
         Expect("FROM");
-        var entities = new StringBuilder();
+        var entities = new List<EqlNetworkEntity>();
         void Entity()
         {
             var type = IdOrUrl();
-            var alias = Is("ID") ? $"<Alias>{Text(Id())}</Alias>" : string.Empty;
-            entities.Append(CultureInfo.InvariantCulture, $"<EntityType><EntityTypeUrl>{Text(type)}</EntityTypeUrl>{alias}</EntityType>");
+            entities.Add(new EqlNetworkEntity(type, Is("ID") ? Id() : null));
         }
 
         // A network search names at least two entity types.
@@ -591,126 +574,117 @@ public sealed class EqlParser
             Entity();
         }
 
-        return $"<SearchNamespace>{Text(url)}</SearchNamespace><Select>Network</Select><From>{entities}</From>{Selection()}";
+        return new EqlNetworkQuery(url, entities, Selection(), null);
     }
 
     /// <summary>An optional <c>WHERE</c> part: filters, then network links.</summary>
-    private string Selection()
+    private EqlWhere? Selection()
     {
         if (!Accept("WHERE"))
         {
-            return string.Empty;
+            return null;
         }
 
-        string criteria;
-        if (Accept("*"))
+        var filters = new List<EqlFilter>();
+        var all = Accept("*");
+        if (!all)
         {
-            criteria = "1";
-        }
-        else
-        {
-            var filters = new StringBuilder();
             do
             {
-                filters.Append(Filter());
+                filters.Add(Filter());
             }
             while (Is(",") && Peek().Kind != "SELECT" && Accept(","));
-            criteria = $"<Filters>{filters}</Filters>";
         }
 
-        var links = new StringBuilder();
+        var links = new List<EqlNetworkLink>();
         while (Is("LINKFROM"))
         {
-            links.Append(NetworkLink());
+            links.Add(NetworkLink());
             if (!Accept("AND"))
             {
                 break;
             }
         }
 
-        return $"<Where>{criteria}{(links.Length > 0 ? $"<Links>{links}</Links>" : string.Empty)}</Where>";
+        return new EqlWhere(all, filters, links);
     }
 
-    private string NetworkLink()
+    private EqlNetworkLink NetworkLink()
     {
         Expect("LINKFROM");
-        var kind = Current.Kind;
-        if (kind is not ("DIRECTIONAL_LINK" or "NON_DIRECTIONAL_LINK" or "ELASTIC_LINK"))
+        var kind = Current.Kind switch
         {
-            throw Error("DIRECTIONAL_LINK", "NON_DIRECTIONAL_LINK", "ELASTIC_LINK");
-        }
+            "DIRECTIONAL_LINK" => EqlLinkKind.Directional,
+            "NON_DIRECTIONAL_LINK" => EqlLinkKind.NonDirectional,
+            "ELASTIC_LINK" => EqlLinkKind.Elastic,
+            _ => throw Error("DIRECTIONAL_LINK", "NON_DIRECTIONAL_LINK", "ELASTIC_LINK"),
+        };
 
         _position++;
         var from = Id();
         Expect("TO");
         var to = Id();
-        if (kind == "ELASTIC_LINK")
+        if (kind == EqlLinkKind.Elastic)
         {
             Expect("WITHIN");
             var hops = Expect("INT32").Text;
             Expect("HOPS");
-            return $"<ElasticLink><LinkFrom>{Text(from)}</LinkFrom><LinkTo>{Text(to)}</LinkTo><MaxHops>{hops}</MaxHops></ElasticLink>";
+            return new EqlNetworkLink(kind, from, to, null, hops);
         }
 
         Expect("=");
-        var name = Id();
-        var direction = kind == "DIRECTIONAL_LINK" ? "Directional" : "Non_Directional";
-        return $"<FixedLink><LinkFrom>{Text(from)}</LinkFrom><LinkName>{Text(name)}</LinkName><LinkTo>{Text(to)}</LinkTo><Directionality>{direction}</Directionality></FixedLink>";
+        return new EqlNetworkLink(kind, from, to, Id(), null);
     }
 
-    private string Filter()
+    private EqlFilter Filter()
     {
-        var alias = string.Empty;
+        string? alias = null;
         if (Is("ID") && Peek().Kind == ".")
         {
-            alias = $"<Alias>{Text(Id())}</Alias>";
+            alias = Id();
             Expect(".");
         }
 
-        var name = $"<AttributeName>{Text(Attribute())}</AttributeName>";
+        var name = Attribute();
         if (Accept("BETWEEN"))
         {
             var low = Value();
             Expect("AND");
             var high = Value();
-            return $"<Filter>{alias}{name}<Operator>BETWEEN</Operator><Values><AttributeValue>\"{Text(low)}\"</AttributeValue><AttributeValue>\"{Text(high)}\"</AttributeValue></Values></Filter>";
+            return new EqlFilter(alias, name, EqlOperator.Between, false, [low, high]);
         }
 
         if (Is("IN") || (Is("NOT") && Peek().Kind is "IN" or "NOT"))
         {
-            return $"<Filter>{alias}{name}{InList()}</Filter>";
+            var negated = false;
+            while (Accept("NOT"))
+            {
+                negated = true;
+            }
+
+            Expect("IN");
+            Expect("(");
+            var values = new List<string>();
+            do
+            {
+                values.Add(Value());
+            }
+            while (Accept(","));
+            Expect(")");
+            return new EqlFilter(alias, name, EqlOperator.In, negated, values);
         }
 
-        var not = Accept("NOT") ? "NOT " : string.Empty;
+        var not = Accept("NOT");
         var op = Current.Kind switch
         {
-            "=" => "EQUALITY",
-            ">" => "GREATERTHAN",
-            "<" => "LESSTHAN",
-            "LIKE" => "LIKE",
-            "SOUNDSLIKE" => "SOUNDSLIKE",
+            "=" => EqlOperator.Equality,
+            ">" => EqlOperator.GreaterThan,
+            "<" => EqlOperator.LessThan,
+            "LIKE" => EqlOperator.Like,
+            "SOUNDSLIKE" => EqlOperator.SoundsLike,
             _ => throw Error("=", ">", "<", "LIKE", "SOUNDSLIKE", "BETWEEN", "IN", "NOT"),
         };
         _position++;
-        return $"<Filter>{alias}{name}<Operator>{not}{op}</Operator><AttributeValue>{Text(Value())}</AttributeValue></Filter>";
-    }
-
-    private string InList()
-    {
-        if (Accept("NOT"))
-        {
-            return "<Not>NOT</Not> " + InList();
-        }
-
-        Expect("IN");
-        Expect("(");
-        var values = new StringBuilder();
-        do
-        {
-            values.Append(CultureInfo.InvariantCulture, $"<Value>\"{Text(Value())}\"</Value>");
-        }
-        while (Accept(","));
-        Expect(")");
-        return $"<Operator>IN</Operator><Values>{values}</Values>";
+        return new EqlFilter(alias, name, op, not, [Value()]);
     }
 }
