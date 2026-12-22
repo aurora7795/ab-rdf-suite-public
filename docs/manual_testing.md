@@ -457,6 +457,15 @@ Use a store you can lose data in (a scratch dataset), and keep a Turtle, an N-Qu
 | On Linux (for example Hyprland or another Wayland compositor with blur), connect to Demo, open the Canvas, hover an entity box and click it | A small tool tip with the entity's address shows inside the window, no large blurred window appears, and the click selects the entity |
 | Open a context menu on a box | The menu shows inside the window |
 
+### Morse: animated layout (#)
+
+| Step | Expected result |
+| --- | --- |
+| Put several linked entities on the Canvas, drag them into a heap, then press Layout (or right-click the background, Layout) | The boxes glide to their new places in about half a second, slowing at the end, and the links follow them |
+| Press Layout and press on the canvas while it moves | The boxes stop where they are; nothing jumps or flickers, and you can drag a box |
+| Press Layout twice quickly | The second layout starts from where the boxes are and ends on the layout positions |
+| Press Layout, then Clear | The canvas empties without error |
+
 ### Morse: a tab in its own window (#55)
 
 | Step | Expected result |

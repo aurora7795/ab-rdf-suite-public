@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using IoPath = System.IO.Path;
 
@@ -52,10 +53,10 @@ public sealed partial class CanvasView : UserControl
         EditButton.Click += async (_, _) => await EditSelectedAsync();
         ExpandButton.Click += async (_, _) => await ExpandSelectedAsync();
         DeleteButton.Click += async (_, _) => await Run(m => m.DeleteSelectedAsync());
-        LayoutButton.Click += (_, _) => model?.Layout();
-        ClearButton.Click += (_, _) => model?.Clear();
+        LayoutButton.Click += (_, _) => StartLayoutAnimation();
+        ClearButton.Click += (_, _) => { StopLayoutAnimation(); model?.Clear(); };
         var layoutItem = new MenuItem { Name = "LayoutMenuItem", Header = "Layout" };
-        layoutItem.Click += (_, _) => model?.Layout();
+        layoutItem.Click += (_, _) => StartLayoutAnimation();
         Scroller.ContextMenu = new ContextMenu { ItemsSource = new[] { layoutItem } };
         var hidden = PaneStore?.LoadHidden() ?? new HashSet<string>();
         TypesPaneButton.IsChecked = !hidden.Contains("Types");
@@ -130,8 +131,10 @@ public sealed partial class CanvasView : UserControl
                 await Run(m => m.DeleteSelectedAsync());
             }
         };
+        DetachedFromVisualTree += (_, _) => StopLayoutAnimation();
         DataContextChanged += async (_, _) =>
         {
+            StopLayoutAnimation();
             Attach(DataContext as EntityCanvasViewModel);
             if (model is not null && model.Palette.Count == 0)
             {
@@ -167,6 +170,7 @@ public sealed partial class CanvasView : UserControl
 
     private void OnPanPressed(object? sender, PointerPressedEventArgs e)
     {
+        StopLayoutAnimation();
         if (e.GetCurrentPoint(Scroller).Properties.IsMiddleButtonPressed)
         {
             panFrom = e.GetPosition(Scroller);
@@ -683,7 +687,91 @@ public sealed partial class CanvasView : UserControl
         }
     }
 
-    private void OnNodeChanged(object? sender, PropertyChangedEventArgs e) => Redraw();
+    private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!redrawSuspended)
+        {
+            Redraw();
+        }
+    }
+
+    private LayoutAnimation? layoutAnimation;
+    private DispatcherTimer? layoutTimer;
+    private System.Diagnostics.Stopwatch? layoutClock;
+    private bool redrawSuspended;
+
+    /// <summary>Gets a value indicating whether the boxes are moving to a new layout.</summary>
+    internal bool IsAnimatingLayout => layoutAnimation is not null;
+
+    /// <summary>Lays the boxes out, moving them to their new places over a moment instead of at once.</summary>
+    internal void StartLayoutAnimation()
+    {
+        if (model is null)
+        {
+            return;
+        }
+
+        StopLayoutAnimation();
+        var plan = model.PlanLayout();
+        if (plan.Count == 0)
+        {
+            return;
+        }
+
+        if (plan.Count > MaxAnimatedBoxes)
+        {
+            foreach (var (node, x, y) in plan)
+            {
+                node.X = x;
+                node.Y = y;
+            }
+
+            return;
+        }
+
+        layoutAnimation = new LayoutAnimation(plan);
+        layoutClock = System.Diagnostics.Stopwatch.StartNew();
+        layoutTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        layoutTimer.Tick += (_, _) => StepLayoutAnimation(layoutClock.Elapsed);
+        layoutTimer.Start();
+    }
+
+    /// <summary>Moves the animation on to a time, as the timer does on every tick; tests call it with chosen times.</summary>
+    /// <param name="elapsed">The time since the animation began.</param>
+    internal void StepLayoutAnimation(TimeSpan elapsed)
+    {
+        if (layoutAnimation is not { } animation)
+        {
+            return;
+        }
+
+        redrawSuspended = true;
+        try
+        {
+            animation.Advance(elapsed);
+        }
+        finally
+        {
+            redrawSuspended = false;
+        }
+
+        Redraw();
+        if (animation.IsFinished)
+        {
+            StopLayoutAnimation();
+        }
+    }
+
+    /// <summary>Stops an animation where it is, as when a person grabs a box or clears the canvas; nothing jumps.</summary>
+    internal void StopLayoutAnimation()
+    {
+        layoutTimer?.Stop();
+        layoutTimer = null;
+        layoutAnimation = null;
+        layoutClock = null;
+    }
+
+    private const int MaxAnimatedBoxes = 300;
 
     private static double WidthOf(CanvasNode node) => EdgeGeometry.WidthOf(node);
 
