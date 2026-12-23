@@ -25,13 +25,13 @@
         <Button x:Name="RemoveButton" Content="Delete selected" />
         <TextBlock Text="Drag a type in; join boxes with arrows." Opacity="0.6" VerticalAlignment="Center" />
       </StackPanel>
-      <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource UiBg1}">
-        <Grid>
+      <Panel>
+        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource UiBg1}">
           <Canvas x:Name="Surface" Focusable="True" Background="Transparent" Width="1200" Height="800" HorizontalAlignment="Left" VerticalAlignment="Top" />
-          <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" Opacity="0.5" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
-                     Text="Drag an entity type here to start a search pattern.&#10;Boxes are entities to find; arrows are the links between them." />
-        </Grid>
-      </ScrollViewer>
+        </ScrollViewer>
+        <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" Opacity="0.5" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Text="Drag an entity type here to start a search pattern.&#10;Boxes are entities to find; arrows are the links between them." />
+      </Panel>
     </DockPanel>
   </Grid>
 </UserControl>
