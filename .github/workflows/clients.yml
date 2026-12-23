@@ -11,6 +11,8 @@ on:
     paths:
       - '.github/workflows/clients.yml'
       - 'scripts/package-client.sh'
+      - 'packaging/**'
+      - 'assets/icons/**'
   workflow_dispatch:
 
 permissions:
