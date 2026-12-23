@@ -106,5 +106,11 @@ jobs:
         run: |
           flags=()
           [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg \
-            --title "AbRdfSuite.Ariadne $VERSION" --notes-file artifacts/release-notes.md "${flags[@]}"
+          # The client builds workflow may have created the release already; then add the package files to it.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "AB RDF Suite $VERSION" --notes-file artifacts/release-notes.md
+            gh release upload "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg \
+              --title "AB RDF Suite $VERSION" --notes-file artifacts/release-notes.md "${flags[@]}"
+          fi
