@@ -77,6 +77,39 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task Deleting_a_connection_asks_first_and_Cancel_keeps_it() => ui.Run(() =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        var answer = false;
+        var asked = 0;
+        window.DialogRunner = _ =>
+        {
+            asked++;
+            return Task.FromResult(answer);
+        };
+
+        Click(window, "DeleteButton");
+        Assert.Equal(0, asked);
+
+        Click(window, "NewButton");
+        window.FindControl<TextBox>("NameBox")!.Text = "Oxigraph";
+        window.FindControl<TextBox>("QueryBox")!.Text = "http://localhost:7878/query";
+        Click(window, "SaveButton");
+        var list = window.FindControl<ListBox>("ProfileList")!;
+
+        Click(window, "DeleteButton");
+        Assert.Equal(1, asked);
+        Assert.Equal(2, list.ItemCount);
+
+        answer = true;
+        Click(window, "DeleteButton");
+        Assert.Equal(1, list.ItemCount);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
     public Task An_invalid_endpoint_is_explained_in_the_status_line() => ui.Run(() =>
     {
         using var handler = new Handler(HttpStatusCode.OK);

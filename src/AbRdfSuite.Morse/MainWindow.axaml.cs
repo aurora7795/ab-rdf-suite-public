@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using AbRdfSuite.AppCore;
+using AbRdfSuite.Ui;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
@@ -19,6 +20,26 @@ public sealed partial class MainWindow : Window
     {
     }
 
+    /// <summary>Gets or sets what shows the confirmation; tests set it, because a real modal dialog blocks the test host.</summary>
+    internal Func<Window, Task<bool>>? DialogRunner { get; set; }
+
+    private async Task DeleteConnectionAsync()
+    {
+        // With nothing selected, or one connection left, Delete only explains itself, so there is nothing to ask about.
+        if (model.Selected is { } current && model.Profiles.Count > 1)
+        {
+            var password = current.CredentialKey is null ? string.Empty : " and its saved password";
+            var dialog = new ConfirmDialog($"Delete the connection {current.Name}{password}? The data in the store is not touched.", "Delete");
+            var confirmed = DialogRunner is { } runner ? await runner(dialog) : await dialog.ShowDialog<bool>(this);
+            if (!confirmed)
+            {
+                return;
+            }
+        }
+
+        model.Delete();
+    }
+
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class with its own wiring; tests use this.</summary>
     /// <param name="credentials">Where passwords are kept.</param>
     /// <param name="handler">An HTTP handler for the connections, or <see langword="null"/> for the real network.</param>
@@ -32,7 +53,7 @@ public sealed partial class MainWindow : Window
         DataContext = model;
 
         NewButton.Click += (_, _) => model.New();
-        DeleteButton.Click += (_, _) => model.Delete();
+        DeleteButton.Click += async (_, _) => await DeleteConnectionAsync();
         SaveButton.Click += (_, _) => model.Save();
         TestButton.Click += async (_, _) => await model.TestAsync();
         ConnectButton.Click += async (_, _) => await model.ConnectAsync();
