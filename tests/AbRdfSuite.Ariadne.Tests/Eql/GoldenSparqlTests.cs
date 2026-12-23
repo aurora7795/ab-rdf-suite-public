@@ -19,7 +19,7 @@ public sealed class GoldenSparqlTests
     /// <param name="connector">The store.</param>
     /// <param name="ns">The namespace for unqualified type names.</param>
     /// <returns>The number of statements that ran to completion.</returns>
-    internal static async Task<int> RunGoldenScriptAsync(IStoreConnector connector, string ns)
+    internal static async Task<int> RunGoldenScriptAsync(IStoreConnector connector, string ns, bool keepWithinNamespace = false)
     {
         var counter = 0;
         var session = new AriadneSession(connector, new EqlTranslator(), newUid: () => "g" + ++counter, defaultNamespace: ns);
@@ -28,7 +28,8 @@ public sealed class GoldenSparqlTests
         {
             try
             {
-                await session.ExecuteEqlAsync(statement);
+                // A shared live store must not receive data outside the test namespace, so absolute IRIs are moved into it.
+                await session.ExecuteEqlAsync(keepWithinNamespace ? statement.Replace("http://example.org/ns#", ns, StringComparison.Ordinal).Replace("http://example.org/graph", ns + "graph", StringComparison.Ordinal) : statement);
                 completed++;
             }
             catch (AriadneGeneralException)
