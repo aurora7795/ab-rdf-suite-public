@@ -1,4 +1,5 @@
 using AbRdfSuite.AppCore;
+using AbRdfSuite.Ui;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;

@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Xml;
 using AbRdfSuite.AppCore;
 using AbRdfSuite.Ariadne.Connectors;
+using AbRdfSuite.Ui;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -45,6 +46,9 @@ public sealed partial class MainWindow : Window
         : this(pool.Get, store, tabsStore, settingsStore, credentials, pool, runStore)
     {
     }
+
+    /// <summary>Gets or sets what shows the confirmation; tests set it, because a real modal dialog blocks the test host.</summary>
+    internal Func<Window, Task<bool>>? DialogRunner { get; set; }
 
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class with its own way to reach a store; tests use this.</summary>
     /// <param name="workbenchFactory">Makes a workbench for a connection profile.</param>
@@ -160,9 +164,22 @@ public sealed partial class MainWindow : Window
         RunButton.Click += async (_, _) => await RunAsync();
         CancelButton.Click += (_, _) => model.Cancel();
         SaveButton.Click += (_, _) => SaveProfile();
-        DeleteButton.Click += (_, _) =>
+        DeleteButton.Click += async (_, _) =>
         {
             var deleted = model.Profile;
+
+            // The last connection cannot be deleted, so there is nothing to ask about.
+            if (model.Profiles.Count > 1)
+            {
+                var password = deleted.CredentialKey is null ? string.Empty : " and its saved password";
+                var dialog = new ConfirmDialog($"Delete the connection {deleted.Name}{password}? The data in the store is not touched.", "Delete");
+                var confirmed = DialogRunner is { } runner ? await runner(dialog) : await dialog.ShowDialog<bool>(this);
+                if (!confirmed)
+                {
+                    return;
+                }
+            }
+
             if (model.DeleteProfile(deleted.Name))
             {
                 if (deleted.CredentialKey is { } key)

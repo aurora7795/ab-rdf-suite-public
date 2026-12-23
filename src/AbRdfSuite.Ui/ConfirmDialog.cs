@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 
-namespace AbRdfSuite.Morse;
+namespace AbRdfSuite.Ui;
 
 /// <summary>Asks before something that cannot be undone. Cancel is the default; only the named button closes with <see langword="true"/>.</summary>
 public sealed class ConfirmDialog : Window

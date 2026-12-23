@@ -1,5 +1,6 @@
 using AbRdfSuite.AppCore;
 using AbRdfSuite.Ariadne.Connectors;
+using AbRdfSuite.Ui;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -134,6 +135,18 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
             Assert.Equal("http://localhost:3030/ds/sparql", window.FindControl<TextBox>("EndpointBox")!.Text);
 
             profiles.SelectedItem = ((IEnumerable<ConnectionProfile>)profiles.ItemsSource!).First(p => p.Name == "Oxigraph");
+            var answer = false;
+            var question = string.Empty;
+            window.DialogRunner = dialog =>
+            {
+                question = ((ConfirmDialog)dialog).Question;
+                return Task.FromResult(answer);
+            };
+            window.FindControl<Button>("DeleteButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(2, profiles.ItemCount);
+            Assert.StartsWith("Delete the connection Oxigraph?", question, StringComparison.Ordinal);
+
+            answer = true;
             window.FindControl<Button>("DeleteButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
             Assert.Equal(1, profiles.ItemCount);
         }

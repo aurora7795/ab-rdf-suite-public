@@ -1,9 +1,9 @@
 using Avalonia.Controls;
 
-namespace AbRdfSuite.Morse;
+namespace AbRdfSuite.Ui;
 
 /// <summary>Gives the code-built dialogs one predictable size: a fixed width, a height that fits, and never maximised.</summary>
-internal static class DialogSizing
+public static class DialogSizing
 {
     /// <summary>Sizes a dialog explicitly and centres it on its owner.</summary>
     /// <param name="dialog">The dialog.</param>
