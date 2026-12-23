@@ -20,11 +20,11 @@
     </DockPanel>
     <GridSplitter Grid.Column="1" />
     <DockPanel Grid.Column="2">
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,2,0,4">
-        <ToggleButton x:Name="LinkModeButton" Content="Link mode" ToolTip.Tip="Drag from one box to another to join them" />
-        <Button x:Name="RemoveButton" Content="Delete selected" />
-        <TextBlock Text="Drag a type in; join boxes with arrows." Opacity="0.6" VerticalAlignment="Center" />
-      </StackPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="0,2,0,4">
+        <ToggleButton x:Name="LinkModeButton" DockPanel.Dock="Left" Margin="0,0,6,0" Content="Link mode" ToolTip.Tip="Drag from one box to another to join them" />
+        <Button x:Name="RemoveButton" DockPanel.Dock="Left" Margin="0,0,6,0" Content="Delete selected" />
+        <TextBlock Text="Drag a type in; join boxes with arrows." Opacity="0.6" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
       <Panel>
         <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource UiBg1}">
           <Canvas x:Name="Surface" Focusable="True" Background="Transparent" Width="1200" Height="800" HorizontalAlignment="Left" VerticalAlignment="Top" />

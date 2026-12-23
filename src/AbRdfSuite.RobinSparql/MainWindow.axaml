@@ -60,7 +60,8 @@
       <!-- The connection form, shown from the chip. -->
       <Border x:Name="ConnectionPanel" DockPanel.Dock="Top" Margin="0,8,0,0" Padding="12" CornerRadius="8" Background="{DynamicResource UiBg1}"
               BorderBrush="{DynamicResource UiBorder}" BorderThickness="1" IsVisible="{Binding #ConnectionToggle.IsChecked}">
-        <StackPanel Spacing="6">
+        <ScrollViewer MaxHeight="180" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="6" MaxWidth="900" HorizontalAlignment="Stretch">
           <DockPanel>
             <TextBlock Classes="field-label" Text="This tab uses" VerticalAlignment="Center" Width="90" />
             <Button x:Name="DeleteButton" Classes="ghost danger" DockPanel.Dock="Right" Margin="6,0,0,0" Content="Delete" />
@@ -82,6 +83,7 @@
             <TextBox x:Name="PasswordBox" Margin="6,0,0,0" PasswordChar="●" PlaceholderText="Password (kept in the credential store, never in the connections file)" />
           </DockPanel>
         </StackPanel>
+        </ScrollViewer>
       </Border>
 
       <!-- Editor toolbar: Run is the one accent button. -->
@@ -96,20 +98,20 @@
             </Button>
           </StackPanel>
           <WrapPanel Classes="group">
-            <ComboBox x:Name="SyntaxBox" Width="190" ToolTip.Tip="The language of the editor text">
+            <ComboBox x:Name="SyntaxBox" Width="170" ToolTip.Tip="The language of the editor text">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
                   <TextBlock Text="{Binding ., Converter={x:Static local:SyntaxLabels.Label}}" />
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <ComboBox x:Name="HistoryBox" Width="240" PlaceholderText="Earlier queries" />
+            <ComboBox x:Name="HistoryBox" Width="140" PlaceholderText="Earlier queries" />
             <Border Classes="sep" />
             <Button x:Name="OpenFileButton" Classes="ghost" ToolTip.Tip="Open a query file in the editor"><ui:Icon Data="{DynamicResource IconOpen}" /></Button>
             <Button x:Name="SaveFileButton" Classes="ghost" ToolTip.Tip="Save the editor text to a file"><ui:Icon Data="{DynamicResource IconSave}" /></Button>
             <Border Classes="sep" />
-            <Button x:Name="CommentButton" Classes="ghost" Content="Comment" ToolTip.Tip="Comment the selected lines (Ctrl+/)" />
-            <Button x:Name="UncommentButton" Classes="ghost" Content="Uncomment" ToolTip.Tip="Uncomment the selected lines" />
+            <Button x:Name="CommentButton" Classes="ghost" Content="# +" ToolTip.Tip="Comment the selected lines (Ctrl+/)" />
+            <Button x:Name="UncommentButton" Classes="ghost" Content="# −" ToolTip.Tip="Uncomment the selected lines" />
           </WrapPanel>
         </DockPanel>
       </Border>

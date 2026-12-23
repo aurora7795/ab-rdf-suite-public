@@ -4,7 +4,12 @@
              xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.GraphView"
              x:DataType="core:GraphExplorer">
-  <Grid ColumnDefinitions="200,6,*">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="2*" MinWidth="150" MaxWidth="200" />
+      <ColumnDefinition Width="6" />
+      <ColumnDefinition Width="3*" />
+    </Grid.ColumnDefinitions>
     <DockPanel Margin="4">
       <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
         <Button x:Name="ExpandButton" Content="Expand selected" HorizontalAlignment="Stretch" />
