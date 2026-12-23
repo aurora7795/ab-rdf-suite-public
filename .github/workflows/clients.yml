@@ -27,7 +27,7 @@ jobs:
         rid: [win-x64, linux-x64, osx-arm64, osx-x64]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Work out the version
