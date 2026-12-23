@@ -144,7 +144,7 @@ public sealed class ReportViewModel : ObservableObject
             var truncated = iris.Count > RowLimit;
             var rows = new List<ReportRow>();
             var entities = new List<NetworkResultEntity>();
-            foreach (var iri in iris.Take(RowLimit))
+            foreach (var iri in iris.Where(i => kind == ReportKind.Owns || i != node.Id).Take(RowLimit))
             {
                 var (entityNamespace, uid) = Split(iri);
                 try

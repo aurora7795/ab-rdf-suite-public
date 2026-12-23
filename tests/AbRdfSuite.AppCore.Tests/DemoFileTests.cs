@@ -83,6 +83,7 @@ public sealed class DemoFileTests
             canvas.Select(canvas.Nodes.Single(n => n.Label == "Robot arm"));
             Assert.True(await reports.RunAsync(ReportKind.OwnedBy));
             Assert.Contains("Ada Byron", reports.Rows.Select(r => r.Label));
+            Assert.DoesNotContain("Robot arm", reports.Rows.Select(r => r.Label));
 
             var console = new EqlConsole(store, DemoDataset.Namespace);
             var outcome = (await console.RunAsync("SELECT name FROM Person WHERE age > 40;")).Single();

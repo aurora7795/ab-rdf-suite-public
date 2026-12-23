@@ -11,6 +11,7 @@ public sealed class ResultViewsTests
     [Theory]
     [InlineData("CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }", true)]
     [InlineData("PREFIX ex: <http://example.org/>\n# x\ndescribe ex:a", true)]
+    [InlineData("PREFIX ex: <http://example.org/> CONSTRUCT { ?s ex:p ?o } WHERE { ?s ?p ?o }", true)]
     [InlineData("SELECT * { ?s ?p ?o }", false)]
     [InlineData("INSERT DATA {}", false)]
     [InlineData("", false)]
