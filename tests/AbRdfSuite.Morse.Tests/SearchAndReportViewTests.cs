@@ -181,6 +181,28 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task The_pattern_canvas_gets_most_of_the_height_and_its_hint_is_centred() => ui.Run(async () =>
+    {
+        var (store, _) = await SeedAsync();
+        using var _store = store;
+        var model = new SearchBuilderViewModel(store, Ns);
+        var view = new SearchView { DataContext = model };
+        var window = new Window { Content = view, Width = 1300, Height = 800 };
+        window.Show();
+        await WaitAsync(() => model.EntityTypes.Count > 0);
+        window.UpdateLayout();
+        var pattern = view.GetVisualDescendants().OfType<PatternView>().Single();
+        var form = view.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.GetVisualDescendants().Any(v => v is ItemsControl { Name: "EntityList" }));
+
+        Assert.True(pattern.Bounds.Height >= 3 * form.Bounds.Height, $"canvas {pattern.Bounds.Height}, form {form.Bounds.Height}");
+
+        var scroller = pattern.FindControl<ScrollViewer>("Scroller")!;
+        var hint = pattern.FindControl<TextBlock>("EmptyHint")!;
+        var hintMiddle = Avalonia.VisualExtensions.TranslatePoint(hint, new Avalonia.Point(0, hint.Bounds.Height / 2), scroller)!.Value.Y;
+        Assert.InRange(hintMiddle, scroller.Bounds.Height * 0.3, scroller.Bounds.Height * 0.7);
+    });
+
+    [Fact]
     public Task A_search_is_drawn_with_dropped_types_and_a_mouse_drawn_arrow_and_then_run() => ui.Run(async () =>
     {
         var (store, _) = await SeedAsync();
