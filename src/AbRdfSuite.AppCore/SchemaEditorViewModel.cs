@@ -134,14 +134,84 @@ public sealed class SchemaEditorViewModel : ObservableObject
     public string LinkDomains
     {
         get => linkDomains;
-        set => SetProperty(ref linkDomains, value);
+        set
+        {
+            if (SetProperty(ref linkDomains, value))
+            {
+                Rebuild(DomainChoices, value);
+                OnPropertyChanged(nameof(DomainSummary));
+            }
+        }
     }
 
     /// <summary>Gets or sets the link ranges as a comma-separated list of entity type names.</summary>
     public string LinkRanges
     {
         get => linkRanges;
-        set => SetProperty(ref linkRanges, value);
+        set
+        {
+            if (SetProperty(ref linkRanges, value))
+            {
+                Rebuild(RangeChoices, value);
+                OnPropertyChanged(nameof(RangeSummary));
+            }
+        }
+    }
+
+    /// <summary>Gets the entity types a link of the selected type may start at, to tick; a stored name with no type is listed too and marked missing.</summary>
+    public ObservableCollection<TypeChoice> DomainChoices { get; } = [];
+
+    /// <summary>Gets the entity types a link of the selected type may end at, to tick.</summary>
+    public ObservableCollection<TypeChoice> RangeChoices { get; } = [];
+
+    /// <summary>Gets a short text for the ticked "from" types.</summary>
+    public string DomainSummary => Summarise(LinkDomains);
+
+    /// <summary>Gets a short text for the ticked "to" types.</summary>
+    public string RangeSummary => Summarise(LinkRanges);
+
+    private static string Summarise(string names)
+    {
+        var list = Split(names);
+        return list.Count == 0 ? "Any type" : string.Join(", ", list);
+    }
+
+    private void Rebuild(ObservableCollection<TypeChoice> choices, string names)
+    {
+        var chosen = Split(names).Distinct(StringComparer.Ordinal).ToList();
+        foreach (var old in choices)
+        {
+            old.PropertyChanged -= OnChoiceChanged;
+        }
+
+        choices.Clear();
+        foreach (var name in EntityTypes.Select(t => t.Name).Concat(chosen.Except(EntityTypes.Select(t => t.Name), StringComparer.Ordinal)))
+        {
+            var choice = new TypeChoice(name, chosen.Contains(name, StringComparer.Ordinal), isMissing: !EntityTypes.Any(t => t.Name == name));
+            choice.PropertyChanged += OnChoiceChanged;
+            choices.Add(choice);
+        }
+    }
+
+    private void OnChoiceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(TypeChoice.IsSelected))
+        {
+            return;
+        }
+
+        if (sender is TypeChoice changed && DomainChoices.Contains(changed))
+        {
+            linkDomains = string.Join(", ", DomainChoices.Where(c => c.IsSelected).Select(c => c.Name));
+            OnPropertyChanged(nameof(LinkDomains));
+            OnPropertyChanged(nameof(DomainSummary));
+        }
+        else
+        {
+            linkRanges = string.Join(", ", RangeChoices.Where(c => c.IsSelected).Select(c => c.Name));
+            OnPropertyChanged(nameof(LinkRanges));
+            OnPropertyChanged(nameof(RangeSummary));
+        }
     }
 
     /// <summary>Gets the one-line status.</summary>
@@ -167,6 +237,8 @@ public sealed class SchemaEditorViewModel : ObservableObject
         var linkKey = SelectedLinkType?.Name;
         Replace(EntityTypes, snapshot.EntityTypes);
         Replace(LinkTypes, snapshot.LinkTypes);
+        Rebuild(DomainChoices, LinkDomains);
+        Rebuild(RangeChoices, LinkRanges);
         SelectedEntityType = EntityTypes.FirstOrDefault(t => t.Name == entityKey);
         SelectedLinkType = LinkTypes.FirstOrDefault(t => t.Name == linkKey);
         return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{EntityTypes.Count} entity type(s), {LinkTypes.Count} link type(s).");
@@ -382,5 +454,38 @@ public sealed class SchemaEditorViewModel : ObservableObject
             IsBusy = false;
             _ = pending;
         }
+    }
+}
+
+/// <summary>An entity type that can be ticked as a "from" or "to" type of a link type.</summary>
+public sealed class TypeChoice : ObservableObject
+{
+    private bool isSelected;
+
+    /// <summary>Initializes a new instance of the <see cref="TypeChoice"/> class.</summary>
+    /// <param name="name">The entity type name.</param>
+    /// <param name="isSelected">Whether it is ticked.</param>
+    /// <param name="isMissing">Whether the link type names it but no such entity type exists.</param>
+    public TypeChoice(string name, bool isSelected, bool isMissing)
+    {
+        Name = name;
+        this.isSelected = isSelected;
+        IsMissing = isMissing;
+    }
+
+    /// <summary>Gets the entity type name.</summary>
+    public string Name { get; }
+
+    /// <summary>Gets a value indicating whether the link type names a type that no longer exists.</summary>
+    public bool IsMissing { get; }
+
+    /// <summary>Gets the text shown beside the tick box.</summary>
+    public string Display => IsMissing ? Name + " (no longer exists)" : Name;
+
+    /// <summary>Gets or sets a value indicating whether the type is ticked.</summary>
+    public bool IsSelected
+    {
+        get => isSelected;
+        set => SetProperty(ref isSelected, value);
     }
 }

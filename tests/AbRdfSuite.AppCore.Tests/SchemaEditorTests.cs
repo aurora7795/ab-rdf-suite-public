@@ -173,4 +173,36 @@ public sealed class SchemaEditorViewModelTests : IDisposable
         Assert.Empty(model.LinkTypes);
         Assert.Equal("Deleted knows.", model.Status);
     }
+
+    [Fact]
+    public async Task Link_type_pickers_list_the_entity_types_follow_the_ticks_and_flag_a_type_that_no_longer_exists()
+    {
+        var model = new SchemaEditorViewModel(new SchemaEditor(store, "http://example.org/ont#"));
+        model.EntityName = "Person";
+        await model.SaveEntityTypeAsync();
+        model.NewEntityType();
+        model.EntityName = "Company";
+        await model.SaveEntityTypeAsync();
+        model.NewLinkType();
+
+        Assert.Equal(["Company", "Person"], model.DomainChoices.Select(c => c.Name).Order());
+        Assert.Equal("Any type", model.DomainSummary);
+
+        model.DomainChoices.Single(c => c.Name == "Person").IsSelected = true;
+        model.RangeChoices.Single(c => c.Name == "Company").IsSelected = true;
+        model.RangeChoices.Single(c => c.Name == "Person").IsSelected = true;
+        Assert.Equal("Person", model.LinkDomains);
+        Assert.Equal(2, Split(model.LinkRanges).Length);
+
+        model.LinkDomains = "Person, Gone";
+        var gone = model.DomainChoices.Single(c => c.Name == "Gone");
+        Assert.True(gone.IsMissing);
+        Assert.True(gone.IsSelected);
+        Assert.Equal("Gone (no longer exists)", gone.Display);
+
+        gone.IsSelected = false;
+        Assert.Equal("Person", model.LinkDomains);
+    }
+
+    private static string[] Split(string text) => text.Split(", ");
 }
