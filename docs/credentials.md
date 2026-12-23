@@ -31,6 +31,14 @@ used whenever one is set. Typing a password never writes it to a file.
 Secret Service) so that a typed password survives a restart. They plug into the same interface and are tracked in #19.
 Until then, set the environment variable to keep a password between runs.
 
+## RobinSPARQL connections
+
+RobinSPARQL connections with a user name use the same stores. Their credential key is `robinsparql:<connection name>`,
+so the connection `Local Fuseki` reads `ABRDF_SECRET_ROBINSPARQL_LOCAL_FUSEKI` from the environment, or the password
+typed into the form that is kept in memory for the session. The password is never written to the connections file. The
+key follows a rename of the connection, and deleting the connection removes the saved password (it is the same store and
+key format as Morse, only the prefix differs).
+
 ## Authentication
 
 When a profile has a user name, requests carry HTTP Basic authentication built from it and the password. Other schemes
