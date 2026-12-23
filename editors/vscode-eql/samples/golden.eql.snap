@@ -1,0 +1,456 @@
+>DESCRIBE ATTRIBUTE name;
+#^^^^^^^^ source.eql keyword.control.eql
+#        ^ source.eql
+#         ^^^^^^^^^ source.eql keyword.other.eql
+#                  ^^^^^^^ source.eql
+>ALTER ENTITY_TYPE Person ADDATTRIBUTES (email STRING), DROPATTRIBUTES (age INTEGER);
+#^^^^^ source.eql keyword.control.eql
+#     ^ source.eql
+#      ^^^^^^^^^^^ source.eql keyword.other.eql
+#                 ^^^^^^^^ source.eql
+#                         ^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                      ^^^^^^^^ source.eql
+#                                              ^^^^^^ source.eql support.type.eql
+#                                                    ^^^ source.eql
+#                                                       ^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                                                     ^^^^^^ source.eql
+#                                                                           ^^^^^^^ source.eql support.type.eql
+#                                                                                  ^^^ source.eql
+>ALTER ENTITY_TYPE Person MODIFYATTRIBUTES (name RENAMETO fullname, age ATTRIBUTEDATATYPECHANGE DECIMAL);
+#^^^^^ source.eql keyword.control.eql
+#     ^ source.eql
+#      ^^^^^^^^^^^ source.eql keyword.other.eql
+#                 ^^^^^^^^ source.eql
+#                         ^^^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                         ^^^^^^^ source.eql
+#                                                ^^^^^^^^ source.eql keyword.other.eql
+#                                                        ^^^^^^^^^^^^^^^ source.eql
+#                                                                       ^^^^^^^^^^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                                                                              ^ source.eql
+#                                                                                               ^^^^^^^ source.eql support.type.eql
+#                                                                                                      ^^^ source.eql
+>ALTER ENTITY_TYPE Person RENAMETO Human;
+#^^^^^ source.eql keyword.control.eql
+#     ^ source.eql
+#      ^^^^^^^^^^^ source.eql keyword.other.eql
+#                 ^^^^^^^^ source.eql
+#                         ^^^^^^^^ source.eql keyword.other.eql
+#                                 ^^^^^^^^ source.eql
+>CREATE ENTITY_TYPE Employee AS SUBCLASSOF Person (salary DECIMAL, active BOOLEAN);
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^^^ source.eql keyword.other.eql
+#                  ^^^^^^^^^^ source.eql
+#                            ^^ source.eql keyword.other.eql
+#                              ^ source.eql
+#                               ^^^^^^^^^^ source.eql keyword.other.eql
+#                                         ^^^^^^^^^^^^^^^^ source.eql
+#                                                         ^^^^^^^ source.eql support.type.eql
+#                                                                ^^^^^^^^^ source.eql
+#                                                                         ^^^^^^^ source.eql support.type.eql
+#                                                                                ^^^ source.eql
+>CREATE ENTITY_TYPE http://example.org/ns#Company (http://example.org/ns#title STRING, score DOUBLE, rating FLOAT);
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^^^ source.eql keyword.other.eql
+#                  ^ source.eql
+#                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.eql string.other.url.eql
+#                                                ^^ source.eql
+#                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.eql string.other.url.eql
+#                                                                             ^ source.eql
+#                                                                              ^^^^^^ source.eql support.type.eql
+#                                                                                    ^^^^^^^^ source.eql
+#                                                                                            ^^^^^^ source.eql support.type.eql
+#                                                                                                  ^^^^^^^^^ source.eql
+#                                                                                                           ^^^^^ source.eql support.type.eql
+#                                                                                                                ^^^ source.eql
+>CREATE ENTITY_TYPE Person (name STRING, age INTEGER, born DATETIME);
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^^^ source.eql keyword.other.eql
+#                  ^^^^^^^^^^^^^^ source.eql
+#                                ^^^^^^ source.eql support.type.eql
+#                                      ^^^^^^ source.eql
+#                                            ^^^^^^^ source.eql support.type.eql
+#                                                   ^^^^^^^ source.eql
+#                                                          ^^^^^^^^ source.eql support.type.eql
+#                                                                  ^^^ source.eql
+>DELETE ENTITY_TYPE Person;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^^^ source.eql keyword.other.eql
+#                  ^^^^^^^^^ source.eql
+>DESCRIBE ENTITY_TYPE Person;
+#^^^^^^^^ source.eql keyword.control.eql
+#        ^ source.eql
+#         ^^^^^^^^^^^ source.eql keyword.other.eql
+#                    ^^^^^^^^^ source.eql
+>LIST ALL_ENTITY_TYPES;
+#^^^^ source.eql keyword.control.eql
+#    ^ source.eql
+#     ^^^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                     ^^ source.eql
+>ALTER LINK_TYPE knows MODIFY_DIRECTIONALITY DIRECTIONAL;
+#^^^^^ source.eql keyword.control.eql
+#     ^ source.eql
+#      ^^^^^^^^^ source.eql keyword.other.eql
+#               ^^^^^^^ source.eql
+#                      ^^^^^^^^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                           ^ source.eql
+#                                            ^^^^^^^^^^^ source.eql keyword.other.eql
+#                                                       ^^ source.eql
+>ALTER LINK_TYPE worksfor ADDDOMAIN Employee, DROPRANGE Company;
+#^^^^^ source.eql keyword.control.eql
+#     ^ source.eql
+#      ^^^^^^^^^ source.eql keyword.other.eql
+#               ^^^^^^^^^^ source.eql
+#                         ^^^^^^^^^ source.eql keyword.other.eql
+#                                  ^^^^^^^^^^^ source.eql
+#                                             ^^^^^^^^^ source.eql keyword.other.eql
+#                                                      ^^^^^^^^^^ source.eql
+>ALTER LINK_TYPE worksfor RENAMETO employedby;
+#^^^^^ source.eql keyword.control.eql
+#     ^ source.eql
+#      ^^^^^^^^^ source.eql keyword.other.eql
+#               ^^^^^^^^^^ source.eql
+#                         ^^^^^^^^ source.eql keyword.other.eql
+#                                 ^^^^^^^^^^^^^ source.eql
+>CREATE DIRECTIONAL_LINK_TYPE worksfor LINKFROM Person, LINKTO Company;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                            ^^^^^^^^^^ source.eql
+#                                      ^^^^^^^^ source.eql keyword.other.eql
+#                                              ^^^^^^^^^ source.eql
+#                                                       ^^^^^^ source.eql keyword.other.eql
+#                                                             ^^^^^^^^^^ source.eql
+>CREATE NON_DIRECTIONAL_LINK_TYPE knows LINKFROM Person, LINKTO Person;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^^^^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                ^^^^^^^ source.eql
+#                                       ^^^^^^^^ source.eql keyword.other.eql
+#                                               ^^^^^^^^^ source.eql
+#                                                        ^^^^^^ source.eql keyword.other.eql
+#                                                              ^^^^^^^^^ source.eql
+>CREATE DIRECTIONAL_LINK_TYPE manages AS SUBPROPERTYOF worksfor LINKFROM Person, LINKTO Company;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                            ^^^^^^^^^ source.eql
+#                                     ^^ source.eql keyword.other.eql
+#                                       ^ source.eql
+#                                        ^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                                     ^^^^^^^^^^ source.eql
+#                                                               ^^^^^^^^ source.eql keyword.other.eql
+#                                                                       ^^^^^^^^^ source.eql
+#                                                                                ^^^^^^ source.eql keyword.other.eql
+#                                                                                      ^^^^^^^^^^ source.eql
+>DELETE LINK_TYPE worksfor;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^ source.eql keyword.other.eql
+#                ^^^^^^^^^^^ source.eql
+>DESCRIBE LINK_TYPE worksfor;
+#^^^^^^^^ source.eql keyword.control.eql
+#        ^ source.eql
+#         ^^^^^^^^^ source.eql keyword.other.eql
+#                  ^^^^^^^^^^^ source.eql
+>LIST ALL_LINK_TYPES;
+#^^^^ source.eql keyword.control.eql
+#    ^ source.eql
+#     ^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                   ^^ source.eql
+>CREATE ENTITY Person (name 'Alan Turing') QUERYAS p1;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^ source.eql keyword.other.eql
+#             ^^^^^^^^^^^^^^ source.eql
+#                           ^^^^^^^^^^^^^ source.eql string.quoted.single.eql
+#                                        ^^ source.eql
+#                                          ^^^^^^^ source.eql keyword.other.eql
+#                                                 ^^^^^ source.eql
+>CREATE ENTITY Person (name 'Ada Lovelace', age 36);
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^ source.eql keyword.other.eql
+#             ^^^^^^^^^^^^^^ source.eql
+#                           ^^^^^^^^^^^^^^ source.eql string.quoted.single.eql
+#                                         ^^^^^^ source.eql
+#                                               ^^ source.eql constant.numeric.eql
+#                                                 ^^^ source.eql
+>DELETE ENTITY Person WHERE name = 'Ada Lovelace';
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^ source.eql keyword.other.eql
+#             ^^^^^^^^ source.eql
+#                     ^^^^^ source.eql keyword.other.eql
+#                          ^^^^^^ source.eql
+#                                ^ source.eql keyword.operator.eql
+#                                 ^ source.eql
+#                                  ^^^^^^^^^^^^^^ source.eql string.quoted.single.eql
+#                                                ^^ source.eql
+>UPDATE ENTITY Person SET (age 37) WHERE name = 'Ada Lovelace';
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^ source.eql keyword.other.eql
+#             ^^^^^^^^ source.eql
+#                     ^^^ source.eql keyword.control.eql
+#                        ^^^^^^ source.eql
+#                              ^^ source.eql constant.numeric.eql
+#                                ^^ source.eql
+#                                  ^^^^^ source.eql keyword.other.eql
+#                                       ^^^^^^ source.eql
+#                                             ^ source.eql keyword.operator.eql
+#                                              ^ source.eql
+#                                               ^^^^^^^^^^^^^^ source.eql string.quoted.single.eql
+#                                                             ^^ source.eql
+>CREATE LINK worksfor LINKFROM p1, LINKTO c1;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^ source.eql keyword.other.eql
+#           ^^^^^^^^^^ source.eql
+#                     ^^^^^^^^ source.eql keyword.other.eql
+#                             ^^^^^ source.eql
+#                                  ^^^^^^ source.eql keyword.other.eql
+#                                        ^^^^^ source.eql
+>DELETE LINK worksfor LINKFROM p1, LINKTO c1;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^ source.eql keyword.other.eql
+#           ^^^^^^^^^^ source.eql
+#                     ^^^^^^^^ source.eql keyword.other.eql
+#                             ^^^^^ source.eql
+#                                  ^^^^^^ source.eql keyword.other.eql
+#                                        ^^^^^ source.eql
+>UPDATE LINK worksfor LINKFROM p1, LINKTO c1, NEW_LINKFROM p2, NEW_LINKTO c2, NEW_LINKNAME employedby;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^ source.eql keyword.other.eql
+#           ^^^^^^^^^^ source.eql
+#                     ^^^^^^^^ source.eql keyword.other.eql
+#                             ^^^^^ source.eql
+#                                  ^^^^^^ source.eql keyword.other.eql
+#                                        ^^^^^ source.eql
+#                                             ^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                                         ^^^^^ source.eql
+#                                                              ^^^^^^^^^^ source.eql keyword.other.eql
+#                                                                        ^^^^^ source.eql
+#                                                                             ^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                                                                         ^^^^^^^^^^^^^ source.eql
+>create entity_type Person (name string, age integer);
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^^^^^ source.eql keyword.other.eql
+#                  ^^^^^^^^^^^^^^ source.eql
+#                                ^^^^^^ source.eql support.type.eql
+#                                      ^^^^^^ source.eql
+#                                            ^^^^^^^ source.eql support.type.eql
+#                                                   ^^^ source.eql
+>SELECT NETWORK IN http://example.org/graph FROM Person p, Person q WHERE * LINKFROM ELASTIC_LINK p TO q WITHIN 3 HOPS;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^ source.eql keyword.other.eql
+#              ^ source.eql
+#               ^^ source.eql keyword.other.eql
+#                 ^ source.eql
+#                  ^^^^^^^^^^^^^^^^^^^^^^^^ source.eql string.other.url.eql
+#                                          ^ source.eql
+#                                           ^^^^ source.eql keyword.other.eql
+#                                               ^^^^^^^^^^^^^^^^^^^^ source.eql
+#                                                                   ^^^^^ source.eql keyword.other.eql
+#                                                                        ^ source.eql
+#                                                                         ^ source.eql keyword.operator.eql
+#                                                                          ^ source.eql
+#                                                                           ^^^^^^^^ source.eql keyword.other.eql
+#                                                                                   ^ source.eql
+#                                                                                    ^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                                                                                ^^^ source.eql
+#                                                                                                   ^^ source.eql keyword.other.eql
+#                                                                                                     ^^^ source.eql
+#                                                                                                        ^^^^^^ source.eql keyword.other.eql
+#                                                                                                              ^ source.eql
+#                                                                                                               ^ source.eql constant.numeric.eql
+#                                                                                                                ^ source.eql
+#                                                                                                                 ^^^^ source.eql keyword.other.eql
+#                                                                                                                     ^^ source.eql
+>SELECT NETWORK IN http://example.org/graph FROM Person p, Company c WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksfor;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^^ source.eql keyword.other.eql
+#              ^ source.eql
+#               ^^ source.eql keyword.other.eql
+#                 ^ source.eql
+#                  ^^^^^^^^^^^^^^^^^^^^^^^^ source.eql string.other.url.eql
+#                                          ^ source.eql
+#                                           ^^^^ source.eql keyword.other.eql
+#                                               ^^^^^^^^^^^^^^^^^^^^^ source.eql
+#                                                                    ^^^^^ source.eql keyword.other.eql
+#                                                                         ^ source.eql
+#                                                                          ^ source.eql keyword.operator.eql
+#                                                                           ^ source.eql
+#                                                                            ^^^^^^^^ source.eql keyword.other.eql
+#                                                                                    ^ source.eql
+#                                                                                     ^^^^^^^^^^^^^^^^ source.eql keyword.other.eql
+#                                                                                                     ^^^ source.eql
+#                                                                                                        ^^ source.eql keyword.other.eql
+#                                                                                                          ^^^ source.eql
+#                                                                                                             ^ source.eql keyword.operator.eql
+#                                                                                                              ^^^^^^^^^^^ source.eql
+>SELECT p.name, p.age FROM Person WHERE p.age < 65;
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^^^^^^^^^^ source.eql
+#                     ^^^^ source.eql keyword.other.eql
+#                         ^^^^^^^^ source.eql
+#                                 ^^^^^ source.eql keyword.other.eql
+#                                      ^^^^^^^ source.eql
+#                                             ^ source.eql keyword.operator.eql
+#                                              ^ source.eql
+#                                               ^^ source.eql constant.numeric.eql
+#                                                 ^^ source.eql
+>SELECT name FROM Person WHERE age BETWEEN 20 AND 30;
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^ source.eql
+#            ^^^^ source.eql keyword.other.eql
+#                ^^^^^^^^ source.eql
+#                        ^^^^^ source.eql keyword.other.eql
+#                             ^^^^^ source.eql
+#                                  ^^^^^^^ source.eql keyword.other.eql
+#                                         ^ source.eql
+#                                          ^^ source.eql constant.numeric.eql
+#                                            ^ source.eql
+#                                             ^^^ source.eql keyword.other.eql
+#                                                ^ source.eql
+#                                                 ^^ source.eql constant.numeric.eql
+#                                                   ^^ source.eql
+>SELECT name FROM Person WHERE age IN (20, 30, 40);
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^ source.eql
+#            ^^^^ source.eql keyword.other.eql
+#                ^^^^^^^^ source.eql
+#                        ^^^^^ source.eql keyword.other.eql
+#                             ^^^^^ source.eql
+#                                  ^^ source.eql keyword.other.eql
+#                                    ^^ source.eql
+#                                      ^^ source.eql constant.numeric.eql
+#                                        ^^ source.eql
+#                                          ^^ source.eql constant.numeric.eql
+#                                            ^^ source.eql
+#                                              ^^ source.eql constant.numeric.eql
+#                                                ^^^ source.eql
+>SELECT name FROM Person, SELECT title FROM Company;
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^ source.eql
+#            ^^^^ source.eql keyword.other.eql
+#                ^^^^^^^^^ source.eql
+#                         ^^^^^^ source.eql keyword.control.eql
+#                               ^^^^^^^ source.eql
+#                                      ^^^^ source.eql keyword.other.eql
+#                                          ^^^^^^^^^^ source.eql
+>SELECT name FROM Person WHERE name NOT = 'Ada';
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^ source.eql
+#            ^^^^ source.eql keyword.other.eql
+#                ^^^^^^^^ source.eql
+#                        ^^^^^ source.eql keyword.other.eql
+#                             ^^^^^^ source.eql
+#                                   ^^^ source.eql keyword.other.eql
+#                                      ^ source.eql
+#                                       ^ source.eql keyword.operator.eql
+#                                        ^ source.eql
+#                                         ^^^^^ source.eql string.quoted.single.eql
+#                                              ^^ source.eql
+>SELECT name FROM Person WHERE name NOT IN ('Ada', 'Alan');
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^ source.eql
+#            ^^^^ source.eql keyword.other.eql
+#                ^^^^^^^^ source.eql
+#                        ^^^^^ source.eql keyword.other.eql
+#                             ^^^^^^ source.eql
+#                                   ^^^ source.eql keyword.other.eql
+#                                      ^ source.eql
+#                                       ^^ source.eql keyword.other.eql
+#                                         ^^ source.eql
+#                                           ^^^^^ source.eql string.quoted.single.eql
+#                                                ^^ source.eql
+#                                                  ^^^^^^ source.eql string.quoted.single.eql
+#                                                        ^^^ source.eql
+>SELECT name FROM Person QUERYAS q1;
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^ source.eql
+#            ^^^^ source.eql keyword.other.eql
+#                ^^^^^^^^ source.eql
+#                        ^^^^^^^ source.eql keyword.other.eql
+#                               ^^^^^ source.eql
+>SELECT * FROM Person;
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^ source.eql keyword.operator.eql
+#        ^ source.eql
+#         ^^^^ source.eql keyword.other.eql
+#             ^^^^^^^^^ source.eql
+>SELECT name FROM http://example.org/ns#Person WHERE age = 36;
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^ source.eql
+#            ^^^^ source.eql keyword.other.eql
+#                ^ source.eql
+#                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.eql string.other.url.eql
+#                                             ^ source.eql
+#                                              ^^^^^ source.eql keyword.other.eql
+#                                                   ^^^^^ source.eql
+#                                                        ^ source.eql keyword.operator.eql
+#                                                         ^ source.eql
+#                                                          ^^ source.eql constant.numeric.eql
+#                                                            ^^ source.eql
+>SELECT name, age FROM Person WHERE age > 30, name LIKE 'A';
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^^^^^^ source.eql
+#                 ^^^^ source.eql keyword.other.eql
+#                     ^^^^^^^^ source.eql
+#                             ^^^^^ source.eql keyword.other.eql
+#                                  ^^^^^ source.eql
+#                                       ^ source.eql keyword.operator.eql
+#                                        ^ source.eql
+#                                         ^^ source.eql constant.numeric.eql
+#                                           ^^^^^^^ source.eql
+#                                                  ^^^^ source.eql keyword.other.eql
+#                                                      ^ source.eql
+#                                                       ^^^ source.eql string.quoted.single.eql
+#                                                          ^^ source.eql
+>CREATE ENTITY Person (name 'Ada Lovelace', height 1.65);
+#^^^^^^ source.eql keyword.control.eql
+#      ^ source.eql
+#       ^^^^^^ source.eql keyword.other.eql
+#             ^^^^^^^^^^^^^^ source.eql
+#                           ^^^^^^^^^^^^^^ source.eql string.quoted.single.eql
+#                                         ^^^^^^^^^ source.eql
+#                                                  ^^^^ source.eql constant.numeric.eql
+#                                                      ^^^ source.eql
+>SELECT name FROM Person WHERE age > 30, SELECT title FROM Company;
+#^^^^^^ source.eql keyword.control.eql
+#      ^^^^^^ source.eql
+#            ^^^^ source.eql keyword.other.eql
+#                ^^^^^^^^ source.eql
+#                        ^^^^^ source.eql keyword.other.eql
+#                             ^^^^^ source.eql
+#                                  ^ source.eql keyword.operator.eql
+#                                   ^ source.eql
+#                                    ^^ source.eql constant.numeric.eql
+#                                      ^^ source.eql
+#                                        ^^^^^^ source.eql keyword.control.eql
+#                                              ^^^^^^^ source.eql
+#                                                     ^^^^ source.eql keyword.other.eql
+#                                                         ^^^^^^^^^^ source.eql
+>BEGIN TRANSACTION IN http://example.org/graph
+#^^^^^ source.eql keyword.control.eql
+#     ^ source.eql
+#      ^^^^^^^^^^^ source.eql keyword.other.eql
+#                 ^ source.eql
+#                  ^^ source.eql keyword.other.eql
+#                    ^ source.eql
+#                     ^^^^^^^^^^^^^^^^^^^^^^^^ source.eql string.other.url.eql
+>END TRANSACTION
+#^^^ source.eql keyword.control.eql
+#   ^ source.eql
+#    ^^^^^^^^^^^ source.eql keyword.other.eql
+>

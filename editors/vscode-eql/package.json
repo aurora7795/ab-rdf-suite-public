@@ -5,19 +5,57 @@
   "version": "0.1.0",
   "publisher": "ab-rdf-suite",
   "license": "MIT",
-  "engines": { "vscode": "^1.80.0" },
-  "categories": ["Programming Languages"],
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "eql",
-        "aliases": ["EQL", "eql"],
-        "extensions": [".eql"],
+        "aliases": [
+          "EQL",
+          "eql"
+        ],
+        "extensions": [
+          ".eql"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
     "grammars": [
-      { "language": "eql", "scopeName": "source.eql", "path": "./syntaxes/eql.tmLanguage.json" }
+      {
+        "language": "eql",
+        "scopeName": "source.eql",
+        "path": "./syntaxes/eql.tmLanguage.json"
+      }
     ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aurora7795/ab-rdf-suite-public.git",
+    "directory": "editors/vscode-eql"
+  },
+  "bugs": {
+    "url": "https://github.com/aurora7795/ab-rdf-suite-public/issues"
+  },
+  "homepage": "https://github.com/aurora7795/ab-rdf-suite-public/tree/main/editors/vscode-eql#readme",
+  "keywords": [
+    "eql",
+    "ariadne",
+    "rdf",
+    "sparql",
+    "entity query language"
+  ],
+  "scripts": {
+    "test": "vscode-tmgrammar-snap --scope source.eql --grammar syntaxes/eql.tmLanguage.json \"samples/*.eql\"",
+    "test:update": "vscode-tmgrammar-snap --updateSnapshot --scope source.eql --grammar syntaxes/eql.tmLanguage.json \"samples/*.eql\"",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.0.0",
+    "vscode-tmgrammar-test": "^0.1.3"
   }
 }
