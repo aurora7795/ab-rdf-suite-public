@@ -581,3 +581,94 @@ Use a store you can lose data in (a scratch dataset), and keep a Turtle, an N-Qu
 | --- | --- |
 | Select an entity type on the Types page and click a colour. | Canvas, Search and Reports use the new colour for that type. |
 | Click Use the default colour. | The type goes back to its automatic colour. |
+
+## Pending manual checks
+
+Checks added by change fragments since the last release; fold them into the sections above when you run them.
+
+### Morse: the last tab of a kind stays (#131)
+
+| Step | Expected |
+| --- | --- |
+| Connect and look at the six tabs | None has a × button; the right-click menu's Close is greyed out; middle-click does nothing |
+| New tab, Canvas | Both Canvas tabs show a ×; the other tabs still do not |
+| Close one Canvas tab | The other Canvas tab loses its × again |
+
+### UI: form column width (#134)
+
+| Step | Expected |
+| --- | --- |
+| Maximise the window and open the Types tab, entity types then link types | The form fields are about 600 px wide and sit at the left; the type list stays on the left of them |
+| Open the connection screen at full width | The same width limit and left alignment |
+| Narrow the window below 600 px | The fields shrink with the window |
+
+### Morse: link type pickers (#136)
+
+| Step | Expected |
+| --- | --- |
+| Types, Link types, New link type; open From types | A list with a tick box per entity type; the button says Any type until one is ticked |
+| Tick Person and Company under From types, one type under To types, name the link and Save | The link type is saved; select it again and the same boxes are ticked |
+| Delete an entity type that a link type uses, then select that link type | The deleted type is listed ticked as "(no longer exists)"; untick it and Save |
+
+### Morse: connection screen buttons (#140)
+
+| Step | Expected |
+| --- | --- |
+| Open the connection screen in a wide, then a narrow window, in light and dark | Connect, Test and Save are on one row; Open file, New file, Demo, the graph box and Import RDF are on the next and wrap in a narrow window; nothing overlaps |
+
+### Morse: fixed connection window (#142)
+
+| Step | Expected |
+| --- | --- |
+| Start Morse | The connection screen is in a 1000 by 640 window that cannot be dragged larger and whose maximise button does nothing |
+| Connect | The window can be resized and maximised |
+| Disconnect | The window returns to 1000 by 640 and is fixed again |
+
+### Morse: Search canvas height (#144)
+
+| Step | Expected |
+| --- | --- |
+| Open the Search tab | The pattern canvas fills most of the page height; the form below is a short strip; the hint is in the middle of the visible canvas |
+| Drag the splitter between canvas and form | They resize; the form keeps a small minimum |
+
+### Morse and RobinSPARQL: narrow windows (#146, #147, #148, #151, #152)
+
+| Step | Expected |
+| --- | --- |
+| Drag the Morse window to its smallest size, open Canvas | One toolbar row, scrolls sideways; the canvas keeps most of the window |
+| Try to shrink either window further | It stops at the minimum size |
+| RobinSPARQL at its smallest size | Title, connection chip, Graph IRI box and buttons do not overlap |
+| Morse Reports at the smallest size | Filters and inspector scroll; the buttons below are not covered |
+
+### Small windows and highlight colours (#149, #150, #153)
+
+| Step | Expected |
+| --- | --- |
+| RobinSPARQL at its smallest size with the connection form open | Editor toolbar on one row; Run and results visible |
+| Hover "# +" and "# −" | Tooltips say comment and uncomment |
+| Morse Search at the smallest size, drag the splitter both ways | Columns never draw over each other |
+| Type a query in EQL and RobinSPARQL, both themes | Keywords are blue and readable |
+
+### RobinSPARQL: the demo file answers plain queries (#160)
+
+| Step | Expected |
+| --- | --- |
+| Point a connection at `samples/demo.nq` (a copy) and run `SELECT * WHERE { ?s ?p ?o } LIMIT 3` | Three rows |
+
+### Morse: deleting a type asks first (#161)
+
+| Step | Expected |
+| --- | --- |
+| Open the demo, Types tab, select Person, press Delete type | A dialog names the number of entities and links that will go |
+| Press Cancel, or press Escape or Enter | Nothing is deleted |
+| Press Delete type again, then Delete | The type, its entities and their links are gone |
+| Select a link type and press Delete | A dialog names the number of links |
+
+### Morse and RobinSPARQL: deleting a connection asks first (#164)
+
+| Step | Expected |
+| --- | --- |
+| Save a second connection with a password, press Delete | A dialog names the connection and says its saved password goes too |
+| Press Cancel, or Escape or Enter | The connection and password are kept |
+| Press Delete again, then Delete | The connection is gone |
+| With one connection left, press Delete | No dialog; the connection stays |
