@@ -98,8 +98,7 @@ The full index is in [docs/README.md](docs/README.md). The most useful starting 
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md), and look for issues labelled
 [good first issue](https://github.com/aurora7795/ab-rdf-suite-public/labels/good%20first%20issue). Report
-vulnerabilities as described in [SECURITY.md](SECURITY.md). Everyone taking part follows the
-[code of conduct](CODE_OF_CONDUCT.md).
+vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 Released under the [MIT licence](LICENSE). Third-party packages are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

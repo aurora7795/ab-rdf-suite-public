@@ -11,7 +11,7 @@
 
 ## For contributors
 
-- [Contributing](../CONTRIBUTING.md), [code of conduct](../CODE_OF_CONDUCT.md), [security policy](../SECURITY.md)
+- [Contributing](../CONTRIBUTING.md), [security policy](../SECURITY.md)
 - [Testing](testing.md) and [manual testing](manual_testing.md)
 - [Backend stores for development](backend.md) and [development worktrees](dev-worktrees.md)
 - [Releasing](releasing.md) and [dependency audit](dependency-audit.md)
