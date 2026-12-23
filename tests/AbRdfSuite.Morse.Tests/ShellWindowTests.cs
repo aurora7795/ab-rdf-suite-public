@@ -164,10 +164,34 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
         Assert.Contains("on", window.FindControl<Button>("RailSearch")!.Classes);
         Assert.DoesNotContain("on", window.FindControl<Button>("RailTypes")!.Classes);
 
-        window.Model.CloseDocument(window.Model.Documents.First(d => d.Kind == DocumentKind.Types));
+        var types = window.Model.Documents.First(d => d.Kind == DocumentKind.Types);
+        Assert.False(types.CanClose);
+        window.Model.CloseDocument(types);
         Click(window, "RailTypes");
         Assert.Equal(DocumentKind.Types, window.Model.ActiveDocument!.Kind);
         Assert.Equal(before, window.Model.Documents.Count);
+    });
+
+    [Fact]
+    public Task Only_a_tab_with_a_twin_shows_a_close_button() => ui.Run(async () =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        await window.Model.ConnectAsync();
+        window.UpdateLayout();
+        var tabs = window.FindControl<TabControl>("Tabs")!;
+        bool CloseShown(DocumentTab tab) => Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(
+                Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(tabs).OfType<TabItem>().Single(t => ReferenceEquals(t.DataContext, tab))).OfType<Button>().Single(b => Equals(b.Content, "×")).IsVisible;
+
+        Assert.All(window.Model.Documents, d => Assert.False(CloseShown(d)));
+
+        var extra = window.Model.OpenDocument(DocumentKind.Canvas)!;
+        window.UpdateLayout();
+
+        Assert.True(CloseShown(extra));
+        Assert.True(CloseShown(window.Model.Documents.First(d => d.Kind == DocumentKind.Canvas)));
+        Assert.False(CloseShown(window.Model.Documents.First(d => d.Kind == DocumentKind.Search)));
     });
 
     [Fact]

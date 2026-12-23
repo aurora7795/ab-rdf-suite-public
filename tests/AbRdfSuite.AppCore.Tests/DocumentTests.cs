@@ -49,6 +49,26 @@ public sealed class DocumentTests : IDisposable
     }
 
     [Fact]
+    public async Task The_last_tab_of_a_kind_cannot_be_closed()
+    {
+        using var shell = Shell();
+        await shell.ConnectAsync();
+        var canvas = shell.Documents.First(d => d.Kind == DocumentKind.Canvas);
+        Assert.All(shell.Documents, d => Assert.False(d.CanClose));
+
+        shell.CloseDocument(canvas);
+        Assert.Contains(canvas, shell.Documents);
+
+        var second = shell.OpenDocument(DocumentKind.Canvas)!;
+        Assert.True(canvas.CanClose);
+        Assert.True(second.CanClose);
+
+        shell.CloseDocument(second);
+        Assert.DoesNotContain(second, shell.Documents);
+        Assert.False(canvas.CanClose);
+    }
+
+    [Fact]
     public async Task A_detached_tab_leaves_the_strip_stays_alive_and_can_be_put_back()
     {
         using var shell = Shell();

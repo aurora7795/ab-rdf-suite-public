@@ -50,6 +50,11 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         this.layoutStore = layoutStore;
         Documents.CollectionChanged += (_, _) =>
         {
+            foreach (var tab in Documents)
+            {
+                tab.CanClose = Documents.Count(d => d.Kind == tab.Kind) > 1;
+            }
+
             OnPropertyChanged(nameof(Canvas));
             OnPropertyChanged(nameof(Search));
             OnPropertyChanged(nameof(Reports));
@@ -603,11 +608,19 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         return tab;
     }
 
-    /// <summary>Closes a tab.</summary>
+    /// <summary>Closes a tab, unless it is the last one of its kind.</summary>
     /// <param name="tab">The tab to close.</param>
     public void CloseDocument(DocumentTab tab)
     {
         ArgumentNullException.ThrowIfNull(tab);
+        if (tab.CanClose)
+        {
+            RemoveDocument(tab);
+        }
+    }
+
+    private void RemoveDocument(DocumentTab tab)
+    {
         var index = Documents.IndexOf(tab);
         if (index < 0)
         {
@@ -644,7 +657,7 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             return false;
         }
 
-        CloseDocument(tab);
+        RemoveDocument(tab);
         Floating.Add(tab);
         return true;
     }
