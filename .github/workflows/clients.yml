@@ -1,0 +1,76 @@
+name: Client builds
+
+# Self-contained downloads of Morse and RobinSPARQL for Windows, macOS and Linux (#14, #7).
+# Pull requests that touch this file and manual runs build the archives and upload them as workflow artefacts.
+# Pushing a tag vMAJOR.MINOR.PATCH[-preview.N] also attaches them to the GitHub Release of that tag.
+# See docs/releasing.md.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  pull_request:
+    paths:
+      - '.github/workflows/clients.yml'
+      - 'scripts/package-client.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.app }} ${{ matrix.rid }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [Morse, RobinSparql]
+        rid: [win-x64, linux-x64, osx-arm64, osx-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish and archive
+        run: scripts/package-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" "${{ steps.version.outputs.version }}" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-${{ matrix.app }}-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error
+
+  attach:
+    name: Attach to the GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: client-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt
+      - name: Create the release if it does not exist yet, then upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            flags=()
+            [[ "$version" == *-* ]] && flags+=(--prerelease)
+            scripts/release-notes.sh "$version" > notes.md
+            gh release create "$GITHUB_REF_NAME" --title "AB RDF Suite $version" --notes-file notes.md "${flags[@]}" || true
+          fi
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber

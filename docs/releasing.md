@@ -7,7 +7,7 @@ How a release is cut for the three kinds of artefact: the NuGet package, the cli
 | Artefact | Tag | Triggered by | Status |
 | --- | --- | --- | --- |
 | NuGet package `AbRdfSuite.Ariadne` | `vX.Y.Z` or `vX.Y.Z-preview.N` | Pushing the tag runs [the Release workflow](../.github/workflows/release.yml) | Pipeline in place; first publish waits for the owner's nuget.org setup |
-| Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | Attached to the same GitHub Release when the self-contained build workflow exists ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14)) | Not built yet |
+| Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | [The Client builds workflow](../.github/workflows/clients.yml) attaches self-contained archives to the same GitHub Release ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14)) | Workflow in place; untested on a real tag |
 | VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | Its own workflow when it exists ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)) | Not packaged yet |
 
 The package version comes from the tag and nothing else. Do not edit a version in a project file. The package carries the licence expression `MIT` from `Directory.Build.props`, and `scripts/verify-package.sh` fails any package without it, so a tagged release cannot ship unlicensed. A tag that is not `vX.Y.Z[-preview.N]` is ignored by the library, so the extension tag does not disturb it.
@@ -63,6 +63,20 @@ nuget.org does not allow deleting a published version. If a version is bad:
 
 If a tag was pushed by mistake before the publish job was approved, reject the approval, then delete the tag on the remote with `git push origin :refs/tags/<tag>`.
 
-## Client builds and the VS Code extension
+## Client builds
 
-Both are tracked and not built yet. When they exist they follow the same rules: the client builds attach to the `vX.Y.Z` GitHub Release of the suite ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14)); the extension is released from its own `vscode-eql-vX.Y.Z` tag to the Visual Studio Marketplace and Open VSX with stored tokens, independently of the NuGet versions ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)). Update this page, and the table above, when each lands.
+The Client builds workflow runs on the same `vX.Y.Z` tag, in parallel with the Release workflow, and needs no approval. For each of Morse and RobinSPARQL it publishes a self-contained single-file build (the .NET runtime is inside, so nothing needs installing) for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, and attaches the archives and `SHA256SUMS.txt` to the GitHub Release. Whichever workflow finishes first creates the release; the other adds its files and sets the title and notes.
+
+| Platform | Archive | Run it |
+| --- | --- | --- |
+| Windows (x64) | `AbRdfSuite-<app>-<version>-win-x64.zip` | Unzip, run `AbRdfSuite.<app>.exe`. SmartScreen warns about an unsigned app: More info, Run anyway. |
+| Linux (x64) | `AbRdfSuite-<app>-<version>-linux-x64.tar.gz` | `tar xzf` it and run `./AbRdfSuite.<app>`. |
+| macOS (Apple silicon, Intel) | `...-osx-arm64.tar.gz`, `...-osx-x64.tar.gz` | Extract and run `./AbRdfSuite.<app>`. The binary is unsigned and not notarised, so Gatekeeper blocks a downloaded copy: run `xattr -d com.apple.quarantine AbRdfSuite.<app>` once. |
+
+A pull request that changes `clients.yml` or `scripts/package-client.sh`, and a manual run, build the archives and upload them as workflow artefacts without touching any release. Locally: `scripts/package-client.sh Morse linux-x64 0.0.0-dev dist`.
+
+Code signing, notarisation, an installer and a `.app` bundle are not done; they are tracked in separate issues.
+
+## The VS Code extension
+
+Not packaged yet. It is released from its own `vscode-eql-vX.Y.Z` tag to the Visual Studio Marketplace and Open VSX with stored tokens, independently of the NuGet versions ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)). Update this page and the table above when it lands.
