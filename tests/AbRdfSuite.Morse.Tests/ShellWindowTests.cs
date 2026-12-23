@@ -306,6 +306,24 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task The_connection_screen_has_a_fixed_window_and_the_shell_can_be_resized() => ui.Run(async () =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null);
+        window.Show();
+        Assert.False(window.CanResize);
+        Assert.Equal((1000d, 640d), (window.Width, window.Height));
+
+        await window.Model.ConnectAsync();
+        Assert.True(window.CanResize);
+
+        window.Width = 1300;
+        window.Model.Disconnect();
+        Assert.False(window.CanResize);
+        Assert.Equal(1000, window.Width);
+    });
+
+    [Fact]
     public Task A_dead_endpoint_keeps_the_manager_open_and_says_why() => ui.Run(async () =>
     {
         using var handler = new Handler(HttpStatusCode.ServiceUnavailable);

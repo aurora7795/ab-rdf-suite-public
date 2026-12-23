@@ -86,6 +86,14 @@ public sealed partial class MainWindow : Window
             }
         };
         UpdateRail();
+        UpdateWindowSizing();
+        model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ShellViewModel.IsConnected))
+            {
+                UpdateWindowSizing();
+            }
+        };
         SettingsButton.Click += async (_, _) => await EditSettingsAsync();
         ManagerSettingsButton.Click += async (_, _) => await EditSettingsAsync();
         FontSize = model.Settings.FontSize;
@@ -140,6 +148,24 @@ public sealed partial class MainWindow : Window
         {
             model.ShowDocument(parsed);
         }
+    }
+
+    private const double ManagerWidth = 1000;
+    private const double ManagerHeight = 640;
+
+    /// <summary>The connection screen has a fixed window; the shell can be resized and maximised.</summary>
+    private void UpdateWindowSizing()
+    {
+        if (model.IsConnected)
+        {
+            CanResize = true;
+            return;
+        }
+
+        WindowState = WindowState.Normal;
+        Width = ManagerWidth;
+        Height = ManagerHeight;
+        CanResize = false;
     }
 
     private void UpdateRail()
