@@ -176,6 +176,26 @@ public sealed class SchemaEditor
         return ddl.EntityTypes.DeleteAsync(type.Namespace, type.Name, cancellationToken);
     }
 
+    /// <summary>Counts the entities of a type and the links from or to them.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The two counts.</returns>
+    public Task<(int Entities, int Links)> CountEntityTypeUsageAsync(EntityTypeInfo type, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return ddl.EntityTypes.CountUsageAsync(type.Namespace, type.Name, cancellationToken);
+    }
+
+    /// <summary>Counts the links of a type.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The number of links.</returns>
+    public Task<int> CountLinkTypeUsageAsync(LinkTypeInfo type, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return ddl.LinkTypes.CountLinksAsync(type.Namespace, type.Name, cancellationToken);
+    }
+
     /// <summary>Creates a link type in the default namespace.</summary>
     /// <param name="name">The type name.</param>
     /// <param name="isDirectional">Whether links have a direction.</param>

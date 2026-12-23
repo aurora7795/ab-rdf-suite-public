@@ -59,9 +59,53 @@ public sealed class TypesViewTests(HeadlessFixture ui)
         Assert.Equal("Saved Person.", view.FindControl<TextBlock>("StatusText")!.Text);
         Assert.Equal(1, view.FindControl<ListBox>("EntityList")!.ItemCount);
 
+        view.DialogRunner = _ => Task.FromResult(true);
         Click(view, "DeleteEntityButton");
         await WaitAsync(() => model.EntityTypes.Count == 0);
         Assert.Equal("Deleted Person.", view.FindControl<TextBlock>("StatusText")!.Text);
+    });
+
+    [Fact]
+    public Task Deleting_a_type_asks_first_says_what_goes_and_Cancel_keeps_the_data() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        const string ns = "http://example.org/ont#";
+        var editor = new SchemaEditor(store, ns);
+        await editor.CreateEntityTypeAsync("Person", string.Empty, [new AttributeDraft(string.Empty, "name", "string")]);
+        await editor.CreateLinkTypeAsync("knows", true, ["Person"], ["Person"]);
+        await store.UpdateAsync($"INSERT DATA {{ <{ns}a> a <{ns}Person> . <{ns}b> a <{ns}Person> . <{ns}a> <{ns}knows> <{ns}b> }}");
+        var model = new SchemaEditorViewModel(editor);
+        var view = new TypesView { DataContext = model };
+        var window = new Window { Content = view, Width = 900, Height = 600 };
+        window.Show();
+        await WaitAsync(() => model.EntityTypes.Count == 1);
+
+        var questions = new List<string>();
+        var answer = false;
+        view.DialogRunner = dialog =>
+        {
+            questions.Add(((ConfirmDialog)dialog).Question);
+            return Task.FromResult(answer);
+        };
+
+        model.SelectedLinkType = model.LinkTypes.Single();
+        Click(view, "DeleteLinkButton");
+        await WaitAsync(() => questions.Count == 1);
+        model.SelectedEntityType = model.EntityTypes.Single();
+        Click(view, "DeleteEntityButton");
+        await WaitAsync(() => questions.Count == 2);
+
+        Assert.Equal("Delete the link type knows? This also deletes 1 link. It cannot be undone.", questions[0]);
+        Assert.Equal("Delete the type Person? This also deletes 2 entities and 1 link. It cannot be undone.", questions[1]);
+        await model.RefreshAsync();
+        Assert.Single(model.EntityTypes);
+        Assert.Single(model.LinkTypes);
+        Assert.Equal((2, 1), await editor.CountEntityTypeUsageAsync(model.EntityTypes.Single()));
+
+        answer = true;
+        model.SelectedEntityType = model.EntityTypes.Single();
+        Click(view, "DeleteEntityButton");
+        await WaitAsync(() => model.EntityTypes.Count == 0);
     });
 
     [Fact]

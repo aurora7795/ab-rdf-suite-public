@@ -16,10 +16,10 @@ public sealed partial class TypesView : UserControl
         NewEntityButton.Click += (_, _) => Model?.NewEntityType();
         AddAttributeButton.Click += (_, _) => Model?.AddAttribute();
         SaveEntityButton.Click += async (_, _) => await Run(m => m.SaveEntityTypeAsync());
-        DeleteEntityButton.Click += async (_, _) => await Run(m => m.DeleteEntityTypeAsync());
+        DeleteEntityButton.Click += async (_, _) => await ConfirmThenAsync(m => m.DescribeEntityTypeDeletionAsync(), m => m.DeleteEntityTypeAsync());
         NewLinkButton.Click += (_, _) => Model?.NewLinkType();
         SaveLinkButton.Click += async (_, _) => await Run(m => m.SaveLinkTypeAsync());
-        DeleteLinkButton.Click += async (_, _) => await Run(m => m.DeleteLinkTypeAsync());
+        DeleteLinkButton.Click += async (_, _) => await ConfirmThenAsync(m => m.DescribeLinkTypeDeletionAsync(), m => m.DeleteLinkTypeAsync());
         BuildColourRow();
         ActualThemeVariantChanged += (_, _) => PaintColourRow();
         ResetColourButton.Click += (_, _) => ChooseColour(null);
@@ -39,6 +39,33 @@ public sealed partial class TypesView : UserControl
         if (Model is { } model)
         {
             await action(model);
+        }
+    }
+
+    /// <summary>Gets or sets what shows the confirmation; tests set it, because a real modal dialog blocks the test host.</summary>
+    internal Func<Window, Task<bool>>? DialogRunner { get; set; }
+
+    private async Task ConfirmThenAsync(Func<SchemaEditorViewModel, Task<string?>> question, Func<SchemaEditorViewModel, Task> delete)
+    {
+        if (Model is not { } model || await question(model) is not { } text)
+        {
+            return;
+        }
+
+        var dialog = new ConfirmDialog(text, "Delete");
+        var confirmed = false;
+        if (DialogRunner is { } runner)
+        {
+            confirmed = await runner(dialog);
+        }
+        else if (TopLevel.GetTopLevel(this) is Window owner)
+        {
+            confirmed = await dialog.ShowDialog<bool>(owner);
+        }
+
+        if (confirmed)
+        {
+            await delete(model);
         }
     }
 
