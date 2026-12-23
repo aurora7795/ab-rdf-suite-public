@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest. Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) first.
+Thanks for your interest. Please be respectful and keep discussion about the work.
 
 ## Ground rules
 
