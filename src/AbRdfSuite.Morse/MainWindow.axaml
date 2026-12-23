@@ -99,7 +99,7 @@
       </ui:PagePanel>
 
       <ScrollViewer Grid.Column="2">
-        <ui:PagePanel MaxWidth="720" HorizontalAlignment="Left" Padding="20">
+        <ui:PagePanel Classes="form-column" Padding="20">
           <StackPanel Spacing="4">
             <DockPanel>
               <Button x:Name="ManagerSettingsButton" DockPanel.Dock="Right" Classes="ghost" Content="Settings" />
