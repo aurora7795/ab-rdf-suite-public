@@ -17,6 +17,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Morse: editing an entity's name updates its label when the label was made from the name; the canvas stays at the top left when it is smaller than its pane; the view name is shown when a view is saved; the Recent views list shows file names; the empty canvas says how to add entities; choosing Demo opens the demo view when you connect.
 - The Morse and RobinSPARQL UI tests reported success whatever happened inside them; they now fail when an assertion fails (and Morse's draw with Skia, so PNG export and screenshots are real).
 - The canvas layout leaves room for the boxes as drawn, so they no longer overlap.
+- Morse: the last tab of each kind (Overview, Canvas, Search, Reports, EQL, Types) can no longer be closed; the close button, menu item and middle-click only work while another tab of that kind is open (#131).
+- Morse: on the connection screen Connect, Test and Save no longer sit on top of Import RDF, Open file, New file and Demo: they are two rows, and the second wraps in a narrow window (#140).
+- Morse and RobinSPARQL: page toolbars scroll sideways in narrow windows instead of wrapping into a tall column that left the canvas almost no room (#146).
+- Morse and RobinSPARQL: the windows now have a minimum size, so panels can no longer be squeezed on top of each other (#147).
+- RobinSPARQL: the top bar no longer overprints itself in narrow windows; the connection chip trims the endpoint and the Graph IRI box is narrower (#148).
+- RobinSPARQL: the editor toolbar fits one row in the smallest window (Comment and Uncomment read "# +" and "# −"), and the connection form stays a readable width in wide windows (#149).
+- Morse: the Search tab's columns can no longer overlap, and the form's scrollbar stays visible so the Links section can be found (#150).
+- Morse: in Reports and Search results the link filters and inspector scroll instead of drawing over the Expand, Show all and Reset buttons (#151).
+- Morse: the Canvas types pane button reads "Default colour" so the text is no longer clipped (#152).
+- RobinSPARQL: a PREFIX or BASE prologue on the same line as the statement no longer hides CONSTRUCT, DESCRIBE or an update (#155).
+- RobinSPARQL: a LOAD from an unreachable address shows an error instead of throwing out of the run (#156).
+- Morse: the "Who owns it" report no longer lists the selected entity as one of its own owners (#157).
+- A type with attributes can be created inside a transaction, and a statement that fails inside one leaves nothing behind (#158).
+- A search for an unknown or wrongly cased entity type now says which type does not exist (#159).
+- RobinSPARQL: queries on a file connection now also match named graphs, so the demo data is found without a GRAPH clause (#160).
+- Morse: deleting an entity type or a link type on the Types tab now asks first and says how many entities and links go with it (#161).
+- Morse and RobinSPARQL: deleting a saved connection now asks first (#164).
+- Live tests no longer leave data behind on a shared store or fail when it already holds other types, and a live test now covers the search builder and reports on Fuseki and Oxigraph (#171).
 
 ### Added
 
@@ -118,12 +136,21 @@ Shared inspector and empty states (Morse): a styled properties inspector on the 
 - Morse: Layout on the Canvas moves the boxes (and the links with them) to their new places over about 0.4 seconds instead of jumping; pressing on the canvas stops the move where it is (#118).
 - Importing a Turtle, N-Quads or JSON-LD document that holds an RDF-star quoted triple now fails before anything is written, with a message that names ADR 0012; before, earlier batches could already be in the store. The ADR records the RDF 1.2 go/no-go and what the pinned dotNetRdf can and cannot read (#18).
 - Licence: the project is released under the MIT licence (`LICENSE`); the NuGet package carries the `MIT` licence expression, the VS Code extension ships the licence file, and the release check now fails a package without it (#56).
+- Releases: tagging a version now also builds self-contained Morse and RobinSPARQL downloads for Windows, Linux and macOS (Apple silicon and Intel) and attaches them, with checksums, to the GitHub Release (#14, #7).
+- Change fragments: each pull request adds one file under `changes/` (and, for UI, filesystem or external API changes, one under `changes/manual/`) instead of editing `CHANGELOG.md` and `docs/manual_testing.md`, so parallel pull requests no longer conflict. `scripts/assemble-changes.py` folds them in at release time, and a CI job requires a fragment or `No changelog: <reason>` in the PR description (#121).
+- `scripts/new-worktree.sh` creates a git worktree from one shared, pre-built clone with a shared NuGet cache, so a new piece of parallel work starts in about a second instead of after a fresh clone and restore; see `docs/dev-worktrees.md` (#123).
 
 ### Changed
 
 - The new solution now targets net11.0 with the .NET 11 SDK (ADR 0003).
 - AriadneEngine.csproj now references the committed dlls/NLog.dll via a HintPath, so MasterProject.sln builds again (#10).
 - Replaced internal hostnames, TFS server names, AD usernames and a machine name in config, test sources, solution files and docs with placeholders such as `localhost` and `example.org`; `DefaultConnections.morse` is now a single sample connection (#3).
+- CI: the macOS build and test run nightly, on version tags and on demand instead of on every pull request, so its slow runner no longer queues in front of merges (#122).
+- Morse: form pages share one "form column" style: fields stop at 600 px and sit at the left of the page instead of stretching across a wide window; it is used on the Types forms and the connection screen (#134).
+- Morse: on the Types page the From types and To types of a link type are drop-downs with a tick box for each entity type in the store, instead of free text; a type named by the link type that no longer exists is listed as such so it can be unticked (#136).
+- Morse: the window has a fixed size (1000 by 640, no resizing or maximising) while it shows the connection screen; once connected it resizes as before, and Disconnect brings the fixed size back (#142).
+- Morse: on the Search tab the pattern canvas gets about four fifths of the height and the form view of the pattern the rest (the splitter still moves it), and the hint on an empty canvas is centred in the visible area (#144).
+- EQL and SPARQL keywords are now blue instead of red, so they no longer look like errors; strings are brown (#153).
 
 ### Removed
 
