@@ -48,8 +48,8 @@ scripts/release-notes.sh Unreleased
 
 These cannot be done by the workflow:
 
-1. On nuget.org, reserve the package ID `AbRdfSuite.Ariadne` under the owning account.
-2. Add a trusted publishing policy for this repository, the workflow file `release.yml` and the environment `nuget`.
+1. nuget.org cannot reserve a single package ID ahead of publishing: the first successful publish of `AbRdfSuite.Ariadne` claims the ID for the owning account. Optionally, to protect the `AbRdfSuite.` prefix, email account@nuget.org with the owner display name and the prefix you want reserved (see [ID prefix reservation](https://learn.microsoft.com/en-us/nuget/nuget-org/id-prefix-reservation)); this is separate, needs their approval, and is not required for the release.
+2. On nuget.org (your user name, Trusted Publishing), add a policy for this repository: repository owner `aurora7795`, repository `ab-rdf-suite-public`, workflow file `release.yml` (file name only) and environment `nuget`. The policy owner must be the account that should own the package, and its scope must allow publishing new packages, since the ID does not exist yet. A public repository gives a permanent policy; a private one is active for 7 days and is restarted from the same page if the first publish is later.
 3. In the repository settings, create the environment `nuget`, require a reviewer, and set the variable `NUGET_USER` to the nuget.org user name that owns the policy.
 4. If trusted publishing is not available, create an API key limited to `AbRdfSuite.Ariadne` and store it as a secret of the `nuget` environment; the publish step then needs a one-line change from the login output to that secret.
 
