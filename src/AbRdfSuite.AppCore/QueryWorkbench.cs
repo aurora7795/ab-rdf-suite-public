@@ -40,17 +40,43 @@ public sealed class QueryWorkbench
     private static string FirstKeyword(string sparql)
     {
         ArgumentNullException.ThrowIfNull(sparql);
-        foreach (var raw in sparql.Split('\n'))
+        var i = 0;
+        while (i < sparql.Length)
         {
-            var line = raw.Trim();
-            if (line.Length == 0 || line[0] == '#')
+            if (char.IsWhiteSpace(sparql[i]))
             {
+                i++;
                 continue;
             }
 
-            var word = line.Split([' ', '\t', '{', '<'], 2)[0];
+            if (sparql[i] == '#')
+            {
+                while (i < sparql.Length && sparql[i] != '\n')
+                {
+                    i++;
+                }
+
+                continue;
+            }
+
+            var start = i;
+            while (i < sparql.Length && !char.IsWhiteSpace(sparql[i]) && sparql[i] is not ('{' or '<'))
+            {
+                i++;
+            }
+
+            var word = sparql[start..i];
             if (word.Equals("PREFIX", StringComparison.OrdinalIgnoreCase) || word.Equals("BASE", StringComparison.OrdinalIgnoreCase))
             {
+                // Skip the rest of the declaration: an optional prefix name, then the <iri>.
+                var open = sparql.IndexOf('<', i);
+                var close = open < 0 ? -1 : sparql.IndexOf('>', open);
+                if (close < 0)
+                {
+                    return word;
+                }
+
+                i = close + 1;
                 continue;
             }
 
@@ -116,7 +142,11 @@ public sealed class QueryWorkbench
         {
             return Error("Cancelled.", clock);
         }
-        catch (Exception ex) when (ex is StoreException or HttpRequestException or InvalidOperationException or VDS.RDF.RdfException)
+        catch (AggregateException ex)
+        {
+            return Error(ex.GetBaseException().Message, clock);
+        }
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or InvalidOperationException or VDS.RDF.RdfException or IOException)
         {
             return Error(ex.Message, clock);
         }

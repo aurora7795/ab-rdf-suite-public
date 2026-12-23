@@ -12,6 +12,8 @@ public sealed class WorkbenchTests
     [InlineData("PREFIX ex: <http://example.org/>\nINSERT DATA { ex:a ex:b ex:c }", true)]
     [InlineData("# comment\nbase <http://example.org/>\ndelete where { ?s ?p ?o }", true)]
     [InlineData("PREFIX a: <urn:a:>\nSELECT * { ?s ?p ?o }", false)]
+    [InlineData("PREFIX a: <urn:a:> INSERT DATA { <urn:s> a:p 1 }", true)]
+    [InlineData("PREFIX a: <urn:a:> PREFIX b: <urn:b:> BASE <urn:c> SELECT * { ?s ?p ?o }", false)]
     [InlineData("", false)]
     public void Updates_are_told_from_queries(string text, bool expected) =>
         Assert.Equal(expected, QueryWorkbench.IsUpdate(text));
@@ -71,6 +73,15 @@ public sealed class WorkbenchTests
         await model.RunAsync();
         Assert.Equal("Error: down", model.Status);
         Assert.Empty(model.History);
+    }
+
+    [Fact]
+    public async Task An_aggregate_failure_is_returned_as_an_error_and_not_thrown()
+    {
+        var store = new FakeStore { Failure = new AggregateException(new InvalidDataException("Name or service not known")) };
+        var result = await new QueryWorkbench(store).RunAsync("SELECT * {}");
+        Assert.Equal(WorkbenchResultKind.Error, result.Kind);
+        Assert.Contains("Name or service not known", result.Message, StringComparison.Ordinal);
     }
 
     private sealed class FakeStore : IStoreConnector
