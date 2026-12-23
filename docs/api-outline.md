@@ -9,6 +9,7 @@ All store access goes through `IStoreConnector` and the SPARQL 1.1 Protocol, so 
 | `Connectors` | Talk to a triple store | `IStoreConnector`, `SparqlHttpConnector` (any SPARQL 1.1 endpoint), `LocalStoreConnector` (in-process, optional N-Quads file), `QueryResult`, `StoreException` |
 | `Sparql` | Safe SPARQL construction | `SparqlTerms` (IRIs, literals, variables), `SparqlUpdateBuilder` (SPARQL 1.1 Update), `Triple`, `RdfNames` |
 | `Model` | Entities, links and types | `AriadneEntity`, `AriadneEntityType`, `AriadneAttributeType`, `AriadneLink`, `AriadneLinkType`, `AriadneEntityAttribute`, `SemanticUri`, `AriadneOperator`, search query and filter types |
+| `Shacl` | Validate data against the entity types | `ShaclService` (generate SHACL shapes from the schema, check a graph or document), `ShaclReport`, `ShaclValidationException`; `RdfTransfer.ValidateAgainstSchema` makes an import refuse non-conforming data |
 | `Exceptions` | Error types | `AriadneGeneralException` and five subclasses |
 | `Ddl` | Define entity, link and attribute types | `DdlService` (create, delete, rename, alter, bind, unbind), `DdlContext` |
 | `Dml` | Create and change data | `DmlService`, with domain/range checks and duplicate-link detection |
