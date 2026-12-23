@@ -28,10 +28,23 @@ public sealed partial class TypesView : UserControl
         {
             if (Model is { } model)
             {
+                model.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName is nameof(SchemaEditorViewModel.EntityName) or nameof(SchemaEditorViewModel.SelectedEntityType))
+                    {
+                        PaintPreview();
+                    }
+                };
+                PaintPreview();
                 await model.RefreshAsync();
             }
         };
+        ActualThemeVariantChanged += (_, _) => PaintPreview();
+        SizeChanged += (_, e) => TypePreview.IsVisible = e.NewSize.Width >= PreviewMinimumWidth;
     }
+
+    /// <summary>The page width below which the type preview hides, so the form keeps its room.</summary>
+    internal const double PreviewMinimumWidth = 1000;
 
     private SchemaEditorViewModel? Model => DataContext as SchemaEditorViewModel;
 
@@ -137,6 +150,15 @@ public sealed partial class TypesView : UserControl
         {
             EntityPalette.Choose(type.Name, hue);
             PaintColourRow();
+            PaintPreview();
         }
+    }
+
+    /// <summary>Paints the preview box in the colour the type has on the Canvas, in the current theme.</summary>
+    private void PaintPreview()
+    {
+        var colour = CanvasConverters.TypeColour(Model?.EntityName ?? string.Empty);
+        PreviewBox.BorderBrush = new Avalonia.Media.SolidColorBrush(colour);
+        PreviewBox.Background = CanvasConverters.Fill(colour);
     }
 }

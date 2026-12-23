@@ -21,7 +21,7 @@
     </ui:PageToolbar>
     <TabControl Grid.Row="1" Margin="12,8,12,8">
       <TabItem Header="Entity types">
-        <Grid ColumnDefinitions="220,6,*" Margin="0,8,0,0">
+        <Grid ColumnDefinitions="220,6,*,Auto" Margin="0,8,0,0">
           <DockPanel>
             <Button x:Name="NewEntityButton" DockPanel.Dock="Bottom" Content="New entity type" Margin="0,6,0,0" HorizontalAlignment="Stretch" />
             <ListBox x:Name="EntityList" ItemsSource="{Binding EntityTypes}" SelectedItem="{Binding SelectedEntityType}">
@@ -59,6 +59,24 @@
               <Button x:Name="DeleteEntityButton" Classes="ghost danger" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
             </StackPanel>
           </StackPanel>
+          <ui:PagePanel x:Name="TypePreview" Grid.Column="3" Header="Preview" Width="240" Margin="12,0,0,0" VerticalAlignment="Top">
+            <StackPanel Spacing="8">
+              <Border x:Name="PreviewBox" CornerRadius="6" BorderThickness="2" Padding="10,8">
+                <TextBlock x:Name="PreviewName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding EntityName}" />
+              </Border>
+              <TextBlock Classes="field-label" Text="Attributes" />
+              <ItemsControl x:Name="PreviewAttributes" ItemsSource="{Binding Attributes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="core:AttributeRow">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Text="{Binding DataType}" Foreground="{DynamicResource UiText2}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ui:PagePanel>
         </Grid>
       </TabItem>
       <TabItem Header="Link types">
