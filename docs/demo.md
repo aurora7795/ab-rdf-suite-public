@@ -1,5 +1,7 @@
 # Demo: Morse with no server
 
+For a guided tour with screenshots see [demo-walkthrough.md](demo-walkthrough.md). This page is the reference for the sample files.
+
 Morse can run from a file, so a demonstration needs no Fuseki, Oxigraph or network. The sample data is a small company
 network: 3 cities, 3 companies, 3 projects and 6 people, joined by 5 kinds of link (`worksFor`, `manages`, `knows`,
 `locatedIn`, `funds`). The files are in `samples/` and also ship next to the Morse program.
@@ -47,4 +49,4 @@ A test opens the committed files and checks that every tab works on them, so a s
 ## Not in the demo yet
 
 Entity type pictures are kept in the store as `foaf:depiction` statements on the type (up to 192 KB each) and cached on each computer (#40), but the sample file has none, so the demo shows coloured boxes. Release builds
-that bundle the runtime, so a demo machine needs nothing installed, are #43.
+that bundle the runtime, so a demo machine needs nothing installed, are [#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14).

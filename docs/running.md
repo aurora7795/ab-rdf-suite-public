@@ -9,14 +9,14 @@ First time:
 
 ```powershell
 git clone https://github.com/aurora7795/ab-rdf-suite-public.git
-cd ab-rdf-suite
+cd ab-rdf-suite-public
 dotnet run --project src/AbRdfSuite.Morse
 ```
 
 Later, to get the newest version:
 
 ```powershell
-cd ab-rdf-suite
+cd ab-rdf-suite-public
 git pull
 dotnet run --project src/AbRdfSuite.Morse
 ```
@@ -40,7 +40,7 @@ dotnet publish src/AbRdfSuite.RobinSparql -c Release -r win-x64 --self-contained
 publish\Morse\AbRdfSuite.Morse.exe
 ```
 
-Builds that bundle the runtime, so nothing needs installing, are #43.
+Builds that bundle the runtime, so nothing needs installing, are [#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14).
 
 ## See Morse working with no server
 
@@ -54,4 +54,4 @@ The steps for each tab are in [demo.md](demo.md).
 
 Morse and RobinSPARQL talk to Fuseki or Oxigraph over HTTP: give the query endpoint (and update endpoint) in the
 connection manager. [connecting-stores.md](connecting-stores.md) lists the endpoints and how credentials are kept, and
-[backend.md](backend.md) describes the containers on the home server.
+[backend.md](backend.md) describes the Docker setup for local stores.

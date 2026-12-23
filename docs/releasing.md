@@ -7,8 +7,8 @@ How a release is cut for the three kinds of artefact: the NuGet package, the cli
 | Artefact | Tag | Triggered by | Status |
 | --- | --- | --- | --- |
 | NuGet package `AbRdfSuite.Ariadne` | `vX.Y.Z` or `vX.Y.Z-preview.N` | Pushing the tag runs [the Release workflow](../.github/workflows/release.yml) | Pipeline in place; first publish waits for the owner's nuget.org setup |
-| Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | Attached to the same GitHub Release when the self-contained build workflow exists (#43) | Not built yet |
-| VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | Its own workflow when it exists (#142) | Not packaged yet |
+| Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | Attached to the same GitHub Release when the self-contained build workflow exists ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14)) | Not built yet |
+| VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | Its own workflow when it exists ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)) | Not packaged yet |
 
 The package version comes from the tag and nothing else. Do not edit a version in a project file. The package carries the licence expression `MIT` from `Directory.Build.props`, and `scripts/verify-package.sh` fails any package without it, so a tagged release cannot ship unlicensed. A tag that is not `vX.Y.Z[-preview.N]` is ignored by the library, so the extension tag does not disturb it.
 
@@ -65,4 +65,4 @@ If a tag was pushed by mistake before the publish job was approved, reject the a
 
 ## Client builds and the VS Code extension
 
-Both are tracked and not built yet. When they exist they follow the same rules: the client builds attach to the `vX.Y.Z` GitHub Release of the suite (#43); the extension is released from its own `vscode-eql-vX.Y.Z` tag to the Visual Studio Marketplace and Open VSX with stored tokens, independently of the NuGet versions (#142). Update this page, and the table above, when each lands.
+Both are tracked and not built yet. When they exist they follow the same rules: the client builds attach to the `vX.Y.Z` GitHub Release of the suite ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14)); the extension is released from its own `vscode-eql-vX.Y.Z` tag to the Visual Studio Marketplace and Open VSX with stored tokens, independently of the NuGet versions ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)). Update this page, and the table above, when each lands.
