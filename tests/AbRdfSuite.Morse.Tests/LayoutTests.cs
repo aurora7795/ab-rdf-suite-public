@@ -46,6 +46,18 @@ public sealed class LayoutTests(HeadlessFixture ui)
 
             var toolbar = window.GetVisualDescendants().OfType<PageToolbar>().First(t => t.IsEffectivelyVisible);
             Assert.True(toolbar.Bounds.Height < 80, $"toolbar is {toolbar.Bounds.Height} px high");
+            var scroller = toolbar.GetVisualDescendants().OfType<ScrollViewer>().First();
+            var bar = scroller.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>().FirstOrDefault(b => b.Orientation == Avalonia.Layout.Orientation.Horizontal);
+            if (bar is { IsVisible: true } && bar.Bounds.Height > 0)
+            {
+                var barTop = Avalonia.VisualExtensions.TranslatePoint(bar, new Avalonia.Point(0, 0), toolbar)!.Value.Y;
+                foreach (var button in toolbar.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && b.FindAncestorOfType<Avalonia.Controls.Primitives.ScrollBar>() is null))
+                {
+                    var bottom = Avalonia.VisualExtensions.TranslatePoint(button, new Avalonia.Point(0, button.Bounds.Height), toolbar)!.Value.Y;
+                    Assert.True(bottom <= barTop + 0.5, $"{button.Name} ends at {bottom} but the scrollbar starts at {barTop}");
+                }
+            }
+
             window.Model.Disconnect();
             window.Close();
         }
