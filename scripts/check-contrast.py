@@ -50,8 +50,22 @@ def ratio(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
-def main() -> int:
+def check_highlighting() -> int:
+    """The editor colours in the .xshd files are written for the light theme (the dark theme lifts them), so each must read on the light surfaces."""
+    light = parse("Light")
     failures = 0
+    for xshd in sorted(Path(__file__).resolve().parent.parent.glob("src/*/Highlighting/*.xshd")):
+        for name, colour in re.findall(r'<Color name="(\w+)"[^>]*foreground="#([0-9A-Fa-f]{6})"', xshd.read_text()):
+            for bg in ("UiBg1", "UiBg2"):
+                r = ratio(colour, light[bg])
+                if r < 4.5:
+                    print(f"FAIL Light {xshd.name} {name} #{colour} on {bg}: {r:.2f} (needs 4.5) editor syntax colour")
+                    failures += 1
+    return failures
+
+
+def main() -> int:
+    failures = check_highlighting()
     for theme in ("Dark", "Light"):
         colours = parse(theme)
         for fg, backgrounds, minimum, why in RULES:
