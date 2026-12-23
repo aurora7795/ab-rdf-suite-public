@@ -28,3 +28,7 @@ Morse (and `ConnectionProfile.ForFile` in `AppCore`) can use one file as the sto
 where an endpoint URL goes. The data is held in memory by dotNetRDF and the file is rewritten as N-Quads after every
 update, so a file that was N-Triples becomes N-Quads once you change something. It suits demos and small data; it
 is not a replacement for a store with several users.
+
+In RobinSPARQL a query on a file also matches the triples in named graphs without a `GRAPH` clause, as the demo file keeps
+everything in one. Updates, and the queries Morse makes, follow the SPARQL rule that the default graph holds only the
+triples outside named graphs.

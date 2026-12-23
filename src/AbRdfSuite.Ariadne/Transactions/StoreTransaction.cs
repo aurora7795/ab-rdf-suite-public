@@ -95,6 +95,15 @@ public sealed class StoreTransaction : IStoreConnector
         _finished = true;
     }
 
+    /// <summary>Drops the updates buffered after the first <paramref name="count"/>, so a statement that failed part way leaves nothing behind.</summary>
+    internal void RollbackTo(int count)
+    {
+        if (!_finished && count < _pending.Count)
+        {
+            _pending.RemoveRange(count, _pending.Count - count);
+        }
+    }
+
     /// <summary>Discards the buffered updates. The store is not contacted.</summary>
     /// <exception cref="AriadneTransactionException">The transaction is finished.</exception>
     public void Rollback()

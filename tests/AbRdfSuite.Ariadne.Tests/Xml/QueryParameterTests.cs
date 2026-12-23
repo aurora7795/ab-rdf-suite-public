@@ -1,3 +1,4 @@
+using AbRdfSuite.Ariadne.Connectors;
 using AbRdfSuite.Ariadne.Eql;
 using AbRdfSuite.Ariadne.Exceptions;
 using AbRdfSuite.Ariadne.Tests.Support;
@@ -16,6 +17,18 @@ public sealed class QueryParameterTests
         CREATE DIRECTIONAL_LINK_TYPE knows LINKFROM Person, LINKTO Person;
         """;
 
+    private sealed class FailingStore(IStoreConnector inner, string failOn) : IStoreConnector
+    {
+        public Uri? DefaultGraph => inner.DefaultGraph;
+
+        public Task<QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default) =>
+            sparqlQuery.Contains(failOn, StringComparison.Ordinal)
+                ? Task.FromException<QueryResult>(new StoreException("lost"))
+                : inner.QueryAsync(sparqlQuery, cancellationToken);
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) => inner.UpdateAsync(sparqlUpdate, cancellationToken);
+    }
+
     private static AriadneSession NewSession(InMemoryStoreConnector store)
     {
         var uid = 0;
@@ -25,6 +38,47 @@ public sealed class QueryParameterTests
     private static async Task<string> RunAsync(AriadneSession session, string script) => await session.ExecuteEqlAsync(script);
 
     private static int Count(string xml, string text) => xml.Split(text).Length - 1;
+
+    [Fact]
+    public async Task A_type_with_attributes_can_be_created_inside_a_transaction()
+    {
+        using var store = new InMemoryStoreConnector();
+        var session = NewSession(store);
+
+        await RunAsync(session, "BEGIN TRANSACTION IN http://example.org/ont#");
+        await RunAsync(session, "CREATE ENTITY_TYPE Temp (x STRING);");
+        await RunAsync(session, "END TRANSACTION");
+
+        var described = await RunAsync(session, "DESCRIBE ENTITY_TYPE Temp;");
+        Assert.Contains("name=\"x\"", described, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_failed_statement_in_a_transaction_leaves_nothing_behind()
+    {
+        using var store = new InMemoryStoreConnector();
+        // The attribute lookup fails after the type itself has already been buffered.
+        var session = new AriadneSession(new FailingStore(store, "#broken>"), new EqlTranslator(), defaultNamespace: Ns);
+
+        await RunAsync(session, "BEGIN TRANSACTION IN http://example.org/ont#");
+        await Assert.ThrowsAnyAsync<StoreException>(() => RunAsync(session, "CREATE ENTITY_TYPE Bad (broken STRING);"));
+        await RunAsync(session, "END TRANSACTION");
+
+        Assert.DoesNotContain("Bad", await RunAsync(session, "LIST ALL_ENTITY_TYPES;"), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("SELECT name FROM Persn;", "Entity type 'Persn' does not exist. Known types: Person.")]
+    [InlineData("select name from person;", "did you mean 'Person'?")]
+    public async Task An_unknown_type_in_a_search_is_named(string script, string expected)
+    {
+        using var store = new InMemoryStoreConnector();
+        var session = NewSession(store);
+        await RunAsync(session, "CREATE ENTITY_TYPE Person (name STRING);");
+
+        var failure = await Assert.ThrowsAnyAsync<Exception>(() => RunAsync(session, script));
+        Assert.Contains(expected, failure.Message, StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task A_statement_runs_once_per_row_of_the_search_it_names()

@@ -107,37 +107,48 @@ public sealed class AriadneSession
         foreach (var step in ExpandedSteps(steps, results))
         {
             var connector = _transaction is { IsFinished: false } ? _transaction : _connector;
-            switch (step)
+            var open = _transaction is { IsFinished: false } ? _transaction : null;
+            var mark = open?.PendingCount ?? 0;
+            try
             {
-                case EqlBeginTransaction:
-                    BeginTransaction(results);
-                    break;
-                case EqlEndTransaction:
-                    await EndTransactionAsync(results, cancellationToken).ConfigureAwait(false);
-                    break;
-                case EqlStatement statement:
-                    var eqlExecutor = new EqlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
-                    foreach (var result in await eqlExecutor.ExecuteAsync(statement, cancellationToken).ConfigureAwait(false))
-                    {
-                        Add(results, result);
-                    }
-
-                    break;
-                default:
-                    var document = XElement.Parse((string)step);
-                    if (document.Name.LocalName == "Transactions")
-                    {
-                        await RunTransactionControlAsync(document, results, cancellationToken).ConfigureAwait(false);
+                switch (step)
+                {
+                    case EqlBeginTransaction:
+                        BeginTransaction(results);
                         break;
-                    }
+                    case EqlEndTransaction:
+                        await EndTransactionAsync(results, cancellationToken).ConfigureAwait(false);
+                        break;
+                    case EqlStatement statement:
+                        var eqlExecutor = new EqlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
+                        foreach (var result in await eqlExecutor.ExecuteAsync(statement, cancellationToken).ConfigureAwait(false))
+                        {
+                            Add(results, result);
+                        }
 
-                    var executor = new AriadneXmlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
-                    foreach (var result in await executor.ExecuteAsync(document, cancellationToken).ConfigureAwait(false))
-                    {
-                        Add(results, result);
-                    }
+                        break;
+                    default:
+                        var document = XElement.Parse((string)step);
+                        if (document.Name.LocalName == "Transactions")
+                        {
+                            await RunTransactionControlAsync(document, results, cancellationToken).ConfigureAwait(false);
+                            break;
+                        }
 
-                    break;
+                        var executor = new AriadneXmlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
+                        foreach (var result in await executor.ExecuteAsync(document, cancellationToken).ConfigureAwait(false))
+                        {
+                            Add(results, result);
+                        }
+
+                        break;
+                }
+            }
+            catch
+            {
+                // A failed statement must not leave part of itself in the transaction (#158).
+                open?.RollbackTo(mark);
+                throw;
             }
         }
 

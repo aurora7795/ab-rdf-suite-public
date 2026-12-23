@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using AbRdfSuite.Ariadne.Connectors;
 using AbRdfSuite.Ariadne.Ddl;
+using AbRdfSuite.Ariadne.Describe;
 using AbRdfSuite.Ariadne.Exceptions;
 using AbRdfSuite.Ariadne.Model;
 using AbRdfSuite.Ariadne.Sparql;
@@ -46,6 +47,11 @@ public sealed class TabularSearchService
         if (query.EntityTypes.Count == 0)
         {
             throw new ArgumentException("A search needs at least one entity type.", nameof(query));
+        }
+
+        foreach (var entityType in query.EntityTypes)
+        {
+            await RequireEntityTypeAsync(entityType, cancellationToken).ConfigureAwait(false);
         }
 
         var rdfType = SparqlTerms.Iri(SchemaVocabulary.RdfType);
@@ -124,6 +130,26 @@ public sealed class TabularSearchService
 
         var pattern = required.ToString() + optional + filters;
         return $"SELECT {string.Join(' ', select.Select(v => "?" + v))} WHERE {{ {DdlContext.Anywhere(pattern)} }}";
+    }
+
+    /// <summary>Says which type is unknown, because the later "no such attribute" message does not (#159). A type that is not declared but has instances is allowed.</summary>
+    private async Task RequireEntityTypeAsync(AriadneEntityType entityType, CancellationToken cancellationToken)
+    {
+        if (await _schema.EntityTypes.ExistsAsync(entityType.EntityNamespace, entityType.EntityName, cancellationToken).ConfigureAwait(false)
+            || (await _schema.EntityTypes.GetUidsAsync(entityType.EntityNamespace, entityType.EntityName, cancellationToken).ConfigureAwait(false)).Count > 0)
+        {
+            return;
+        }
+
+        var known = (await new DescribeService(_connector).ListEntityTypesAsync(cancellationToken).ConfigureAwait(false))
+            .Where(t => t.UriNamespace == entityType.EntityNamespace)
+            .Select(t => t.UriIdentifier)
+            .ToList();
+        var other = known.FirstOrDefault(name => name.Equals(entityType.EntityName, StringComparison.OrdinalIgnoreCase));
+        var hint = other is not null
+            ? $" Type names are case-sensitive: did you mean '{other}'?"
+            : known.Count > 0 ? " Known types: " + string.Join(", ", known) + "." : string.Empty;
+        throw new AriadneGeneralException($"Entity type '{entityType.EntityName}' does not exist.{hint}");
     }
 
     /// <summary>Runs a tabular search.</summary>
