@@ -180,6 +180,7 @@ public sealed class SchemaEditorViewModelTests : IDisposable
         var model = new SchemaEditorViewModel(new SchemaEditor(store, "http://example.org/ont#"));
         model.EntityName = "Person";
         await model.SaveEntityTypeAsync();
+        model.NewEntityType();
         model.EntityName = "Company";
         await model.SaveEntityTypeAsync();
         model.NewLinkType();
