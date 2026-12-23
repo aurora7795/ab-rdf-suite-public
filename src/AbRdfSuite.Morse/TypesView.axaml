@@ -33,7 +33,7 @@
             </ListBox>
           </DockPanel>
           <GridSplitter Grid.Column="1" Background="Transparent" />
-          <StackPanel Grid.Column="2" Spacing="6">
+          <StackPanel Grid.Column="2" Spacing="6" Classes="form-column">
             <TextBlock Classes="field-label" Text="Name" />
             <TextBox x:Name="EntityNameBox" Text="{Binding EntityName}" PlaceholderText="Letters and digits" />
             <TextBlock Classes="field-label" Text="Parent type" />
@@ -74,7 +74,7 @@
             </ListBox>
           </DockPanel>
           <GridSplitter Grid.Column="1" Background="Transparent" />
-          <StackPanel Grid.Column="2" Spacing="6">
+          <StackPanel Grid.Column="2" Spacing="6" Classes="form-column">
             <TextBlock Classes="field-label" Text="Name" />
             <TextBox x:Name="LinkNameBox" Text="{Binding LinkName}" PlaceholderText="Letters and digits" />
             <CheckBox x:Name="DirectionalBox" Content="Directional" IsChecked="{Binding LinkIsDirectional}" />
