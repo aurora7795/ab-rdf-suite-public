@@ -30,6 +30,11 @@ Both apps run on Windows, macOS and Linux (built with Avalonia), in a light or a
 | ![Morse search tab, dark](docs/images/dark-morse-search.png) | ![RobinSPARQL, dark](docs/images/dark-robinsparql.png) |
 | ![Morse search tab, light](docs/images/light-morse-search.png) | ![RobinSPARQL, light](docs/images/light-robinsparql.png) |
 
+| Morse: reports | Morse: EQL console | Morse: type editor |
+|---|---|---|
+| ![Morse reports tab, dark](docs/images/dark-morse-reports.png) | ![Morse EQL tab, dark](docs/images/dark-morse-eql.png) | ![Morse types tab, dark](docs/images/dark-morse-types.png) |
+| ![Morse reports tab, light](docs/images/light-morse-reports.png) | ![Morse EQL tab, light](docs/images/light-morse-eql.png) | ![Morse types tab, light](docs/images/light-morse-types.png) |
+
 ## Try it in five minutes
 
 You need the [.NET 11 SDK](https://dotnet.microsoft.com/download). No triple store is needed: Morse ships with a demo

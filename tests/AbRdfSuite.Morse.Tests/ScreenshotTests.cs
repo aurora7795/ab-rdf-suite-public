@@ -80,6 +80,26 @@ public sealed class ScreenshotTests(HeadlessFixture ui)
                         await Task.Delay(150);
                     }
 
+                    if (tab.Title == "EQL")
+                    {
+                        var eql = window.Model.Eql!;
+                        eql.Script = "SELECT name FROM Person WHERE age > 40;";
+                        foreach (var editor in Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<AvaloniaEdit.TextEditor>().Where(e => e.IsEffectivelyVisible))
+                        {
+                            editor.Text = eql.Script;
+                        }
+
+                        await eql.RunAsync();
+                        await Task.Delay(200);
+                    }
+
+                    if (tab.Title == "Types")
+                    {
+                        var types = window.Model.Types!;
+                        types.SelectedEntityType = types.EntityTypes.FirstOrDefault(t => t.Name == "Person") ?? types.SelectedEntityType;
+                        await Task.Delay(200);
+                    }
+
                     var frame = window.CaptureRenderedFrame();
                     if (!string.IsNullOrEmpty(target))
                     {
