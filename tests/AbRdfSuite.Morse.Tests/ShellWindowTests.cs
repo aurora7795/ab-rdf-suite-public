@@ -276,6 +276,35 @@ public sealed class ShellWindowTests(HeadlessFixture ui)
         Assert.True(Program.X11Options().OverlayPopups);
     }
 
+    [Theory]
+    [InlineData(1400)]
+    [InlineData(900)]
+    [InlineData(700)]
+    public Task No_two_buttons_on_the_connection_screen_overlap(int width) => ui.Run(() =>
+    {
+        using var handler = new Handler(HttpStatusCode.OK);
+        var window = new MainWindow(new InMemoryCredentialStore(), handler, null) { Width = width, Height = 800 };
+        window.Show();
+        window.UpdateLayout();
+        var panel = window.FindControl<Grid>("ManagerPanel")!;
+        var boxes = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(panel).OfType<Control>()
+            .Where(c => (c is Button || c is TextBox { Name: "ImportGraphBox" }) && c.IsEffectivelyVisible && c.Bounds.Width > 0)
+            .Select(c => (c.Name, Rect: new Avalonia.Rect(Avalonia.VisualExtensions.TranslatePoint(c, new Avalonia.Point(0, 0), window)!.Value, c.Bounds.Size)))
+            .ToList();
+
+        Assert.Contains(boxes, b => b.Name == "ConnectButton");
+        Assert.Contains(boxes, b => b.Name == "ImportRdfButton");
+        for (var i = 0; i < boxes.Count; i++)
+        {
+            for (var j = i + 1; j < boxes.Count; j++)
+            {
+                Assert.False(boxes[i].Rect.Intersects(boxes[j].Rect), $"{boxes[i].Name} overlaps {boxes[j].Name} at width {width}");
+            }
+        }
+
+        return Task.CompletedTask;
+    });
+
     [Fact]
     public Task A_dead_endpoint_keeps_the_manager_open_and_says_why() => ui.Run(async () =>
     {

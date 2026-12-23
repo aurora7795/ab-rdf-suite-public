@@ -137,20 +137,20 @@
             </Grid>
             <TextBlock x:Name="PasswordNote" TextWrapping="Wrap" Foreground="{DynamicResource UiText2}" FontSize="{DynamicResource UiFontSizeSmall}" IsVisible="{Binding !CanStorePassword}"
                        Text="This system has no writable credential store. Set the password in the environment variable named after the connection (shown after Save)." />
-            <DockPanel Margin="0,16,0,0">
-              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-                <TextBox x:Name="ImportGraphBox" Width="170" PlaceholderText="Graph IRI (optional)" ToolTip.Tip="The graph that receives the imported triples; blank uses the graphs named in the file, or the default graph" />
-                <Button x:Name="ImportRdfButton" Classes="ghost" Content="Import RDF…" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Load a Turtle, N-Quads or JSON-LD file into the connected store" />
-                <Button x:Name="OpenFileButton" Classes="ghost" Content="Open file…" ToolTip.Tip="Use a local file as the store, no server needed" />
-                <Button x:Name="NewFileButton" Classes="ghost" Content="New file…" ToolTip.Tip="Create a file to use as the store" />
-                <Button x:Name="DemoButton" Classes="ghost" Content="Demo" ToolTip.Tip="Use the sample data, no server needed" />
-              </StackPanel>
+            <StackPanel Margin="0,16,0,0" Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <Button x:Name="ConnectButton" Classes="primary" Content="Connect" />
                 <Button x:Name="TestButton" Content="Test" />
                 <Button x:Name="SaveButton" Content="Save" />
               </StackPanel>
-            </DockPanel>
+              <WrapPanel x:Name="StoreActions" Orientation="Horizontal">
+                <Button x:Name="OpenFileButton" Classes="ghost" Content="Open file…" Margin="0,0,6,6" ToolTip.Tip="Use a local file as the store, no server needed" />
+                <Button x:Name="NewFileButton" Classes="ghost" Content="New file…" Margin="0,0,6,6" ToolTip.Tip="Create a file to use as the store" />
+                <Button x:Name="DemoButton" Classes="ghost" Content="Demo" Margin="0,0,6,6" ToolTip.Tip="Use the sample data, no server needed" />
+                <TextBox x:Name="ImportGraphBox" Width="170" Margin="0,0,6,6" PlaceholderText="Graph IRI (optional)" ToolTip.Tip="The graph that receives the imported triples; blank uses the graphs named in the file, or the default graph" />
+                <Button x:Name="ImportRdfButton" Classes="ghost" Content="Import RDF…" Margin="0,0,6,6" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Load a Turtle, N-Quads or JSON-LD file into the connected store" />
+              </WrapPanel>
+            </StackPanel>
           </StackPanel>
         </ui:PagePanel>
       </ScrollViewer>
