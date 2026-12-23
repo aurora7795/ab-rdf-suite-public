@@ -1,6 +1,6 @@
 using AbRdfSuite.Ariadne.Connectors;
-using AbRdfSuite.Ariadne.Describe;
 using AbRdfSuite.Ariadne.Ddl;
+using AbRdfSuite.Ariadne.Describe;
 using AbRdfSuite.Ariadne.Model;
 using AbRdfSuite.Ariadne.Transfer;
 using VDS.RDF;
