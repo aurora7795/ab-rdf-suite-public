@@ -188,7 +188,7 @@ public sealed class LiveStoreTests
     [LiveFact]
     public Task Every_golden_eql_statement_runs_on_the_store_without_a_store_error() => ForEachStoreAsync(async (name, connector, ns) =>
     {
-        var completed = await Eql.GoldenSparqlTests.RunGoldenScriptAsync(new Support.SyntaxCheckingConnector(connector), ns);
+        var completed = await Eql.GoldenSparqlTests.RunGoldenScriptAsync(new Support.SyntaxCheckingConnector(connector), ns, keepWithinNamespace: true);
         Assert.True(completed > 20, $"{name}: only {completed} statements completed");
     });
 }

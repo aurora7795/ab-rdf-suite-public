@@ -171,17 +171,17 @@ public sealed class LiveClientTests
                 await editor.CreateEntityTypeAsync("Company", string.Empty, []);
                 await editor.CreateLinkTypeAsync("worksFor", true, ["Person"], ["Company"]);
                 var loaded = await editor.LoadAsync();
-                var person = loaded.EntityTypes.Single(t => t.Name == "Person");
+                var person = loaded.EntityTypes.Single(t => t.Namespace == ns && t.Name == "Person");
                 await editor.AlterEntityTypeAsync(person, "Human", [new AttributeDraft("name", "name", "string"), new AttributeDraft(string.Empty, "age", "integer")]);
                 loaded = await editor.LoadAsync();
-                Assert.Equal(["age", "name"], loaded.EntityTypes.Single(t => t.Name == "Human").Attributes.Select(a => a.Name).Order(StringComparer.Ordinal));
-                await editor.DeleteLinkTypeAsync(loaded.LinkTypes.Single());
-                foreach (var type in loaded.EntityTypes)
+                Assert.Equal(["age", "name"], loaded.EntityTypes.Single(t => t.Namespace == ns && t.Name == "Human").Attributes.Select(a => a.Name).Order(StringComparer.Ordinal));
+                await editor.DeleteLinkTypeAsync(loaded.LinkTypes.Single(l => l.Namespace == ns));
+                foreach (var type in loaded.EntityTypes.Where(t => t.Namespace == ns))
                 {
                     await editor.DeleteEntityTypeAsync(type);
                 }
 
-                Assert.Empty((await editor.LoadAsync()).EntityTypes);
+                Assert.DoesNotContain((await editor.LoadAsync()).EntityTypes, t => t.Namespace == ns);
             }
             finally
             {
@@ -207,13 +207,13 @@ public sealed class LiveClientTests
                 await canvas.RefreshAsync();
                 foreach (var (name, age) in new[] { ("Ann", "40"), ("Bob", "12") })
                 {
-                    var form = new EntityFormViewModel(canvas.Palette.Single());
+                    var form = new EntityFormViewModel(canvas.Palette.Single(t => t.Namespace == ns));
                     form.Fields.Single(f => f.Name == "name").Text = name;
                     form.Fields.Single(f => f.Name == "age").Text = age;
                     Assert.True(await canvas.AddEntityAsync(form), canvas.Status);
                 }
 
-                Assert.True(await canvas.LinkAsync(canvas.Nodes[0], canvas.Nodes[1], canvas.LinkTypes.Single()), canvas.Status);
+                Assert.True(await canvas.LinkAsync(canvas.Nodes[0], canvas.Nodes[1], canvas.LinkTypes.Single(l => l.Namespace == ns)), canvas.Status);
                 var ann = canvas.Nodes[0];
                 canvas.Clear();
                 Assert.True(await canvas.AddExistingAsync(ann.Namespace, ann.Uid), canvas.Status);
@@ -221,12 +221,79 @@ public sealed class LiveClientTests
                 Assert.Equal(["Ann", "Bob"], canvas.Nodes.Select(n => n.Label).Order(StringComparer.Ordinal));
                 Assert.Single(canvas.Edges);
 
-                var edit = new EntityFormViewModel(canvas.Palette.Single(), canvas.Nodes.Single(n => n.Label == "Bob"));
+                var edit = new EntityFormViewModel(canvas.Palette.Single(t => t.Namespace == ns), canvas.Nodes.Single(n => n.Label == "Bob"));
                 edit.Fields.Single(f => f.Name == "age").Text = "13";
                 Assert.True(await canvas.UpdateEntityAsync(edit), canvas.Status);
                 canvas.Select(canvas.Nodes.Single(n => n.Label == "Bob"));
                 Assert.True(await canvas.DeleteSelectedAsync(), canvas.Status);
                 Assert.Empty(canvas.Edges);
+            }
+            finally
+            {
+                await session.Connector.UpdateAsync($"DELETE {{ ?s ?p ?o }} WHERE {{ ?s ?p ?o . FILTER (STRSTARTS(STR(?s), \"{ns}\")) }}");
+                await session.Connector.UpdateAsync($"DELETE {{ GRAPH ?g {{ ?s ?p ?o }} }} WHERE {{ GRAPH ?g {{ ?s ?p ?o }} FILTER (STRSTARTS(STR(?s), \"{ns}\") || STRSTARTS(STR(?g), \"{ns}\")) }}");
+            }
+        }
+    }
+    [LiveFact]
+    public async Task The_search_builder_and_reports_find_networks_on_each_store()
+    {
+        foreach (var profile in await LiveClient.ProfilesAsync())
+        {
+            using var session = factory.Open(profile);
+            var ns = $"http://live.example/{Guid.NewGuid():N}/";
+            try
+            {
+                var editor = new SchemaEditor(session.Connector, ns);
+                await editor.CreateEntityTypeAsync("Person", string.Empty, [new AttributeDraft(string.Empty, "name", "string"), new AttributeDraft(string.Empty, "age", "integer")]);
+                await editor.CreateEntityTypeAsync("Company", string.Empty, [new AttributeDraft(string.Empty, "name", "string")]);
+                await editor.CreateEntityTypeAsync("Vehicle", string.Empty, [new AttributeDraft(string.Empty, "make", "string")]);
+                await editor.CreateLinkTypeAsync("worksFor", true, ["Person"], ["Company"]);
+                await editor.CreateLinkTypeAsync("owns", true, ["Company"], ["Vehicle"]);
+                var canvas = new EntityCanvasViewModel(session.Connector, ns);
+                await canvas.RefreshAsync();
+                async Task Add(string type, params (string Name, string Value)[] values)
+                {
+                    var form = new EntityFormViewModel(canvas.Palette.Single(t => t.Namespace == ns && t.Name == type));
+                    foreach (var (name, value) in values)
+                    {
+                        form.Fields.Single(f => f.Name == name).Text = value;
+                    }
+
+                    Assert.True(await canvas.AddEntityAsync(form), canvas.Status);
+                }
+
+                await Add("Person", ("name", "Ann"), ("age", "40"));
+                await Add("Company", ("name", "Acme"));
+                await Add("Vehicle", ("make", "Fleet"));
+                Assert.True(await canvas.LinkAsync(canvas.Nodes[0], canvas.Nodes[1], canvas.LinkTypes.Single(l => l.Namespace == ns && l.Name == "worksFor")), canvas.Status);
+                Assert.True(await canvas.LinkAsync(canvas.Nodes[1], canvas.Nodes[2], canvas.LinkTypes.Single(l => l.Namespace == ns && l.Name == "owns")), canvas.Status);
+
+                var builder = new SearchBuilderViewModel(session.Connector, ns);
+                var person = builder.AddEntity();
+                person.EntityType = "Person";
+                person.AddCondition().Attribute = "age";
+                person.Conditions[0].Comparison = ">";
+                person.Conditions[0].Value = "18";
+                builder.AddEntity().EntityType = "Company";
+                builder.AddLink().LinkType = "worksFor";
+                Assert.True(await builder.SearchAsync(), profile.Name + ": " + builder.Status);
+                Assert.Equal("1 network(s) found.", builder.Status);
+
+                var elastic = new SearchBuilderViewModel(session.Connector, ns);
+                var start = elastic.AddEntity();
+                start.EntityType = "Person";
+                elastic.AddEntity().EntityType = "Vehicle";
+                var link = elastic.AddLink();
+                link.Kind = SearchLinkRow.Elastic;
+                link.Hops = 3;
+                Assert.True(await elastic.SearchAsync(), profile.Name + ": " + elastic.Status);
+                Assert.Contains(elastic.Networks, n => n.Summary.Contains("Fleet", StringComparison.Ordinal));
+
+                var reports = new ReportViewModel(session.Connector, canvas);
+                canvas.Select(canvas.Nodes[1]);
+                Assert.True(await reports.RunAsync(ReportKind.Owns), profile.Name + ": " + reports.Status);
+                Assert.Equal(["Fleet"], reports.Rows.Select(r => r.Label));
             }
             finally
             {
