@@ -25,5 +25,6 @@ How to write a view so Morse and RobinSPARQL keep one look. The reasons are in [
 ## Checking the look
 
 - `dotnet test` takes pictures of every Morse tab and the RobinSPARQL window in both themes when `ABRDF_SHOTS` names a folder.
+- The pictures in `docs/images` (used by the README and the demo walkthrough) come from those test pictures: copy `<theme>-2-Canvas`, `-3-Search`, `-4-Reports`, `-5-EQL` and `-6-Types` to `<theme>-morse-<tab>.png`, and the RobinSPARQL `<theme>-robin` pictures to `<theme>-robinsparql.png`. Refresh them after a deliberate change to the look.
 - CI compares the Morse Canvas and Search screens and the RobinSPARQL window, each in both themes, with the pictures in `tests/ui-golden`. A difference of more than 2 percent of the pixels fails the Linux job and leaves the new pictures in the `ui-golden-actual` artifact of the run.
 - After a deliberate change, run `scripts/update-golden.sh`, look at the pictures, and commit them. The pictures that count are the ones made on Linux: if CI still reports a difference after you update on another system, copy the files from the `ui-golden-actual` artifact into `tests/ui-golden`.

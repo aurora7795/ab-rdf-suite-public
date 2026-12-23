@@ -41,6 +41,8 @@ own searches. Pick a network to draw it, then **Add to canvas**.
 Select *Nova Energy* on the canvas, open **Reports** and press **What it owns**: its projects and what they lead to.
 Select *Robot arm* and press **Who owns it**: Acme Robotics, then the people who manage it.
 
+![The Reports tab listing what Nova Energy owns, dark theme](images/dark-morse-reports.png)
+
 ## 5. EQL
 
 Open **EQL** and run:
@@ -51,10 +53,14 @@ SELECT name FROM Person WHERE age > 40;
 
 Three people come back. [eql-grammar.md](eql-grammar.md) describes the language.
 
+![The EQL tab with a query and its results, light theme](images/light-morse-eql.png)
+
 ## 6. Types
 
 Open **Types** to see the four entity types and five link types, and add an attribute to one. **Canvas, Export** writes
 a PNG, SVG, N-Triples or CSV.
+
+![The Types tab showing the attributes of Person, dark theme](images/dark-morse-types.png)
 
 ## RobinSPARQL
 
