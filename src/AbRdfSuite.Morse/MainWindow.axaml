@@ -188,11 +188,11 @@
                   <MenuItem Header="Move left" Click="OnMoveLeft" />
                   <MenuItem Header="Move right" Click="OnMoveRight" />
                   <MenuItem Header="Open in new window" Click="OnPopOut" />
-                  <MenuItem Header="Close" Click="OnCloseTab" />
+                  <MenuItem Header="Close" Click="OnCloseTab" IsEnabled="{Binding CanClose}" />
                 </ContextMenu>
               </StackPanel.ContextMenu>
               <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
-              <Button Content="×" Padding="4,0" Click="OnCloseTab" ToolTip.Tip="Close this tab" Background="Transparent" BorderThickness="0" />
+              <Button Content="×" Padding="4,0" Click="OnCloseTab" IsVisible="{Binding CanClose}" ToolTip.Tip="Close this tab" Background="Transparent" BorderThickness="0" />
             </StackPanel>
           </DataTemplate>
         </TabControl.ItemTemplate>

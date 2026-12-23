@@ -29,6 +29,7 @@ public enum DocumentKind
 public sealed class DocumentTab : ObservableObject
 {
     private string title;
+    private bool canClose;
 
     /// <summary>Initializes a new instance of the <see cref="DocumentTab"/> class.</summary>
     /// <param name="kind">What kind of document it is.</param>
@@ -53,6 +54,13 @@ public sealed class DocumentTab : ObservableObject
 
     /// <summary>Gets the view-model behind the tab, or <see langword="null"/> when it is not available.</summary>
     public object? Content { get; }
+
+    /// <summary>Gets a value indicating whether the tab may be closed: only while another tab of its kind is open.</summary>
+    public bool CanClose
+    {
+        get => canClose;
+        internal set => SetProperty(ref canClose, value);
+    }
 }
 
 /// <summary>A condition of a saved search pattern.</summary>
