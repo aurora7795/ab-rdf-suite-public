@@ -29,7 +29,7 @@ public sealed partial class MainWindow : Window
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
         : this(
-            new ChainedCredentialStore(new EnvironmentCredentialStore(), new InMemoryCredentialStore()),
+            OsCredentialStores.CreateDefaultChain(),
             new WorkspaceStore(WorkspaceStore.DefaultPath()),
             new TabsStore(TabsStore.DefaultPath()),
             new SettingsStore(SettingsStore.DefaultPath()),

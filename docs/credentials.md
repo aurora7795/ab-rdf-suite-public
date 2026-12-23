@@ -22,14 +22,16 @@ answers, and the first that can store takes new passwords.
 | Store | Platforms | Stores? | Notes |
 | --- | --- | --- | --- |
 | `EnvironmentCredentialStore` | all | no | Reads `ABRDF_SECRET_` plus the key in upper case with every other character replaced by `_`. For `morse:Local Fuseki` that is `ABRDF_SECRET_MORSE_LOCAL_FUSEKI`. The documented fallback for servers, containers and CI. |
+| `MacKeychainCredentialStore` | macOS | yes | The login Keychain, through the `security` tool, under the service `AbRdfSuite`. |
+| `LinuxSecretServiceCredentialStore` | Linux | yes | GNOME Keyring or KWallet, through `secret-tool` (package `libsecret-tools`), under the service `AbRdfSuite`. Used only when `secret-tool` is installed. The password goes in through standard input. |
+| `DpapiCredentialStore` | Windows | yes | `credentials.dat` beside `workspace.json`, each password encrypted with DPAPI for the current user. |
 | `InMemoryCredentialStore` | all | yes | Lives until the process ends. |
 
-Morse chains the two, so a password typed into the form is kept for the session, and a password in the environment is
-used whenever one is set. Typing a password never writes it to a file.
-
-**Not done yet:** stores backed by the operating system (macOS Keychain, Windows Credential Manager or DPAPI, Linux
-Secret Service) so that a typed password survives a restart. They plug into the same interface and are tracked in #19.
-Until then, set the environment variable to keep a password between runs.
+Both clients chain the environment store first, then the store of the operating system, then memory. A password typed
+into a connection form is therefore kept by the system store and survives a restart; a password in the environment is
+used whenever one is set and overrides it. Typing a password never writes it to the profile file. Where the system
+offers no store (a Linux machine without `secret-tool`, or without an unlocked keyring) the password is kept in memory
+for the session and the environment variable is the way to keep it between runs.
 
 ## RobinSPARQL connections
 
