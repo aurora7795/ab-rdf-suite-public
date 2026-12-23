@@ -82,7 +82,7 @@ transitive ones. Test-only packages are left out. CI fails when the file is out 
 | System.Configuration.ConfigurationManager | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | System.Diagnostics.EventLog | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | System.Reflection.TypeExtensions | 4.7.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
-| System.Security.Cryptography.ProtectedData | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| System.Security.Cryptography.ProtectedData | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Testcontainers | 4.17.0 | MIT | https://licenses.nuget.org/MIT | Copyright (c) 2019 - 2026 Andre Hofmeister and other authors |
 | Tmds.DBus.Protocol | 0.94.1 | MIT | https://licenses.nuget.org/MIT | Tom Deseyn |
 | VDS.Common | 3.0.1 | MIT | https://licenses.nuget.org/MIT | |

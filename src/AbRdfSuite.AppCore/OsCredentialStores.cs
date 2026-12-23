@@ -1,0 +1,239 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+
+namespace AbRdfSuite.AppCore;
+
+/// <summary>Runs a program and returns what it printed; the credential stores use it so tests can replace the real tools.</summary>
+/// <param name="fileName">The program.</param>
+/// <param name="arguments">The arguments, one per entry (never joined into a shell command line).</param>
+/// <param name="standardInput">Text written to the program's input, or <see langword="null"/>.</param>
+/// <returns>The exit code and the standard output.</returns>
+public delegate (int ExitCode, string Output) ToolRunner(string fileName, IReadOnlyList<string> arguments, string? standardInput);
+
+/// <summary>Picks the credential store the operating system offers, and runs the real tools.</summary>
+public static class OsCredentialStores
+{
+    /// <summary>The service name every secret is filed under.</summary>
+    public const string ServiceName = "AbRdfSuite";
+
+    /// <summary>Runs a program for real. A program that is missing gives exit code -1.</summary>
+    public static readonly ToolRunner DefaultRunner = Run;
+
+    /// <summary>Creates the store for the current system: Keychain on macOS, Secret Service on Linux, DPAPI on Windows.</summary>
+    /// <param name="runner">What runs the tools; <see langword="null"/> for the real one.</param>
+    /// <returns>The store, or <see langword="null"/> when the system offers none (for example Linux without <c>secret-tool</c>).</returns>
+    public static ICredentialStore? Create(ToolRunner? runner = null)
+    {
+        runner ??= DefaultRunner;
+        if (OperatingSystem.IsWindows())
+        {
+            return new DpapiCredentialStore(DpapiCredentialStore.DefaultPath());
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            return new MacKeychainCredentialStore(runner);
+        }
+
+        return OperatingSystem.IsLinux() && LinuxSecretServiceCredentialStore.IsAvailable(runner) ? new LinuxSecretServiceCredentialStore(runner) : null;
+    }
+
+    /// <summary>The store the clients use: the environment first, then the system store when there is one, then memory for the session.</summary>
+    /// <returns>The chain.</returns>
+    public static ICredentialStore CreateDefaultChain()
+    {
+        var stores = new List<ICredentialStore> { new EnvironmentCredentialStore() };
+        if (Create() is { } os)
+        {
+            stores.Add(os);
+        }
+
+        stores.Add(new InMemoryCredentialStore());
+        return new ChainedCredentialStore([.. stores]);
+    }
+
+    private static (int ExitCode, string Output) Run(string fileName, IReadOnlyList<string> arguments, string? standardInput)
+    {
+        var info = new ProcessStartInfo(fileName)
+        {
+            RedirectStandardInput = standardInput is not null,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+        foreach (var argument in arguments)
+        {
+            info.ArgumentList.Add(argument);
+        }
+
+        try
+        {
+            using var process = Process.Start(info);
+            if (process is null)
+            {
+                return (-1, string.Empty);
+            }
+
+            if (standardInput is not null)
+            {
+                process.StandardInput.Write(standardInput);
+                process.StandardInput.Close();
+            }
+
+            var error = process.StandardError.ReadToEndAsync();
+            var output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit();
+            error.GetAwaiter().GetResult();
+            return (process.ExitCode, output);
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return (-1, string.Empty);
+        }
+    }
+}
+
+/// <summary>Keeps secrets in the macOS Keychain through the <c>security</c> tool.</summary>
+/// <param name="runner">Runs the tool.</param>
+public sealed class MacKeychainCredentialStore(ToolRunner runner) : ICredentialStore
+{
+    private const string Tool = "/usr/bin/security";
+
+    /// <inheritdoc/>
+    public bool CanStore => true;
+
+    /// <inheritdoc/>
+    public string? GetSecret(string key)
+    {
+        var (code, output) = runner(Tool, ["find-generic-password", "-s", OsCredentialStores.ServiceName, "-a", key, "-w"], null);
+        return code == 0 ? output.TrimEnd('\r', '\n') : null;
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The <c>security</c> tool takes the password as an argument, so it is visible to other processes of the same user for the moment the tool runs.</remarks>
+    public void SetSecret(string key, string secret)
+    {
+        var (code, _) = runner(Tool, ["add-generic-password", "-U", "-s", OsCredentialStores.ServiceName, "-a", key, "-w", secret], null);
+        if (code != 0)
+        {
+            throw new InvalidOperationException("The macOS Keychain did not accept the password (exit code " + code + ").");
+        }
+    }
+
+    /// <inheritdoc/>
+    public void RemoveSecret(string key) => runner(Tool, ["delete-generic-password", "-s", OsCredentialStores.ServiceName, "-a", key], null);
+}
+
+/// <summary>Keeps secrets in the Linux Secret Service (GNOME Keyring, KWallet) through the <c>secret-tool</c> program. The password goes in through standard input, never through an argument.</summary>
+/// <param name="runner">Runs the tool.</param>
+public sealed class LinuxSecretServiceCredentialStore(ToolRunner runner) : ICredentialStore
+{
+    private const string Tool = "secret-tool";
+
+    /// <inheritdoc/>
+    public bool CanStore => true;
+
+    /// <summary>Tells whether <c>secret-tool</c> is installed.</summary>
+    /// <param name="runner">Runs the tool.</param>
+    /// <returns><see langword="true"/> when the program starts.</returns>
+    public static bool IsAvailable(ToolRunner runner) => runner(Tool, ["--version"], null).ExitCode != -1;
+
+    /// <inheritdoc/>
+    public string? GetSecret(string key)
+    {
+        var (code, output) = runner(Tool, ["lookup", "service", OsCredentialStores.ServiceName, "account", key], null);
+        return code == 0 && output.Length > 0 ? output : null;
+    }
+
+    /// <inheritdoc/>
+    public void SetSecret(string key, string secret)
+    {
+        var (code, _) = runner(Tool, ["store", "--label=AB RDF Suite: " + key, "service", OsCredentialStores.ServiceName, "account", key], secret);
+        if (code != 0)
+        {
+            throw new InvalidOperationException("The Secret Service did not accept the password (exit code " + code + "). Is a keyring unlocked?");
+        }
+    }
+
+    /// <inheritdoc/>
+    public void RemoveSecret(string key) => runner(Tool, ["clear", "service", OsCredentialStores.ServiceName, "account", key], null);
+}
+
+/// <summary>Keeps secrets in a file in the per-user application data folder, each one encrypted with the Windows Data Protection API for the current user. Another user, or a copy of the file on another machine, cannot read them.</summary>
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+public sealed class DpapiCredentialStore : ICredentialStore
+{
+    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes(OsCredentialStores.ServiceName);
+    private readonly string path;
+
+    /// <summary>Initializes a new instance of the <see cref="DpapiCredentialStore"/> class.</summary>
+    /// <param name="path">The file that holds the encrypted secrets.</param>
+    public DpapiCredentialStore(string path) => this.path = path;
+
+    /// <inheritdoc/>
+    public bool CanStore => true;
+
+    /// <summary>Gets the default file, <c>credentials.dat</c> beside the workspace file.</summary>
+    /// <returns>The path.</returns>
+    public static string DefaultPath() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AbRdfSuite", "credentials.dat");
+
+    /// <inheritdoc/>
+    public string? GetSecret(string key)
+    {
+        if (!Load().TryGetValue(key, out var blob))
+        {
+            return null;
+        }
+
+        try
+        {
+            return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(blob), Entropy, DataProtectionScope.CurrentUser));
+        }
+        catch (Exception ex) when (ex is CryptographicException or FormatException)
+        {
+            return null;
+        }
+    }
+
+    /// <inheritdoc/>
+    public void SetSecret(string key, string secret)
+    {
+        var all = Load();
+        all[key] = Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(secret), Entropy, DataProtectionScope.CurrentUser));
+        Save(all);
+    }
+
+    /// <inheritdoc/>
+    public void RemoveSecret(string key)
+    {
+        var all = Load();
+        if (all.Remove(key))
+        {
+            Save(all);
+        }
+    }
+
+    private Dictionary<string, string> Load()
+    {
+        try
+        {
+            return File.Exists(path) ? JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path)) ?? [] : [];
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    private void Save(Dictionary<string, string> all)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var temporary = path + ".tmp";
+        File.WriteAllText(temporary, JsonSerializer.Serialize(all));
+        File.Move(temporary, path, overwrite: true);
+    }
+}

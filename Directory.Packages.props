@@ -8,6 +8,7 @@
     <!-- Pinned transitive dependency of dotNetRdf; 1.4.0 has an advisory (GHSA-pgww-w46g-26qg). -->
     <PackageVersion Include="AngleSharp" Version="1.11.3" />
     <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
