@@ -1,39 +1,81 @@
 # AB RDF Suite
 
 [![CI](https://github.com/aurora7795/ab-rdf-suite-public/actions/workflows/ci.yml/badge.svg)](https://github.com/aurora7795/ab-rdf-suite-public/actions/workflows/ci.yml)
+[![macOS](https://github.com/aurora7795/ab-rdf-suite-public/actions/workflows/macos.yml/badge.svg)](https://github.com/aurora7795/ab-rdf-suite-public/actions/workflows/macos.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+![.NET 11](https://img.shields.io/badge/.NET-11-512bd4)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 
-A friendly entity/link layer over RDF triple stores. Model your data with entity types, link types and attributes, query it with **EQL** (Entity Query Language) instead of raw SPARQL, and explore it as a network.
+**An entity and link layer over any RDF triple store.** Model your data as entity types, link types and attributes,
+query it with **EQL** (Entity Query Language) instead of hand-written SPARQL, and explore the result as a network. It
+works with any store that speaks SPARQL 1.1, so your data stays in an open standard.
 
 AB RDF Suite is a modern, tested, cross-platform rewrite of an older .NET suite by Martin Bradford Gago (AB Computing).
 
-## Goals
+![Morse showing a small company network on the canvas (dark theme)](docs/images/dark-morse-canvas.png)
 
-- **Cross-platform and OS-independent.** Builds, tests and runs on Windows, Linux and macOS.
-- **Open standards.** Talks to any triple store through SPARQL 1.1 Query, Update and Protocol. No vendor-specific extensions in the core.
-- **Open source only.** Runtime, build and test dependencies must be open-source licensed. See [CONTRIBUTING.md](CONTRIBUTING.md#dependency-policy).
-- **Quality.** Real tests, CI on all three operating systems, documented design decisions.
+## What you get
 
-## Components
+- **Ariadne**, a .NET library that maps entity and link DDL and DML, search and network search onto RDF and SPARQL.
+- **EQL**, a small language for types, data and queries, compiled to SPARQL. Every statement is covered by a golden test.
+- **Morse**, a desktop app to draw, search and edit your data as a network: canvas, pattern search, reports, an EQL
+  console and a type editor.
+- **RobinSPARQL**, a desktop SPARQL workbench for when you do want to write SPARQL: highlighting, history, several
+  result views and export.
 
-| Component | Role |
+Both apps run on Windows, macOS and Linux (built with Avalonia), in a light or a dark theme.
+
+| Morse: pattern search | RobinSPARQL: SPARQL workbench |
 |---|---|
-| **Ariadne** (`src/AbRdfSuite.Ariadne`) | Library mapping entity/link DDL and DML, search and network search onto RDF/SPARQL, on dotNetRDF 3.x |
-| **EQL** | Language for DDL, DML and queries, compiled to SPARQL; golden test suite in `tests/golden` |
-| **AppCore** (`src/AbRdfSuite.AppCore`) | Application layer shared by the clients |
-| **Morse** (`src/AbRdfSuite.Morse`) | Avalonia network front end |
-| **RobinSPARQL** (`src/AbRdfSuite.RobinSparql`) | Avalonia SPARQL workbench |
+| ![Morse search tab, dark](docs/images/dark-morse-search.png) | ![RobinSPARQL, dark](docs/images/dark-robinsparql.png) |
+| ![Morse search tab, light](docs/images/light-morse-search.png) | ![RobinSPARQL, light](docs/images/light-robinsparql.png) |
 
-## Quick start
+## Try it in five minutes
 
-You need the .NET 11 SDK.
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download). No triple store is needed: Morse ships with a demo
+dataset it can open as a file.
+
+```bash
+git clone https://github.com/aurora7795/ab-rdf-suite-public.git
+cd ab-rdf-suite-public
+dotnet run --project src/AbRdfSuite.Morse
+```
+
+That command is the same on Windows (PowerShell), macOS and Linux. Press **Demo**, then **Save** and **Connect**, and
+follow the [demo walkthrough](docs/demo-walkthrough.md). The first run restores packages and takes a minute.
+
+RobinSPARQL: `dotnet run --project src/AbRdfSuite.RobinSparql`. To build and test everything:
 
 ```bash
 dotnet build AbRdfSuite.slnx
 dotnet test AbRdfSuite.slnx
-dotnet run --project src/AbRdfSuite.Morse
 ```
 
-More in [docs/running.md](docs/running.md), [docs/testing.md](docs/testing.md) and [docs/demo.md](docs/demo.md).
+Tests need no server. Notes on each platform and on publishing a zip are in [docs/running.md](docs/running.md).
+
+## Status
+
+Early, usable and moving. The core library, EQL and both desktop clients work and are tested on Windows, Linux and
+macOS in CI. There are no packaged releases yet: for now you run from source. Work in progress and planned:
+
+- Self-contained release builds and NuGet packages ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14),
+  [#7](https://github.com/aurora7795/ab-rdf-suite-public/issues/7)).
+- An MCP server and an assistant that drafts EQL with confirm-before-run (#42 to #47, #19).
+- RDF 1.2 support ([#114](https://github.com/aurora7795/ab-rdf-suite-public/issues/114)).
+
+See the [open issues](https://github.com/aurora7795/ab-rdf-suite-public/issues) and the [changelog](CHANGELOG.md).
+
+## Documentation
+
+The full index is in [docs/README.md](docs/README.md). The most useful starting points:
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | Install, run, and connect to your own store |
+| [Demo walkthrough](docs/demo-walkthrough.md) | Six steps through Morse with the sample data |
+| [EQL grammar](docs/eql-grammar.md) | The query language |
+| [Connecting to a store](docs/connecting-stores.md) | Fuseki, Oxigraph, GraphDB, Virtuoso, or a local file |
+| [Design decisions](docs/adr/README.md) | Why it is built the way it is |
 
 ## Support
 
@@ -42,14 +84,22 @@ More in [docs/running.md](docs/running.md), [docs/testing.md](docs/testing.md) a
 | Platforms | Windows, Linux, macOS |
 | Runtime | .NET 11 |
 | Reference stores | Apache Jena Fuseki (primary), Oxigraph (second conformance target) |
-| Other stores | Any SPARQL 1.1 endpoint, best effort; see [docs/connecting-stores.md](docs/connecting-stores.md) |
+| Other stores | Any SPARQL 1.1 endpoint, best effort |
 
-Design decisions are recorded as [ADRs](docs/adr/README.md). The planned look of the clients is described in [docs/ui-design.md](docs/ui-design.md); the rules for writing views are in [docs/ui-style.md](docs/ui-style.md).
+## Design goals
 
-## Licence
+- **Cross-platform.** Builds, tests and runs on Windows, Linux and macOS.
+- **Open standards.** SPARQL 1.1 Query, Update and Protocol only; no vendor extensions in the core.
+- **Open source only.** Runtime, build and test dependencies are open source; see the
+  [dependency policy](CONTRIBUTING.md#dependency-policy).
+- **Quality.** Real tests, CI on three operating systems, documented decisions.
 
-AB RDF Suite is released under the [MIT licence](LICENSE). Third-party packages are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Contributing, security and licence
 
-## Contributing and security
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md), and look for issues labelled
+[good first issue](https://github.com/aurora7795/ab-rdf-suite-public/labels/good%20first%20issue). Report
+vulnerabilities as described in [SECURITY.md](SECURITY.md). Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Never commit secrets; CI scans for them.
+Released under the [MIT licence](LICENSE). Third-party packages are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

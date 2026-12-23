@@ -22,7 +22,7 @@ both stores. It replaces that graph, so it is safe to repeat.
 | Default graph | the real default graph (not the union) | the real default graph |
 | Host port | `FUSEKI_PORT`, default 3030 | `OXIGRAPH_PORT`, default 7879 |
 
-Oxigraph listens on 7878 inside its container. The host port is 7879 because 7878 is a common clash (Radarr uses it).
+Oxigraph listens on 7878 inside its container. The host port is 7879 because 7878 is a common clash with other local services.
 
 Data lives in the named volumes `abrdf-fuseki-databases` and `abrdf-oxigraph-data`. They survive `docker compose down`
 and a restart (checked: the triple count is the same after `docker compose restart`). To start from nothing:
@@ -36,21 +36,11 @@ endpoints. It replaces the image's own dataset, which is TDB1 with a text index 
 all graphs; that would change what a query without `GRAPH` returns. The image prints a random admin password for the
 Fuseki admin API on first start. It is not needed for the endpoints above.
 
-## Where it runs now
-
-The stack is deployed on a home server from `~/abrdf-backend`, with containers `abrdf-fuseki` and
-`abrdf-oxigraph` (restart policy `unless-stopped`):
-
-- Fuseki: `http://fuseki.example:3030/ds/sparql`, update `http://fuseki.example:3030/ds/update`
-- Oxigraph: `http://oxigraph.example:7879/query`, update `http://oxigraph.example:7879/update`
-
-Other containers on that machine were not touched.
-
 ## Live tests
 
 Tests that talk to real stores (`LiveStoreTests` in `tests/AbRdfSuite.Ariadne.Tests/Live`) find their stores in this order:
 
-1. **Environment variables**, which point the tests at a store you already run (for example the one above, with your own host name):
+1. **Environment variables**, which point the tests at a store you already run (for example the stores from the table above, with your own host name):
 
    ```bash
    export ABRDF_LIVE_FUSEKI=http://fuseki.example:3030/ds
