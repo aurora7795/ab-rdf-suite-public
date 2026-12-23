@@ -8,7 +8,7 @@ How a release is cut for the three kinds of artefact: the NuGet package, the cli
 | --- | --- | --- | --- |
 | NuGet package `AbRdfSuite.Ariadne` | `vX.Y.Z` or `vX.Y.Z-preview.N` | Pushing the tag runs [the Release workflow](../.github/workflows/release.yml) | Pipeline in place; first publish waits for the owner's nuget.org setup |
 | Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | [The Client builds workflow](../.github/workflows/clients.yml) attaches self-contained archives to the same GitHub Release ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14)) | Workflow in place; untested on a real tag |
-| VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | Its own workflow when it exists ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)) | Not packaged yet |
+| VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | `vscode-eql.yml` ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)) | Built and tested on every change; not published yet |
 
 The package version comes from the tag and nothing else. Do not edit a version in a project file. The package carries the licence expression `MIT` from `Directory.Build.props`, and `scripts/verify-package.sh` fails any package without it, so a tagged release cannot ship unlicensed. A tag that is not `vX.Y.Z[-preview.N]` is ignored by the library, so the extension tag does not disturb it.
 
@@ -81,4 +81,6 @@ Code signing and notarisation are not done ([#172](https://github.com/aurora7795
 
 ## The VS Code extension
 
-Not packaged yet. It is released from its own `vscode-eql-vX.Y.Z` tag to the Visual Studio Marketplace and Open VSX with stored tokens, independently of the NuGet versions ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)). Update this page and the table above when it lands.
+The extension in [editors/vscode-eql](../editors/vscode-eql) is built by `.github/workflows/vscode-eql.yml`. Every pull request that touches it tokenises `samples/*.eql` with `vscode-tmgrammar-test` against the stored snapshot (`npm test` in the folder; `npm run test:update` after a deliberate grammar change), packages it with `vsce` and uploads the `.vsix` as a workflow artefact.
+
+It is released from its own `vscode-eql-vX.Y.Z` tag, independently of the NuGet versions. The tag must equal `version` in `editors/vscode-eql/package.json` (the workflow checks). The publish job pushes the `.vsix` to the Visual Studio Marketplace with the `VSCE_PAT` repository secret and to Open VSX with `OVSX_PAT`; a registry whose secret is not set is skipped. One-time setup, by the repository owner: register the `ab-rdf-suite` publisher on the Marketplace and the namespace on Open VSX, create a token on each, and add them as the two secrets. Until then the extension is installed from the artefact (`code --install-extension vscode-eql-0.1.0.vsix`).
