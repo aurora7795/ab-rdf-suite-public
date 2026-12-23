@@ -12,14 +12,15 @@ namespace AbRdfSuite.Ariadne.Eql;
 /// </summary>
 internal sealed class EqlModelBuilder(string defaultNamespace)
 {
-    /// <summary>The namespace the legacy parser wrote for <c>DESCRIBE ATTRIBUTE</c> (normalised to end with a slash).</summary>
-    private const string DescribeAttributeNamespace = "http://morsedata.com/";
-
     private readonly string _defaultNamespace = defaultNamespace;
 
     public (string Namespace, string Name) TypeRef(string text) => AriadneXmlReader.Split(text.Trim(), _defaultNamespace);
 
-    public static (string Namespace, string Name) AttributeRef(string text) => AriadneXmlReader.Split(text.Trim(), DescribeAttributeNamespace);
+    /// <summary>The attribute a <c>DESCRIBE ATTRIBUTE</c> statement names: a bare name is looked up in the default namespace, or in the legacy placeholder namespace when there is none.</summary>
+    /// <param name="text">The name or IRI as written.</param>
+    /// <returns>The namespace and local name.</returns>
+    public (string Namespace, string Name) AttributeRef(string text) =>
+        AriadneXmlReader.Split(text.Trim(), _defaultNamespace.Length > 0 ? _defaultNamespace : AriadneXmlReader.LegacyDescribeNamespace);
 
     public AriadneEntityType CreateEntityType(EqlCreateEntityType statement)
     {

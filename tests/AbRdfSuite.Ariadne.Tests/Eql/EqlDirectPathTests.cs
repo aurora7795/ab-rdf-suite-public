@@ -143,6 +143,20 @@ public sealed class EqlDirectPathTests
     }
 
     [Fact]
+    public async Task Describe_attribute_finds_an_attribute_by_its_bare_name_in_the_session_namespace()
+    {
+        foreach (var translator in new IEqlTranslator[] { new EqlTranslator(), new XmlOnlyTranslator() })
+        {
+            using var store = new InMemoryStoreConnector();
+            var session = new AriadneSession(store, translator, defaultNamespace: Ns);
+            await session.ExecuteEqlAsync("CREATE ENTITY_TYPE Person (nickname STRING);");
+            var answer = await session.ExecuteEqlAsync("DESCRIBE ATTRIBUTE nickname;");
+            Assert.Contains("<AttributeName>nickname</AttributeName>", answer);
+            Assert.Contains(Ns, answer);
+        }
+    }
+
+    [Fact]
     public async Task A_syntax_error_anywhere_in_a_script_stops_it_before_any_statement_runs()
     {
         using var store = new InMemoryStoreConnector();

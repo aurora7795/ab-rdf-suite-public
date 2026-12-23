@@ -69,7 +69,7 @@ public sealed class EqlExecutor
             case EqlAlterLinkType alterLink:
                 return await _operations.AlterLinkTypeAsync(_builder.AlterLinkType(alterLink), cancellationToken).ConfigureAwait(false);
             case EqlDescribeAttributeType attribute:
-                var (attributeNamespace, attributeName) = EqlModelBuilder.AttributeRef(attribute.Name);
+                var (attributeNamespace, attributeName) = _builder.AttributeRef(attribute.Name);
                 return await _operations.DescribeAttributeAsync(attributeNamespace, attributeName, cancellationToken).ConfigureAwait(false);
             case EqlDescribeEntityType describe:
                 var (describedNamespace, describedName) = _builder.TypeRef(describe.Name);

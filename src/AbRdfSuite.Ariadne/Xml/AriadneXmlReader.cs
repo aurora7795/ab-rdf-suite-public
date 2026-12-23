@@ -55,6 +55,21 @@ internal sealed class AriadneXmlReader(string defaultNamespace)
         return RdfNames.IsAbsoluteIri(text) ? RdfNames.SplitIri(text) : (defaultNamespace, text);
     }
 
+    /// <summary>The namespace the legacy parser wrote for <c>DESCRIBE ATTRIBUTE</c>, whatever the session namespace was (normalised to end with a slash).</summary>
+    internal const string LegacyDescribeNamespace = "http://morsedata.com/";
+
+    /// <summary>
+    /// The attribute a <c>DescribeAttribute</c> element names. A bare name written by the legacy parser carries the placeholder namespace
+    /// <see cref="LegacyDescribeNamespace"/>; when the session has a default namespace the name is looked up there instead.
+    /// </summary>
+    /// <param name="element">The operation element.</param>
+    /// <returns>The namespace and local name.</returns>
+    public (string Namespace, string Name) AttributeRef(XElement element)
+    {
+        var reference = TypeRef(element, "AttributeTypeUrl", ["AttributeName"]);
+        return reference.Namespace == LegacyDescribeNamespace && _defaultNamespace.Length > 0 ? (_defaultNamespace, reference.Name) : reference;
+    }
+
     public (string Namespace, string Name) EntityTypeRef(XElement element) => TypeRef(element, "EntityTypeUrl", EntityNameElements);
 
     public (string Namespace, string Name) LinkTypeRef(XElement element) => TypeRef(element, "LinkTypeUrl", LinkNameElements);

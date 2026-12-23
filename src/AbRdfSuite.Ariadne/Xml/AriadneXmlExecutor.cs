@@ -90,7 +90,7 @@ public sealed class AriadneXmlExecutor
             case "AlterLinkType":
                 return await _operations.AlterLinkTypeAsync(_reader.ReadAlterLinkType(operation), cancellationToken).ConfigureAwait(false);
             case "DescribeAttribute":
-                var (attributeNamespace, attributeName) = _reader.TypeRef(operation, "AttributeTypeUrl", ["AttributeName"]);
+                var (attributeNamespace, attributeName) = _reader.AttributeRef(operation);
                 return await _operations.DescribeAttributeAsync(attributeNamespace, attributeName, cancellationToken).ConfigureAwait(false);
             case "DescribeEntityType":
                 var (describedNamespace, describedName) = _reader.EntityTypeRef(operation);
