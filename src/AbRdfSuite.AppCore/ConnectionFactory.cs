@@ -40,7 +40,8 @@ public sealed record ConnectionTestResult(bool Succeeded, string Message, TimeSp
 /// <summary>Opens connections for profiles, adding HTTP Basic authentication from the credential store.</summary>
 /// <param name="credentials">Where passwords are looked up.</param>
 /// <param name="handler">An optional message handler, for tests. The factory does not dispose it.</param>
-public sealed class ConnectionFactory(ICredentialStore credentials, HttpMessageHandler? handler = null)
+/// <param name="fileQueriesSeeNamedGraphs">Whether queries on a file connection also match named graphs without a <c>GRAPH</c> clause, for clients where people write their own queries.</param>
+public sealed class ConnectionFactory(ICredentialStore credentials, HttpMessageHandler? handler = null, bool fileQueriesSeeNamedGraphs = false)
 {
     /// <summary>Opens a connection. Nothing is sent until the first query.</summary>
     /// <param name="profile">The profile.</param>
@@ -51,7 +52,7 @@ public sealed class ConnectionFactory(ICredentialStore credentials, HttpMessageH
         ArgumentNullException.ThrowIfNull(profile);
         if (profile.IsFile)
         {
-            return new ConnectionSession(profile, new LocalStoreConnector(profile.FilePath), null);
+            return new ConnectionSession(profile, new LocalStoreConnector(profile.FilePath, fileQueriesSeeNamedGraphs), null);
         }
 
         var http = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);

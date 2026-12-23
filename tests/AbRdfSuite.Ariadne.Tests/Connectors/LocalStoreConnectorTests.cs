@@ -21,6 +21,17 @@ public sealed class LocalStoreConnectorTests : IDisposable
     private string FilePath => Path.Combine(_directory, "store.nq");
 
     [Fact]
+    public async Task With_a_union_default_graph_queries_see_named_graphs_and_updates_do_not()
+    {
+        using var store = new LocalStoreConnector(unionDefaultGraph: true);
+        await store.UpdateAsync("INSERT DATA { GRAPH <urn:g> { <urn:a> <urn:b> 1 } }");
+
+        Assert.Single((await store.QueryAsync("SELECT * { ?s ?p ?o }")).Rows);
+        await store.UpdateAsync("DELETE WHERE { ?s ?p ?o }");
+        Assert.Single((await store.QueryAsync("SELECT * { GRAPH ?g { ?s ?p ?o } }")).Rows);
+    }
+
+    [Fact]
     public async Task InMemoryStore_AnswersSelectAndAskAfterAnUpdate()
     {
         using var store = new LocalStoreConnector();

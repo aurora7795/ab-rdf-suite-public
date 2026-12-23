@@ -38,7 +38,7 @@ public sealed partial class MainWindow : Window
     }
 
     private MainWindow(ICredentialStore credentials, WorkspaceStore store, TabsStore tabsStore, SettingsStore settingsStore, RunHistoryStore runStore)
-        : this(new WorkbenchPool(new ConnectionFactory(credentials)), credentials, store, tabsStore, settingsStore, runStore)
+        : this(new WorkbenchPool(new ConnectionFactory(credentials, fileQueriesSeeNamedGraphs: true)), credentials, store, tabsStore, settingsStore, runStore)
     {
     }
 

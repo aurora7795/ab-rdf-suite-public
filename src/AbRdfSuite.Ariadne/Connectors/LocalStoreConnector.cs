@@ -14,6 +14,8 @@ namespace AbRdfSuite.Ariadne.Connectors;
 /// <remarks>
 /// Queries and updates are SPARQL 1.1, run by dotNetRDF's in-memory engine, so they behave as they do against a server.
 /// The whole store lives in memory; with a file, every successful update rewrites the file (written to a temporary file first, then moved over the original).
+/// A query's default graph holds only the triples outside named graphs, unless the connector is made with <c>unionDefaultGraph</c>,
+/// which suits people writing their own queries. Updates always follow the first rule.
 /// The connector is safe to share between threads: operations run one at a time. Several processes must not share one file.
 /// </remarks>
 public sealed class LocalStoreConnector : IStoreConnector, IGraphQueryConnector, IDisposable
@@ -22,12 +24,14 @@ public sealed class LocalStoreConnector : IStoreConnector, IGraphQueryConnector,
     private readonly string? path;
     private readonly TripleStore store = new();
     private readonly InMemoryDataset dataset;
+    private readonly InMemoryDataset queryDataset;
     private readonly LeviathanQueryProcessor queries;
     private readonly LeviathanUpdateProcessor updates;
 
     /// <summary>Initializes a new instance of the <see cref="LocalStoreConnector"/> class.</summary>
     /// <param name="path">The N-Quads file to load and keep up to date, or <see langword="null"/> for a store that lives only in memory. The file is created on the first update if it does not exist.</param>
-    public LocalStoreConnector(string? path = null)
+    /// <param name="unionDefaultGraph">Whether a query without a <c>GRAPH</c> clause also matches the triples in named graphs.</param>
+    public LocalStoreConnector(string? path = null, bool unionDefaultGraph = false)
     {
         this.path = path;
         if (path is not null && File.Exists(path) && new FileInfo(path).Length > 0)
@@ -36,7 +40,8 @@ public sealed class LocalStoreConnector : IStoreConnector, IGraphQueryConnector,
         }
 
         dataset = new InMemoryDataset(store, unionDefaultGraph: false);
-        queries = new LeviathanQueryProcessor(dataset);
+        queryDataset = unionDefaultGraph ? new InMemoryDataset(store, unionDefaultGraph: true) : dataset;
+        queries = new LeviathanQueryProcessor(queryDataset);
         updates = new LeviathanUpdateProcessor(dataset);
     }
 
@@ -108,6 +113,11 @@ public sealed class LocalStoreConnector : IStoreConnector, IGraphQueryConnector,
         lock (gate)
         {
             queries.Dispose();
+            if (queryDataset != dataset)
+            {
+                queryDataset.Dispose();
+            }
+
             dataset.Dispose();
             store.Dispose();
         }

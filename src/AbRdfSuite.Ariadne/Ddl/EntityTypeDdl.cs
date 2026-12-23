@@ -69,7 +69,7 @@ public sealed class EntityTypeDdl
                     DataType = attribute.DataType,
                 };
                 toCreate.Domains.Add(domain);
-                await _service.AttributeTypes.AddAsync(toCreate, cancellationToken).ConfigureAwait(false);
+                await _service.AttributeTypes.AddAsync(toCreate, domain, cancellationToken).ConfigureAwait(false);
             }
             else
             {
