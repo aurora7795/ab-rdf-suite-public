@@ -45,6 +45,9 @@ public sealed class RdfTransfer
     /// <summary>Gets or sets how many triples go into one update when the document has no blank nodes.</summary>
     public int BatchSize { get; set; } = 500;
 
+    /// <summary>Gets or sets a value indicating whether <see cref="ImportAsync"/> first checks the document against SHACL shapes generated from the entity types in the store and refuses data that does not conform. Off by default.</summary>
+    public bool ValidateAgainstSchema { get; set; }
+
     /// <summary>Guesses the syntax from a file extension.</summary>
     /// <param name="path">A file name or path.</param>
     /// <returns>The format, or <see langword="null"/> when the extension is not one of <c>.ttl</c>, <c>.nq</c>, <c>.jsonld</c> or <c>.json</c>.</returns>
@@ -75,10 +78,19 @@ public sealed class RdfTransfer
     /// <returns>The number of triples read.</returns>
     /// <exception cref="RdfParseException">The document is not valid in that syntax; nothing was sent to the store.</exception>
     /// <exception cref="NotSupportedException">The document holds a term the suite cannot store yet, such as an RDF-star quoted triple (see ADR 0012); nothing was sent to the store.</exception>
+    /// <exception cref="Shacl.ShaclValidationException">Validation is on (<see cref="ValidateAgainstSchema"/>) and the document does not conform; nothing was sent to the store.</exception>
     public async Task<int> ImportAsync(string text, RdfFormat format, Uri? graph = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
         var store = Parse(text, format);
+        if (ValidateAgainstSchema)
+        {
+            var report = await new Shacl.ShaclService(_connector).ValidateAsync(store, cancellationToken).ConfigureAwait(false);
+            if (!report.Conforms)
+            {
+                throw new Shacl.ShaclValidationException(report);
+            }
+        }
 
         // Convert every triple before the first update, so a term that cannot be stored fails the import before anything is written.
         var documents = store.Graphs
