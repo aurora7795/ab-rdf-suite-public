@@ -288,6 +288,55 @@ public sealed class SchemaEditorViewModel : ObservableObject
         }
     }
 
+    /// <summary>Words the question to ask before the selected entity type is deleted, saying what goes with it.</summary>
+    /// <returns>The question, or <see langword="null"/> (with the reason in <see cref="Status"/>) when there is nothing to delete.</returns>
+    public async Task<string?> DescribeEntityTypeDeletionAsync()
+    {
+        if (SelectedEntityType is not { } selected)
+        {
+            Status = "Select an entity type first.";
+            return null;
+        }
+
+        string? question = null;
+        var before = Status;
+        await RunAsync(before, async () =>
+        {
+            var (entities, links) = await editor.CountEntityTypeUsageAsync(selected).ConfigureAwait(true);
+            question = entities == 0
+                ? $"Delete the type {selected.Name}? It has no entities."
+                : $"Delete the type {selected.Name}? This also deletes {Count(entities, "entity", "entities")} and {Count(links, "link", "links")}. It cannot be undone.";
+            return before;
+        }).ConfigureAwait(true);
+        return question;
+    }
+
+    /// <summary>Words the question to ask before the selected link type is deleted, saying how many links go with it.</summary>
+    /// <returns>The question, or <see langword="null"/> (with the reason in <see cref="Status"/>) when there is nothing to delete.</returns>
+    public async Task<string?> DescribeLinkTypeDeletionAsync()
+    {
+        if (SelectedLinkType is not { } selected)
+        {
+            Status = "Select a link type first.";
+            return null;
+        }
+
+        string? question = null;
+        var before = Status;
+        await RunAsync(before, async () =>
+        {
+            var links = await editor.CountLinkTypeUsageAsync(selected).ConfigureAwait(true);
+            question = links == 0
+                ? $"Delete the link type {selected.Name}? It has no links."
+                : $"Delete the link type {selected.Name}? This also deletes {Count(links, "link", "links")}. It cannot be undone.";
+            return before;
+        }).ConfigureAwait(true);
+        return question;
+    }
+
+    private static string Count(int number, string one, string many) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{number} {(number == 1 ? one : many)}");
+
     /// <summary>Deletes the selected entity type.</summary>
     /// <returns>A task that completes when the store has applied the change and the lists are reloaded.</returns>
     public async Task DeleteEntityTypeAsync()

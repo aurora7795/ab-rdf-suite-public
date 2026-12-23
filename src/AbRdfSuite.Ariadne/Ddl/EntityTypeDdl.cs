@@ -131,6 +131,26 @@ public sealed class EntityTypeDdl
         ];
     }
 
+    /// <summary>Counts what <see cref="DeleteAsync"/> would remove along with an entity type.</summary>
+    /// <param name="entityNamespace">The namespace, used when <paramref name="entityTypeName"/> is not an IRI.</param>
+    /// <param name="entityTypeName">The local name or full IRI of the entity type.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The number of entities of the type and of distinct links from or to them.</returns>
+    public async Task<(int Entities, int Links)> CountUsageAsync(string entityNamespace, string entityTypeName, CancellationToken cancellationToken = default)
+    {
+        var type = SparqlTerms.Iri(DdlContext.Resolve(entityNamespace, entityTypeName));
+        var rdfType = SparqlTerms.Iri(SchemaVocabulary.RdfType);
+        var entities = await _context.SelectColumnAsync("x", $"?x {rdfType} {type} .", cancellationToken).ConfigureAwait(false);
+        var declared = DdlContext.Anywhere($"?p {rdfType} {SparqlTerms.Iri(SchemaVocabulary.OwlObjectProperty)} .", "a");
+        var link = DdlContext.Anywhere("?s ?p ?o .", "b");
+        var from = DdlContext.Anywhere($"?s {rdfType} {type} .", "c");
+        var to = DdlContext.Anywhere($"?o {rdfType} {type} .", "d");
+        var links = await _context.Connector.QueryAsync(
+            $"SELECT DISTINCT ?s ?p ?o WHERE {{ {{ {declared} }} {{ {link} }} {{ {{ {from} }} UNION {{ {to} }} }} }}",
+            cancellationToken).ConfigureAwait(false);
+        return (entities.Count, links.Rows.Count);
+    }
+
     /// <summary>Lists the identifiers of every entity of a type.</summary>
     /// <param name="entityNamespace">The namespace, used when <paramref name="entityTypeName"/> is not an IRI.</param>
     /// <param name="entityTypeName">The local name or full IRI of the entity type.</param>
