@@ -23,6 +23,22 @@ public sealed class TypesViewTests(HeadlessFixture ui)
         view.FindControl<Button>(name)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
     [Fact]
+    public Task The_forms_stop_at_a_readable_width_in_a_wide_window() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var model = new SchemaEditorViewModel(new SchemaEditor(store, "http://example.org/ont#"));
+        var view = new TypesView { DataContext = model };
+        var window = new Window { Content = view, Width = 2000, Height = 700 };
+        window.Show();
+        await WaitAsync(() => !model.IsBusy);
+        window.UpdateLayout();
+
+        var box = view.FindControl<TextBox>("EntityNameBox")!;
+        Assert.InRange(box.Bounds.Width, 100, 600);
+        Assert.True(Avalonia.VisualExtensions.TranslatePoint(box, new Avalonia.Point(0, 0), view)!.Value.X < 400);
+    });
+
+    [Fact]
     public Task A_type_is_created_edited_and_deleted_through_the_form() => ui.Run(async () =>
     {
         using var store = new InMemoryStoreConnector();

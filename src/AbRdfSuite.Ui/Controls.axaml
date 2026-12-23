@@ -177,6 +177,12 @@
     <Setter Property="Foreground" Value="{DynamicResource UiText}" />
   </Style>
 
+  <!-- The one column every form page uses: fields stop at a readable width and sit at the left instead of stretching across the window -->
+  <Style Selector=":is(Control).form-column">
+    <Setter Property="MaxWidth" Value="600" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+
   <!-- Tooltips -->
   <Style Selector="ToolTip">
     <Setter Property="CornerRadius" Value="{DynamicResource UiRadiusMd}" />

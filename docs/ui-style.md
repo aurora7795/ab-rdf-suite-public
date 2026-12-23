@@ -20,6 +20,7 @@ How to write a view so Morse and RobinSPARQL keep one look. The reasons are in [
 - **A colour.** Add it to both theme dictionaries in `Tokens.axaml` with the same key, then add its pairs to `scripts/check-contrast.py` if text will sit on it.
 - **A type colour.** Entity types get their hue from `EntityPalette` in `AbRdfSuite.AppCore` (eight curated hues, light and dark values). Do not pick colours per type in a view; call `EntityPalette.ColourFor(typeName, dark)`.
 - **A style.** Put it in `Controls.axaml` or `Panels.axaml` with a class name, not in a view.
+- **Forms.** Give the container of a form the `form-column` class: fields stop at 600 px and sit at the left.
 
 ## Checking the look
 
