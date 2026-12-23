@@ -79,9 +79,29 @@
             <TextBox x:Name="LinkNameBox" Text="{Binding LinkName}" PlaceholderText="Letters and digits" />
             <CheckBox x:Name="DirectionalBox" Content="Directional" IsChecked="{Binding LinkIsDirectional}" />
             <TextBlock Classes="field-label" Text="From types" />
-            <TextBox x:Name="LinkDomainsBox" Text="{Binding LinkDomains}" PlaceholderText="Comma separated" />
+            <DropDownButton x:Name="LinkDomainsButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding DomainSummary}">
+              <DropDownButton.Flyout>
+                <Flyout>
+                  <ItemsControl x:Name="LinkDomainsList" ItemsSource="{Binding DomainChoices}" MinWidth="200" MaxHeight="300">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="core:TypeChoice"><CheckBox Content="{Binding Display}" IsChecked="{Binding IsSelected}" /></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
             <TextBlock Classes="field-label" Text="To types" />
-            <TextBox x:Name="LinkRangesBox" Text="{Binding LinkRanges}" PlaceholderText="Comma separated" />
+            <DropDownButton x:Name="LinkRangesButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding RangeSummary}">
+              <DropDownButton.Flyout>
+                <Flyout>
+                  <ItemsControl x:Name="LinkRangesList" ItemsSource="{Binding RangeChoices}" MinWidth="200" MaxHeight="300">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="core:TypeChoice"><CheckBox Content="{Binding Display}" IsChecked="{Binding IsSelected}" /></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Button x:Name="SaveLinkButton" Classes="primary" Content="Save" IsEnabled="{Binding !IsBusy}" />
               <Button x:Name="DeleteLinkButton" Classes="ghost danger" Content="Delete type" IsEnabled="{Binding !IsBusy}" />

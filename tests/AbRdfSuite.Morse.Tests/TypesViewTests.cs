@@ -128,8 +128,9 @@ public sealed class TypesViewTests(HeadlessFixture ui)
         await model.SaveEntityTypeAsync();
 
         view.FindControl<TextBox>("LinkNameBox")!.Text = "knows";
-        view.FindControl<TextBox>("LinkDomainsBox")!.Text = "Person";
-        view.FindControl<TextBox>("LinkRangesBox")!.Text = "Person";
+        model.DomainChoices.Single(c => c.Name == "Person").IsSelected = true;
+        model.RangeChoices.Single(c => c.Name == "Person").IsSelected = true;
+        Assert.Equal("Person", view.FindControl<DropDownButton>("LinkDomainsButton")!.Content);
         Click(view, "SaveLinkButton");
         await WaitAsync(() => model.SelectedLinkType is not null);
 
