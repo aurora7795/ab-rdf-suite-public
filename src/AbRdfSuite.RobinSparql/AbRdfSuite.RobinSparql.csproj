@@ -5,6 +5,7 @@
     <Description>RobinSPARQL on Avalonia: a cross-platform SPARQL workbench (spike for #38).</Description>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <IsPackable>false</IsPackable>
+    <ApplicationIcon>..\..\assets\icons\robinsparql.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -12,6 +13,9 @@
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.AvaloniaEdit" />
     <PackageReference Include="Avalonia.Controls.DataGrid" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\assets\icons\robinsparql.png" Link="Assets\icon.png" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AbRdfSuite.RobinSparql.Tests" />

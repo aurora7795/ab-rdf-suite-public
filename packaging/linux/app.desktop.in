@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=@DISPLAY@
+Comment=@COMMENT@
+Exec=@EXEC@
+Icon=@ICON@
+Terminal=false
+Categories=Development;Utility;
+StartupWMClass=@EXE@

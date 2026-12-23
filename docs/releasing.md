@@ -67,15 +67,17 @@ If a tag was pushed by mistake before the publish job was approved, reject the a
 
 The Client builds workflow runs on the same `vX.Y.Z` tag, in parallel with the Release workflow, and needs no approval. For each of Morse and RobinSPARQL it publishes a self-contained single-file build (the .NET runtime is inside, so nothing needs installing) for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, and attaches the archives and `SHA256SUMS.txt` to the GitHub Release. Whichever workflow finishes first creates the release; the other adds its files and sets the title and notes.
 
-| Platform | Archive | Run it |
+| Platform | Archive | Install and run |
 | --- | --- | --- |
-| Windows (x64) | `AbRdfSuite-<app>-<version>-win-x64.zip` | Unzip, run `AbRdfSuite.<app>.exe`. SmartScreen warns about an unsigned app: More info, Run anyway. |
-| Linux (x64) | `AbRdfSuite-<app>-<version>-linux-x64.tar.gz` | `tar xzf` it and run `./AbRdfSuite.<app>`. |
-| macOS (Apple silicon, Intel) | `...-osx-arm64.tar.gz`, `...-osx-x64.tar.gz` | Extract and run `./AbRdfSuite.<app>`. The binary is unsigned and not notarised, so Gatekeeper blocks a downloaded copy: run `xattr -d com.apple.quarantine AbRdfSuite.<app>` once. |
+| Windows (x64) | `AbRdfSuite-<app>-<version>-win-x64.zip` | Unzip. `AbRdfSuite.<app>.exe` runs directly and carries the app icon. To add a Start menu entry, run `powershell -ExecutionPolicy Bypass -File install.ps1` (`-Uninstall` removes it). SmartScreen warns about an unsigned app: More info, Run anyway. |
+| Linux (x64) | `AbRdfSuite-<app>-<version>-linux-x64.tar.gz` | `tar xzf` it, then run `./install.sh`: it copies the app to `~/.local/share/abrdfsuite`, adds an application-menu entry with the icon and a command in `~/.local/bin`. `./install.sh --uninstall` removes it. Running `./AbRdfSuite.<app>` directly also works. |
+| macOS (Apple silicon, Intel) | `AbRdfSuite-<app>-<version>-osx-arm64.zip`, `...-osx-x64.zip` | Unzip (Safari does it for you) to get `Morse.app` or `RobinSPARQL.app`, drag it to Applications and double-click. The app is unsigned and not notarised, so Gatekeeper blocks the first launch: right-click the app, choose Open, then Open again (or System Settings, Privacy and Security, Open Anyway). From a terminal, `xattr -dr com.apple.quarantine <app>.app` does the same. |
+
+The icons are in [assets/icons](../assets/icons) and are drawn by `scripts/make-icons.py`; the templates for the `Info.plist`, the Linux launcher and the install scripts are in [packaging](../packaging). The icon is also embedded in the Windows executable and set as the window icon on every platform.
 
 A pull request that changes `clients.yml` or `scripts/package-client.sh`, and a manual run, build the archives and upload them as workflow artefacts without touching any release. Locally: `scripts/package-client.sh Morse linux-x64 0.0.0-dev dist`.
 
-Code signing, notarisation, an installer and a `.app` bundle are not done; they are tracked in separate issues.
+Code signing and notarisation are not done ([#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)); a `.dmg`, an AppImage and an MSIX are possible later additions.
 
 ## The VS Code extension
 
