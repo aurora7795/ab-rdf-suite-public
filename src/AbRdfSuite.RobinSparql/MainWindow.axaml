@@ -4,14 +4,14 @@
         xmlns:ui="using:AbRdfSuite.Ui"
         xmlns:local="using:AbRdfSuite.RobinSparql"
         x:Class="AbRdfSuite.RobinSparql.MainWindow"
-        Title="RobinSPARQL" Width="1100" Height="760">
+        Title="RobinSPARQL" Width="1100" Height="760" MinWidth="960" MinHeight="560">
   <DockPanel>
     <!-- Top bar: the product name, the connection this tab uses (click to edit it) and history. -->
     <Border x:Name="TopBar" DockPanel.Dock="Top" Height="{DynamicResource UiToolbarHeight}" Background="{DynamicResource UiBg1}"
             BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,0,0,1">
       <DockPanel Margin="12,0">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-          <TextBox x:Name="GraphBox" Width="200" PlaceholderText="Graph IRI (optional)" ToolTip.Tip="The graph for Import and Export RDF; blank uses the graphs named in the file, or every graph" />
+          <TextBox x:Name="GraphBox" Width="140" PlaceholderText="Graph IRI (optional)" ToolTip.Tip="The graph for Import and Export RDF; blank uses the graphs named in the file, or every graph" />
           <Button x:Name="ImportRdfButton" Classes="ghost" ToolTip.Tip="Load a Turtle, N-Quads or JSON-LD file into the store of this tab">
             <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconOpen}" /><TextBlock Text="Import RDF…" /></StackPanel>
           </Button>
@@ -28,7 +28,7 @@
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Ellipse Width="7" Height="7" Fill="{DynamicResource UiSuccess}" VerticalAlignment="Center" />
               <TextBlock x:Name="ChipName" FontWeight="SemiBold" />
-              <TextBlock x:Name="ChipDetail" Foreground="{DynamicResource UiText2}" />
+              <TextBlock x:Name="ChipDetail" Foreground="{DynamicResource UiText2}" MaxWidth="150" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="Edit" Foreground="{DynamicResource UiAccent}" />
             </StackPanel>
           </ToggleButton>

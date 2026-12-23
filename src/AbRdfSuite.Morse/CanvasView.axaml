@@ -57,7 +57,7 @@
       <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
         <TextBlock Classes="field-label" Text="Colour" />
         <WrapPanel x:Name="ColourRow" />
-        <Button x:Name="ResetColourButton" Classes="ghost" Content="Use the default colour" HorizontalAlignment="Stretch" />
+        <Button x:Name="ResetColourButton" Classes="ghost" Content="Default colour" ToolTip.Tip="Use the default colour for this type" HorizontalAlignment="Stretch" />
         <Button x:Name="SetImageButton" Content="Set image…" HorizontalAlignment="Stretch" />
         <Button x:Name="ClearImageButton" Content="Remove image" HorizontalAlignment="Stretch" />
       </StackPanel>
