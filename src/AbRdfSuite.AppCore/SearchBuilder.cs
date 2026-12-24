@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using AbRdfSuite.Ariadne.Connectors;
 using AbRdfSuite.Ariadne.Exceptions;
 using AbRdfSuite.Ariadne.Model;
@@ -233,7 +234,7 @@ public sealed record NetworkItem(int Number, string Summary, NetworkSearchResult
 /// State of the search builder: entities and links entered in a form, the query they make, the EQL that says the same,
 /// and the networks found, drawn through <see cref="GraphExplorer"/>.
 /// </summary>
-public sealed class SearchBuilderViewModel : ObservableObject
+public sealed partial class SearchBuilderViewModel : ObservableObject
 {
     private const string Letters = "abcdefghijklmnopqrstuvwxyz";
 
@@ -616,8 +617,7 @@ public sealed class SearchBuilderViewModel : ObservableObject
                     return null;
                 }
 
-                var literal = decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out _) && !value.StartsWith('+') ? value : "'" + value + "'";
-                filters.Add($"{entity.Alias}.{condition.Attribute.Trim()} {condition.EqlOperator} {literal}");
+                filters.Add($"{entity.Alias}.{condition.Attribute.Trim()} {condition.EqlOperator} {EqlLiteral(value)}");
             }
         }
 
@@ -661,8 +661,12 @@ public sealed class SearchBuilderViewModel : ObservableObject
         return $"SELECT * FROM {entity.EntityType.Trim()}" + (filters.Count == 0 ? string.Empty : " WHERE " + string.Join(", ", filters)) + ";";
     }
 
+    /// <summary>Writes a value as EQL: unquoted only when it is a plain number the EQL lexer reads as one (a comma would end the filter), quoted otherwise.</summary>
     private static string EqlLiteral(string value) =>
-        decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out _) && !value.StartsWith('+') ? value : "'" + value + "'";
+        PlainNumber().IsMatch(value) ? value : "'" + value + "'";
+
+    [GeneratedRegex(@"^-?[0-9]+(\.[0-9]+)?$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex PlainNumber();
 
     /// <summary>Puts the entities of chosen table rows on the canvas.</summary>
     /// <param name="rows">Rows of <see cref="Table"/>.</param>
