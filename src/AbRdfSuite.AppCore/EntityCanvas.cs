@@ -869,6 +869,12 @@ public sealed class EntityCanvasViewModel : ObservableObject
             Status = "Error: " + ex.Message;
             return false;
         }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation; say so instead of letting it escape an event handler.
+            Status = "Error: the store did not answer in time.";
+            return false;
+        }
         finally
         {
             IsBusy = false;

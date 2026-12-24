@@ -293,7 +293,7 @@ public sealed partial class CanvasView : UserControl
         model!.SelectedType = type;
         var data = new DataTransfer();
         data.Add(DataTransferItem.Create(TypeFormat, type.Name));
-        await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+        await GuardedAsync(() => DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy));
     }
 
     private static void OnDragOver(object? sender, DragEventArgs e) =>
@@ -304,7 +304,22 @@ public sealed partial class CanvasView : UserControl
         if (e.DataTransfer.TryGetValue(TypeFormat) is { } name)
         {
             var at = e.GetPosition(Surface);
-            await DropTypeAsync(name, Math.Max(40, at.X), Math.Max(30, at.Y));
+            await GuardedAsync(() => DropTypeAsync(name, Math.Max(40, at.X), Math.Max(30, at.Y)));
+        }
+    }
+
+    /// <summary>Runs work started from an <c>async void</c> event handler so that a failure is shown in the status line instead of ending the app.</summary>
+    /// <param name="work">The work.</param>
+    /// <returns>A task that completes when the work has finished or failed.</returns>
+    private async Task GuardedAsync(Func<Task> work)
+    {
+        try
+        {
+            await work();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            model?.Tell("Error: " + ex.Message);
         }
     }
 
@@ -1018,7 +1033,7 @@ public sealed partial class CanvasView : UserControl
         var target = model.Nodes.FirstOrDefault(n => n != from && Math.Abs(position.X - n.X) <= WidthOf(n) / 2 && Math.Abs(position.Y - n.Y) <= NodeHeight / 2);
         if (target is not null)
         {
-            await LinkWithDialogAsync(from, target);
+            await GuardedAsync(() => LinkWithDialogAsync(from, target));
         }
     }
 
