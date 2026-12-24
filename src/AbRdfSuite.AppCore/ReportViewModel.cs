@@ -236,9 +236,5 @@ public sealed class ReportViewModel : ObservableObject
         }
     }
 
-    private static (string Namespace, string Uid) Split(string iri)
-    {
-        var cut = iri.LastIndexOfAny(['/', '#']) + 1;
-        return (iri[..cut], iri[cut..]);
-    }
+    private static (string Namespace, string Uid) Split(string iri) => EntityIris.Split(iri);
 }
