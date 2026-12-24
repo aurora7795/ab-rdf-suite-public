@@ -177,7 +177,9 @@ public static partial class QueryGuard
     [GeneratedRegex(@"\bSERVICE\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex ServicePattern();
 
-    [GeneratedRegex("\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|#[^\\n]*", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    // An IRI reference comes first so that a '#' inside <http://example.org/ns#a> is not taken for the start of a comment,
+    // which would hide the rest of the line (including SERVICE) from the checks.
+    [GeneratedRegex("<[^<>\"{}|^`\\\\\\x00-\\x20]*>|\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|#[^\\n]*", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex LiteralPattern();
 
     private static Regex Update => UpdatePattern();
