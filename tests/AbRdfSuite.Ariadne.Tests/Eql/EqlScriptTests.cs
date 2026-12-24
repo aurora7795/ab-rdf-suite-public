@@ -100,6 +100,18 @@ public sealed class EqlScriptTests
         """;
 
     [Fact]
+    public async Task Create_link_type_stores_directional_as_not_symmetric_and_non_directional_as_symmetric()
+    {
+        using var store = new InMemoryStoreConnector();
+        var session = new AriadneSession(store, new EqlTranslator(), defaultNamespace: Ns);
+        await session.ExecuteEqlAsync("CREATE ENTITY_TYPE P (n STRING); CREATE DIRECTIONAL_LINK_TYPE owns LINKFROM P, LINKTO P; CREATE NON_DIRECTIONAL_LINK_TYPE knows LINKFROM P, LINKTO P;");
+        var ddl = new AbRdfSuite.Ariadne.Ddl.DdlService(store);
+
+        Assert.False(await ddl.LinkTypes.IsUniDirectionalAsync(Ns, "owns"));
+        Assert.True(await ddl.LinkTypes.IsUniDirectionalAsync(Ns, "knows"));
+    }
+
+    [Fact]
     public async Task A_rich_script_answers_and_sends_what_the_golden_file_records()
     {
         var statements = EqlStatements.Split(RichScript);
