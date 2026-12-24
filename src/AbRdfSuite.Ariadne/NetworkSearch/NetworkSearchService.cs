@@ -15,6 +15,12 @@ namespace AbRdfSuite.Ariadne.NetworkSearch;
 /// <remarks>See ADR 0004 for the decisions and the differences from the legacy engine.</remarks>
 public sealed class NetworkSearchService
 {
+    /// <summary>The most hops one elastic link may span.</summary>
+    internal const int MaximumElasticHops = 10;
+
+    /// <summary>The most queries one search may plan: one per combination of hop counts of its elastic links.</summary>
+    internal const int MaximumPlans = 1000;
+
     private readonly IStoreConnector _connector;
     private readonly DdlService _schema;
 
@@ -86,6 +92,21 @@ public sealed class NetworkSearchService
             if (!aliases.Contains(link.ToAlias))
             {
                 throw new AriadneGeneralException($"{(link.IsElastic ? "Elastic" : "Fixed")} Link To ID '{link.ToAlias}' doesn't exist - bad data");
+            }
+        }
+
+        long combinations = 1;
+        foreach (var link in query.Links.Where(l => l.IsElastic))
+        {
+            if (link.MaximumHops > MaximumElasticHops)
+            {
+                throw new AriadneGeneralException($"An elastic link may span at most {MaximumElasticHops} hops, not {link.MaximumHops}.");
+            }
+
+            combinations *= Math.Max(1, link.MaximumHops);
+            if (combinations > MaximumPlans)
+            {
+                throw new AriadneGeneralException($"The elastic links of this search would need more than {MaximumPlans} queries; lower their hop counts.");
             }
         }
 

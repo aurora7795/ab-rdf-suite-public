@@ -109,7 +109,9 @@ internal static class NetworkSearchXml
         ToAlias = to ?? string.Empty,
         IsElastic = true,
         NonDirectional = true,
-        MaximumHops = int.Parse(maxHops ?? "1", CultureInfo.InvariantCulture),
+        MaximumHops = int.TryParse(maxHops ?? "1", NumberStyles.None, CultureInfo.InvariantCulture, out var hops)
+            ? hops
+            : throw new AriadneGeneralException($"'{maxHops}' is not a valid number of hops."),
     };
 
     public static XElement Write(IEnumerable<NetworkSearchResult> results)

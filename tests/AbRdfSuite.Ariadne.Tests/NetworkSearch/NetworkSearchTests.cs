@@ -113,6 +113,42 @@ public sealed class NetworkSearchTests : IAsyncLifetime, IDisposable
         Assert.Contains(results, r => r.Links[0].Description == "knows");
     }
 
+    [Theory]
+    [InlineData(11)]
+    [InlineData(100000)]
+    public async Task Elastic_links_beyond_the_hop_limit_are_refused_before_planning(int hops)
+    {
+        var link = new NetworkSearchLink { FromAlias = "a", ToAlias = "c", IsElastic = true, NonDirectional = true, MaximumHops = hops };
+
+        var error = await Assert.ThrowsAsync<AriadneGeneralException>(() => _service.BuildQueriesAsync(Query([Entity("a", "*"), Entity("c", "*")], link)));
+
+        Assert.Contains("at most 10 hops", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Elastic_links_that_multiply_into_too_many_queries_are_refused()
+    {
+        NetworkSearchLink Link() => new() { FromAlias = "a", ToAlias = "c", IsElastic = true, NonDirectional = true, MaximumHops = 10 };
+
+        var error = await Assert.ThrowsAsync<AriadneGeneralException>(() => _service.BuildQueriesAsync(Query([Entity("a", "*"), Entity("c", "*")], Link(), Link(), Link(), Link())));
+
+        Assert.Contains("more than 1000 queries", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_longest_allowed_elastic_link_still_plans()
+    {
+        var link = new NetworkSearchLink { FromAlias = "a", ToAlias = "c", IsElastic = true, NonDirectional = true, MaximumHops = 10 };
+
+        Assert.Equal(10, (await _service.BuildQueriesAsync(Query([Entity("a", "*"), Entity("c", "*")], link))).Count);
+    }
+
+    [Fact]
+    public void A_hop_count_that_is_not_a_number_is_an_ariadne_error()
+    {
+        Assert.Throws<AriadneGeneralException>(() => AbRdfSuite.Ariadne.Xml.NetworkSearchXml.ElasticLink("a", "c", "99999999999"));
+    }
+
     [Fact]
     public async Task Elastic_link_finds_paths_of_each_length_up_to_the_maximum()
     {
