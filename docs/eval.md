@@ -27,13 +27,27 @@ dotnet run --project eval/AbRdfSuite.Eval -- --writer command --command "ollama 
 
 `--command` is run through the shell. The prompt arrives on standard input and the reply is read from standard output, so anything with a command line works: `ollama run <model>`, `claude -p`, or a script that calls an API. The first fenced code block of the reply is taken as the query, or the whole reply when there is none. `--track eql|sparql|both`, `--limit n` and `--data <file>` narrow a run.
 
-`--out` writes `<date>-<model>.md` (the table), `.json` (every question's query, outcome and reason, plus the model label, command, date, data file and a SHA-256 of the prompts of each track) and `.prompts.md` (every prompt, in full). Publish the prompts with the results.
+`--out` writes `<date>-<model>.md` (the table), `.json` (every question's query, outcome and reason, plus the model label, command, date, data file and a SHA-256 of the prompts of each track) and `.prompts.txt` (the prompt of each track in full, then each question). Publish the prompts with the results.
 
 ## Results
 
 Results are published in [eval-results](eval-results/), with the model, the date and the prompt hash. They are single runs at the model's default settings, not averages.
 
-RESULTS_PLACEHOLDER
+### gemma4:e4b, 24 December 2026
+
+A small local model (gemma4:e4b, run with `ollama run`, 9.5 GB), one attempt per question, no retries. Files: [table](eval-results/20261224-gemma4e4b.md), [every query and outcome](eval-results/20261224-gemma4e4b.json), [prompts](eval-results/20261224-gemma4e4b.prompts.txt).
+
+| Track | Correct | filter | network | projection |
+| --- | ---: | ---: | ---: | ---: |
+| EQL with the MCP prompt | 49 of 58 (84.5%) | 35/42 | 8/10 | 6/6 |
+| Raw SPARQL | 0 of 58 | 0/42 | 0/10 | 0/6 |
+
+What went wrong:
+
+- **EQL.** Seven queries ran and returned different rows, mostly a guessed value (`'Analysts'` for the role Analyst, a status or sector that is not in the data). Two network searches had a syntax error (aliases after `FROM`).
+- **SPARQL.** 27 queries were refused (17 with syntax errors such as an IRI without angle brackets, 10 by the store, for example an undeclared `rdf:` prefix). The other 31 ran and returned nothing: the data is in a named graph, the prompt says so and shows `GRAPH ?g { ... }`, and the model wrote `GRAPH` in only 4 of 58 queries, none of which parsed.
+
+This is one small model on one dataset, so it says little about larger models, and the SPARQL prompt is ours (a prompt that spells out the pattern could do better). What it does show is that the harness separates the cases, and that EQL's schema-aware prompt and its small grammar did far better for this model than free-form SPARQL. Results from other models are welcome: see Running it.
 
 ## Limits
 

@@ -15,7 +15,7 @@ if (arguments.ContainsKey("help"))
           --track eql|sparql|both      which language to test (default: both)
           --limit <n>                  only the first n questions
           --data <file>                the demo data (default: samples/demo.nq found above the current folder)
-          --out <folder>               write the report (.md and .json) and the prompts there
+          --out <folder>               write the report (.md and .json) and the prompts (.prompts.txt) there
           --write-expected             print questions.json with the expected answers filled in from the reference EQL, and exit
         """);
     return 0;
@@ -93,7 +93,10 @@ foreach (var track in tracks)
     }
 
     promptHashes[track.ToString()] = RunReport.Hash(texts);
-    promptLog.AddRange(texts.Select((t, i) => $"### {track} {questions[i].Id}\n\n{t}\n"));
+    // The prompts of a track differ only in the question at the end, so the first is written in full and the others by their question.
+    promptLog.AddRange(texts.Select((t, i) => i == 0
+        ? $"=== {track}: prompt for {questions[i].Id}, in full ===\n\n{t}\n"
+        : $"=== {track}: {questions[i].Id}: the same prompt with this question ===\n\n{questions[i].Text}\n"));
 }
 
 var report = new RunReport(writer.Name, arguments.GetValueOrDefault("command"), started, "samples/demo.nq", promptHashes, attempts);
@@ -104,8 +107,8 @@ if (arguments.TryGetValue("out", out var folder) && folder.Length > 0)
     var stem = $"{started:yyyyMMdd-HHmm}-{string.Concat(writer.Name.Where(char.IsLetterOrDigit))}";
     await File.WriteAllTextAsync(Path.Combine(folder, stem + ".md"), report.ToMarkdown());
     await File.WriteAllTextAsync(Path.Combine(folder, stem + ".json"), report.ToJson());
-    await File.WriteAllTextAsync(Path.Combine(folder, stem + ".prompts.md"), string.Join("\n", promptLog));
-    Console.Error.WriteLine($"Wrote {Path.Combine(folder, stem)}.md, .json and .prompts.md");
+    await File.WriteAllTextAsync(Path.Combine(folder, stem + ".prompts.txt"), string.Join("\n", promptLog));
+    Console.Error.WriteLine($"Wrote {Path.Combine(folder, stem)}.md, .json and .prompts.txt");
 }
 
 return 0;

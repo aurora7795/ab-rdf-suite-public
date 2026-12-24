@@ -1,0 +1,940 @@
+{
+  "writer": "gemma4:e4b",
+  "command": "ollama run gemma4:e4b --hidethinking",
+  "date": "2026-12-24T00:49:46.13827+00:00",
+  "dataset": "samples/demo.nq",
+  "promptSha256": {
+    "Eql": "d0a0b5911d123fcb6b3ebcd37c9dcbeb112e4e8e823d361473cd7abe3861548f",
+    "Sparql": "6ccc419a6aa2d8fb9f59ec6700a6558446e9e4d67adc45e1886bce5630542529"
+  },
+  "attempts": [
+    {
+      "questionId": "q01",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Engineer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q02",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Designer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q03",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Analyst\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q04",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Manager\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q05",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Director\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q06",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q07",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q08",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 50;",
+      "detail": ""
+    },
+    {
+      "questionId": "q09",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003C 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q10",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003C 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q11",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age BETWEEN 30 AND 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q12",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age BETWEEN 40 AND 50;",
+      "detail": ""
+    },
+    {
+      "questionId": "q13",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE role IN (\u0027Director\u0027, \u0027Manager\u0027);",
+      "detail": ""
+    },
+    {
+      "questionId": "q14",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT name, role FROM Person WHERE role IN (\u0027Analysts\u0027, \u0027Designers\u0027);",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q15",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE role NOT = \u0027Engineer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q16",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE role = \u0027Engineer\u0027, age \u003E 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q17",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE role = \u0027Engineer\u0027, age \u003C 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q18",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE age \u003E 35, role NOT = \u0027Engineer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q19",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT role FROM Person WHERE name = \u0027Mary Shaw\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q20",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT age FROM Person WHERE name = \u0027Alan Reed\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q21",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE age BETWEEN 25 AND 35;",
+      "detail": ""
+    },
+    {
+      "questionId": "q22",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT * FROM Company WHERE sector = \u0027Energy\u0027;",
+      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q23",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company WHERE sector = \u0027Manufacturing\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q24",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company WHERE sector = \u0027Software\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q25",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded \u003E 2000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q26",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded \u003C 2010;",
+      "detail": ""
+    },
+    {
+      "questionId": "q27",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded BETWEEN 2000 AND 2012;",
+      "detail": ""
+    },
+    {
+      "questionId": "q28",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT founded FROM Company WHERE name = \u0027Nova Energy\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q29",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, sector FROM Company WHERE sector NOT = \u0027Software\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q30",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT name, founded FROM Company WHERE sector = \u0027Software\u0027, founded \u003E 2010;",
+      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q31",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT * FROM Project WHERE status = \u0027Active\u0027;",
+      "detail": "2 row(s) returned, 2 expected; 2 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q32",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT * FROM Project WHERE status = \u0027Planning\u0027;",
+      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q33",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget \u003E 200000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q34",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget \u003C 200000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q35",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget BETWEEN 100000 AND 300000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q36",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT name, budget, status FROM Project WHERE status = \u0027Active\u0027, budget \u003E 200000;",
+      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q37",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT name, budget FROM Project WHERE name = \u0027Robot arm\u0027;",
+      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q38",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027United Kingdom\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q39",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027Germany\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q40",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027Portugal\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q41",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, country FROM City WHERE country NOT = \u0027Germany\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q42",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT country FROM City WHERE name = \u0027Lisbon\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q43",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person;",
+      "detail": ""
+    },
+    {
+      "questionId": "q44",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company;",
+      "detail": ""
+    },
+    {
+      "questionId": "q45",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Project;",
+      "detail": ""
+    },
+    {
+      "questionId": "q46",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City;",
+      "detail": ""
+    },
+    {
+      "questionId": "q47",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age, role FROM Person;",
+      "detail": ""
+    },
+    {
+      "questionId": "q48",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, sector, founded FROM Company;",
+      "detail": ""
+    },
+    {
+      "questionId": "q49",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE * LINKFROM NON_DIRECTIONAL_LINK p TO c = worksFor;",
+      "detail": ""
+    },
+    {
+      "questionId": "q50",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Project j WHERE * LINKFROM NON_DIRECTIONAL_LINK p TO j = manages;",
+      "detail": ""
+    },
+    {
+      "questionId": "q51",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Person q WHERE * LINKFROM NON_DIRECTIONAL_LINK p TO q = knows;",
+      "detail": ""
+    },
+    {
+      "questionId": "q52",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company c, City t WHERE * LINKFROM DIRECTIONAL_LINK c TO t = locatedIn;",
+      "detail": ""
+    },
+    {
+      "questionId": "q53",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company C, Project P WHERE * LINKFROM DIRECTIONAL_LINK C TO P = funds;",
+      "detail": ""
+    },
+    {
+      "questionId": "q54",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE p.role = \u0027Engineer\u0027 LINKFROM NON_DIRECTIONAL_LINK p TO c = worksFor;",
+      "detail": ""
+    },
+    {
+      "questionId": "q55",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksFor AND c.name = \u0027Nova Energy\u0027;",
+      "detail": "syntax: Syntax error, unexpected ID, expecting ; at \u0027c\u0027, line 1, column 125"
+    },
+    {
+      "questionId": "q56",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Project j WHERE p.age \u003E 40 LINKFROM DIRECTIONAL_LINK p TO j = manages;",
+      "detail": ""
+    },
+    {
+      "questionId": "q57",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company c, Project p WHERE p.status = \u0027Active\u0027 LINKFROM DIRECTIONAL_LINK c TO p = funds;",
+      "detail": ""
+    },
+    {
+      "questionId": "q58",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company c, Project p, City t WHERE * LINKFROM c TO p = funds AND LINKFROM c TO t = locatedIn;",
+      "detail": "syntax: Syntax error, unexpected ID, expecting DIRECTIONAL_LINK or NON_DIRECTIONAL_LINK or ELASTIC_LINK at \u0027c\u0027, line 1, column 95"
+    },
+    {
+      "questionId": "q01",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name\nWHERE {\n    ?person rdf:type http://example.org/demo#Person .\n    ?person http://example.org/demo#role \u0022Engineer\u0022 .\n    ?person http://example.org/demo#name ?name .\n}",
+      "detail": "syntax: [Line 3 Column 40] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q02",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name\nWHERE {\n  ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#role\u003E \u0022Designer\u0022 .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q03",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "GRAPH \u003Chttp://example.org/\u003E {\n  SELECT ?name\n  WHERE {\n    ?person a \u003Chttp://example.org/demo#Person\u003E .\n    ?person \u003Chttp://example.org/demo#role\u003E \u0022Analyst\u0022 .\n    ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": "syntax: [Line 1 Column 6] Unexpected String \u0027GRAPH\u0027 encountered while trying to parse the Query Prologue, expected a Base Declaration, Prefix Declaration or a Query/Update Keyword"
+    },
+    {
+      "questionId": "q04",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "PREFIX rdf:type \u003Chttp://www.w3.org/1999/02/22-rdf-rdfxml#\u003E\nPREFIX d: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name\nWHERE {\n  ?person rdf:type d:Person .\n  ?person d:role \u0022Manager\u0022 .\n  ?person d:name ?name .\n}",
+      "detail": "syntax: Didn\u0027t find expected : Character while attempting to parse Prefix at content:\nrdf:type\nPrefixes must end in a Colon Character"
+    },
+    {
+      "questionId": "q05",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name\nWHERE {\n  ?person a demo:Person .\n  ?person demo:role \u0022Director\u0022 .\n  ?person demo:name ?name .\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q06",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?age\nWHERE {\n  ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  FILTER (?age \u003E 30)\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q07",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?age\nWHERE {\n  ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  FILTER (?age \u003E 40)\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q08",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?age\nWHERE {\n  ?person rdf:type http://example.org/demo#Person .\n  ?person http://example.org/demo#age ?age .\n  ?person http://example.org/demo#name ?name .\n  FILTER (?age \u003E 50)\n}",
+      "detail": "syntax: [Line 3 Column 38] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q09",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/rdf-type#\u003E\nPREFIX ex: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name ?age\nWHERE {\n  ?person rdf:type ex:Person .\n  ?person ex:age ?age .\n  ?person ex:name ?name .\n  FILTER (?age \u003C 30)\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q10",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\n\nSELECT ?name ?age\nWHERE {\n  ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n\n  FILTER (?age \u003C 40)\n}",
+      "detail": "0 row(s) returned, 3 expected; 0 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q11",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX rdfs: \u003Chttp://www.w3.org/2000/01/rdf-schema#\u003E\nPREFIX d: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name ?age\nWHERE {\n  ?person a d:Person .\n  ?person d:age ?age .\n  ?person d:name ?name .\n  FILTER (?age \u003E= 30 \u0026\u0026 ?age \u003C= 40)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q12",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?age\nWHERE {\n  ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  FILTER (?age \u003E= 40 \u0026\u0026 ?age \u003C= 50)\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q13",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name ?role\nWHERE {\n  ?person rdf:type demo:Person .\n  ?person manages ?project .\n  ?person demo:name ?name .\n  ?person demo:role ?role .\n}",
+      "detail": "syntax: [Line 7 Column 18] The value \u0027manages\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q14",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  ?person rdf:type http://example.org/demo#Person .\n  ?person http://example.org/demo#name ?name .\n  ?person http://example.org/demo#role ?role .\n  FILTER (?role = \u0022analyst\u0022 || ?role = \u0022designer\u0022)\n}",
+      "detail": "syntax: [Line 3 Column 38] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q15",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  ?p a http://example.org/demo#Person .\n  ?p http://example.org/demo#name ?name .\n  ?p http://example.org/demo#role ?role .\n  FILTER (?role != \u0022engineer\u0022)\n}",
+      "detail": "syntax: [Line 3 Column 26] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q16",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX ex: \u003Chttp://example.org/demo#\u003E\nSELECT ?name ?age\nWHERE {\n  ?person rdf:type ex:Person .\n  ?person ex:name ?name .\n  ?person ex:age ?age .\n  ?person ex:role ?role .\n  FILTER (?role = \u0022engineer\u0022 \u0026\u0026 ?age \u003E 30)\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q17",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name ?age\nWHERE {\n    ?p rdf:type demo:Person .\n    ?p demo:role \u0022engineer\u0022 .\n    ?p demo:name ?name .\n    ?p demo:age ?age .\n    FILTER (?age \u003C 30)\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q18",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?p rdf:type \u003Chttp://example.org/demo#Person\u003E .\n    ?p \u003Chttp://example.org/demo#age\u003E ?age .\n    ?p \u003Chttp://example.org/demo#name\u003E ?name .\n    ?p \u003Chttp://example.org/demo#role\u003E ?role .\n    FILTER (?age \u003E 35)\n    FILTER (?role != \u0022engineer\u0022)\n  }\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q19",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?role\nWHERE {\n  ?person rdf:type demo:Person .\n  ?person demo:name \u0022Mary Shaw\u0022 .\n  ?person demo:role ?role .\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q20",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?age\nWHERE {\n  ?person a http://example.org/demo#Person ;\n    http://example.org/demo#name \u0022Alan Reed\u0022 ;\n    http://example.org/demo#age ?age .\n}",
+      "detail": "syntax: [Line 3 Column 31] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q21",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  ?person a \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  FILTER (?age \u003E= 25 \u0026\u0026 ?age \u003C= 35) .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  ?person \u003Chttp://example.org/demo#role\u003E ?role .\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q22",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?company\nWHERE {\n  ?company rdf:type http://example.org/demo#Company .\n  ?company http://example.org/demo#sector \u0022Energy\u0022 .\n}",
+      "detail": "syntax: [Line 3 Column 39] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q23",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX rdfs: \u003Chttp://www.w3.org/2000/01/rdf-schema#\u003E\n\nSELECT ?company\nWHERE {\n  ?company a \u003Chttp://example.org/demo#Company\u003E .\n  ?company \u003Chttp://example.org/demo#sector\u003E \u0022Manufacturing\u0022 .\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q24",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?company\nWHERE {\n  ?company rdf:type demo:Company .\n  ?company demo:sector \u0022Software\u0022 .\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q25",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?companyName ?founded\nWHERE {\n  ?company rdf:type \u003Chttp://example.org/demo#Company\u003E .\n  ?company \u003Chttp://example.org/demo#name\u003E ?companyName .\n  ?company \u003Chttp://example.org/demo#founded\u003E ?founded .\n  FILTER (?founded \u003E 2000)\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q26",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX : \u003Chttp://example.org/demo#\u003E\n\nSELECT ?companyName ?year\nWHERE {\n  ?company a :Company .\n  ?company :name ?companyName .\n  ?company :founded ?year .\n  FILTER (?year \u003C 2010)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q27",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX rdfs: \u003Chttp://www.w3.org/2000/01/rdf-schema#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name ?founded\nWHERE {\n  ?company a demo:Company .\n  ?company demo:name ?name .\n  ?company demo:founded ?founded .\n  FILTER (?founded \u003E= 2000 \u0026\u0026 ?founded \u003C= 2012)\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q28",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "GRAPH \u003Chttp://example.org/\u003E {\n  ?company a \u003Chttp://example.org/demo#Company\u003E ;\n    \u003Chttp://example.org/demo#name\u003E \u0022Nova Energy\u0022 ;\n    \u003Chttp://example.org/demo#founded\u003E ?foundedValue .\n  SELECT ?foundedValue\n}",
+      "detail": "syntax: [Line 1 Column 6] Unexpected String \u0027GRAPH\u0027 encountered while trying to parse the Query Prologue, expected a Base Declaration, Prefix Declaration or a Query/Update Keyword"
+    },
+    {
+      "questionId": "q29",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nSELECT ?companyName ?sector\nWHERE {\n    ?company a \u003Chttp://example.org/demo#Company\u003E ;\n        \u003Chttp://example.org/demo#name\u003E ?companyName ;\n        \u003Chttp://example.org/demo#sector\u003E ?sector .\n    FILTER (?sector != \u0022Software\u0022)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q30",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?company\nWHERE {\n  ?company a \u003Chttp://example.org/demo#Company\u003E .\n  ?company \u003Chttp://example.org/demo#founded\u003E ?founded .\n  ?company \u003Chttp://example.org/demo#sector\u003E ?sector .\n  FILTER (?founded \u003E 2010)\n  FILTER (?sector = \u0022Software\u0022)\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q31",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?project\nWHERE {\n  ?project a \u003Chttp://example.org/demo#Project\u003E .\n  ?project \u003Chttp://example.org/demo#status\u003E \u0022Active\u0022 .\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q32",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?project\nWHERE {\n  ?project rdf:type \u003Chttp://example.org/demo#Project\u003E .\n  ?project \u003Chttp://example.org/demo#status\u003E ?status .\n  FILTER (?status = \u0022Planning\u0022)\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q33",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX ex: \u003Chttp://example.org/demo#\u003E\nSELECT ?name ?budget\nWHERE {\n  ?project a ex:Project .\n  ?project ex:name ?name .\n  ?project ex:budget ?budget .\n  FILTER (?budget \u003E 200000)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q34",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\nSELECT ?projectLabel ?budget\nWHERE {\n  ?project rdf:type demo:Project .\n  ?project demo:name ?projectLabel .\n  ?project demo:budget ?budget .\n  FILTER (?budget \u003C 200000)\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q35",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name ?budget\nWHERE {\n  ?project a demo:Project .\n  ?project demo:name ?name .\n  ?project demo:budget ?budget .\n  FILTER (?budget \u003E= 100000 \u0026\u0026 ?budget \u003C= 300000)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q36",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?project\nWHERE {\n    ?project rdf:type http://example.org/demo#Project .\n    ?project http://example.org/demo#status \u0022active\u0022 .\n    ?project http://example.org/demo#budget ?budget .\n    FILTER (?budget \u003E 200000)\n}",
+      "detail": "syntax: [Line 3 Column 41] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q37",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "GRAPH \u003Chttp://example.org/\u003E {\n  ?project a \u003Chttp://example.org/demo#Project\u003E ;\n    \u003Chttp://example.org/demo#name\u003E \u0022Robot arm\u0022 ;\n    \u003Chttp://example.org/demo#budget\u003E ?budget .\n  SELECT ?budget\n}",
+      "detail": "syntax: [Line 1 Column 6] Unexpected String \u0027GRAPH\u0027 encountered while trying to parse the Query Prologue, expected a Base Declaration, Prefix Declaration or a Query/Update Keyword"
+    },
+    {
+      "questionId": "q38",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "PREFIX a: \u003Chttp://example.org/demo#\u003E\nSELECT ?city\nWHERE {\n  ?city a:City .\n  ?city a:country \u0022United Kingdom\u0022 .\n}",
+      "detail": "syntax: [DotToken at Line 4 Column 16 to Line 4 Column 17] Encountered a DOT Token to terminate a Triple Pattern but there are not enough Tokens to form a valid Triple Pattern"
+    },
+    {
+      "questionId": "q39",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX : \u003Chttp://example.org/demo#\u003E\n\nSELECT ?cityName\nWHERE {\n  ?city a :City ;\n    :country \u0022Germany\u0022 ;\n    :name ?cityName .\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q40",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?cityLabel\nWHERE {\n  ?city a http://example.org/demo#City ;\n  http://example.org/demo#country \u0022Portugal\u0022 ;\n  http://example.org/demo#name ?cityLabel .\n}",
+      "detail": "syntax: [Line 3 Column 29] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q41",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?cityName ?country\nWHERE {\n  ?city a \u003Chttp://example.org/demo#City\u003E .\n  ?city \u003Chttp://example.org/demo#name\u003E ?cityName .\n  ?city \u003Chttp://example.org/demo#country\u003E ?country .\n  FILTER (?country != \u0022Germany\u0022)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q42",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?country\nWHERE {\n  ?city a \u003Chttp://example.org/demo#City\u003E .\n  ?city \u003Chttp://example.org/demo#name\u003E \u0022Lisbon\u0022 .\n  ?city \u003Chttp://example.org/demo#country\u003E ?country .\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q43",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?name\nWHERE {\n  ?person rdf:type demo:Person .\n  ?person demo:name ?name .\n}",
+      "detail": "0 row(s) returned, 6 expected; 0 unexpected, 6 missing."
+    },
+    {
+      "questionId": "q44",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name\nWHERE {\n  ?company a \u003Chttp://example.org/demo#Company\u003E .\n  ?company \u003Chttp://example.org/demo#name\u003E ?name .\n}",
+      "detail": "0 row(s) returned, 3 expected; 0 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q45",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?project_name WHERE {\n  ?project rdf:type \u003Chttp://example.org/demo#Project\u003E .\n  ?project \u003Chttp://example.org/demo#name\u003E ?project_name .\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q46",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?cityName\nWHERE {\n  ?city rdf:type demo:City .\n  ?city demo:name ?cityName .\n}",
+      "detail": "0 row(s) returned, 3 expected; 0 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q47",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?age ?role\nWHERE {\n    ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n    ?person \u003Chttp://example.org/demo#age\u003E ?age .\n    ?person \u003Chttp://example.org/demo#role\u003E ?role .\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q48",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?sector ?founded\nWHERE {\n  ?company rdf:type demo:Company .\n  ?company demo:sector ?sector .\n  ?company demo:founded ?founded .\n}",
+      "detail": "0 row(s) returned, 3 expected; 0 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q49",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?personName ?companyName\nWHERE {\n  ?person rdf:type demo:Person .\n  ?company rdf:type demo:Company .\n  ?person demo:worksFor ?company .\n  ?person demo:name ?personName .\n  ?company demo:name ?companyName .\n}",
+      "detail": "0 row(s) returned, 6 expected; 0 unexpected, 6 missing."
+    },
+    {
+      "questionId": "q50",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?personName ?projectName\nWHERE {\n  ?person a \u003Chttp://example.org/demo#Person\u003E .\n  ?project a \u003Chttp://example.org/demo#Project\u003E .\n  ?person \u003Chttp://example.org/demo#manages\u003E ?project .\n  ?person \u003Chttp://example.org/demo#name\u003E ?personName .\n  ?project \u003Chttp://example.org/demo#name\u003E ?projectName .\n}",
+      "detail": "0 row(s) returned, 3 expected; 0 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q51",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?p1Name ?p2Name\nWHERE {\n  ?p1 a \u003Chttp://example.org/demo#Person\u003E .\n  ?p2 a \u003Chttp://example.org/demo#Person\u003E .\n  ?p1 \u003Chttp://example.org/demo#knows\u003E ?p2 .\n  ?p1 \u003Chttp://example.org/demo#name\u003E ?p1Name .\n  ?p2 \u003Chttp://example.org/demo#name\u003E ?p2Name .\n  FILTER (?p1 != ?p2)\n  # Ensure we only get one direction of the pair (e.g., A, B but not B, A)\n  FILTER (str(?p1) \u003C str(?p2))\n}",
+      "detail": "0 row(s) returned, 5 expected; 0 unexpected, 5 missing."
+    },
+    {
+      "questionId": "q52",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX demo: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?companyName ?cityName\nWHERE {\n  ?company rdf:type demo:Company .\n  ?company locatedIn ?city .\n  ?city rdf:type demo:City .\n  ?company demo:name ?companyName .\n  ?city demo:name ?cityName .\n}",
+      "detail": "syntax: [Line 7 Column 21] The value \u0027locatedIn\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q53",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX d: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?companyName ?projectName\nWHERE {\n  ?company d:funds ?project .\n  ?company rdf:type d:Company .\n  ?project rdf:type d:Project .\n\n  ?company d:name ?companyName .\n  ?project d:name ?projectName .\n}",
+      "detail": "0 row(s) returned, 4 expected; 0 unexpected, 4 missing."
+    },
+    {
+      "questionId": "q54",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?pName ?cName\nWHERE {\n  ?p rdf:type http://example.org/demo#Person .\n  ?p role \u0022Engineer\u0022 .\n  ?p worksFor ?c .\n  ?c rdf:type http://example.org/demo#Company .\n  ?p name ?pName .\n  ?c name ?cName .\n}",
+      "detail": "syntax: [Line 3 Column 33] The value \u0027example.org\u0027 is not valid as a QName"
+    },
+    {
+      "questionId": "q55",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?personName ?companyName\nWHERE {\n    ?company a \u003Chttp://example.org/demo#Company\u003E .\n    ?company \u003Chttp://example.org/demo#name\u003E \u0022Nova Energy\u0022 .\n    ?person \u003Chttp://example.org/demo#worksFor\u003E ?company .\n    ?person \u003Chttp://example.org/demo#name\u003E ?personName .\n    ?company \u003Chttp://example.org/demo#name\u003E ?companyName .\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q56",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?person ?project\nWHERE {\n  ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n  ?project rdf:type \u003Chttp://example.org/demo#Project\u003E .\n  ?person \u003Chttp://example.org/demo#manages\u003E ?project .\n  ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  FILTER (?age \u003E 40)\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q57",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "PREFIX ex: \u003Chttp://example.org/demo#\u003E\nSELECT ?companyName ?projectName\nWHERE {\n  ?p a ex:Project ;\n    ex:status ?status .\n  ?p ex:name ?projectName .\n\n  ?c a ex:Company ;\n    ex:name ?companyName .\n  ?c ex:funds ?p .\n\n  ?status \u0022Active\u0022 .\n}",
+      "detail": "syntax: [DotToken at Line 12 Column 20 to Line 12 Column 21] Encountered a DOT Token to terminate a Triple Pattern but there are not enough Tokens to form a valid Triple Pattern"
+    },
+    {
+      "questionId": "q58",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "PREFIX rdf: \u003Chttp://www.w3.org/1999/02/22-rdf-syntax-ns#\u003E\nPREFIX ex: \u003Chttp://example.org/demo#\u003E\n\nSELECT ?project ?company ?city\nWHERE {\n    ?project rdf:type ex:Project .\n    ?company rdf:type ex:Company .\n    ?city rdf:type ex:City .\n\n    ?company ex:funds ?project .\n    ?company ex:locatedIn ?city .\n}",
+      "detail": "0 row(s) returned, 4 expected; 0 unexpected, 4 missing."
+    }
+  ]
+}
