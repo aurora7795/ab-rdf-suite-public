@@ -23,6 +23,9 @@ public enum DocumentKind
 
     /// <summary>The type editor.</summary>
     Types,
+
+    /// <summary>The review of change sets that an AI client has proposed.</summary>
+    Changes,
 }
 
 /// <summary>One open tab of the shell: a kind, a title and the state behind it.</summary>
