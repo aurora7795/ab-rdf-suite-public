@@ -6,21 +6,20 @@ using AbRdfSuite.Ariadne.Xml;
 namespace AbRdfSuite.Ariadne.Eql;
 
 /// <summary>
-/// Turns EQL syntax trees into the model objects that the Ariadne services take. This is the direct counterpart of
-/// <see cref="AriadneXmlReader"/>, which reads the same objects from XML; it follows that reader rule for rule (trimming, quotes,
-/// namespaces), so a statement gives the same model, and so the same SPARQL, by either path.
+/// Turns EQL syntax trees into the model objects that the Ariadne services take, following the rules in
+/// <see cref="EqlNames"/> (trimming, quotes, namespaces).
 /// </summary>
 internal sealed class EqlModelBuilder(string defaultNamespace)
 {
     private readonly string _defaultNamespace = defaultNamespace;
 
-    public (string Namespace, string Name) TypeRef(string text) => AriadneXmlReader.Split(text.Trim(), _defaultNamespace);
+    public (string Namespace, string Name) TypeRef(string text) => EqlNames.Split(text.Trim(), _defaultNamespace);
 
     /// <summary>The attribute a <c>DESCRIBE ATTRIBUTE</c> statement names: a bare name is looked up in the default namespace, or in the legacy placeholder namespace when there is none.</summary>
     /// <param name="text">The name or IRI as written.</param>
     /// <returns>The namespace and local name.</returns>
     public (string Namespace, string Name) AttributeRef(string text) =>
-        AriadneXmlReader.Split(text.Trim(), _defaultNamespace.Length > 0 ? _defaultNamespace : AriadneXmlReader.LegacyDescribeNamespace);
+        EqlNames.Split(text.Trim(), _defaultNamespace.Length > 0 ? _defaultNamespace : EqlNames.LegacyDescribeNamespace);
 
     public AriadneEntityType CreateEntityType(EqlCreateEntityType statement)
     {
@@ -133,8 +132,8 @@ internal sealed class EqlModelBuilder(string defaultNamespace)
     public AriadneLink Link(string linkType, string from, string to)
     {
         var (ns, name) = TypeRef(linkType);
-        var (fromNs, fromUid) = AriadneXmlReader.Split(from.Trim(), ns);
-        var (toNs, toUid) = AriadneXmlReader.Split(to.Trim(), ns);
+        var (fromNs, fromUid) = EqlNames.Split(from.Trim(), ns);
+        var (toNs, toUid) = EqlNames.Split(to.Trim(), ns);
         return new AriadneLink(fromNs, fromUid, toNs, toUid, ns, name);
     }
 
@@ -199,7 +198,7 @@ internal sealed class EqlModelBuilder(string defaultNamespace)
 
     public NetworkSearchSpec NetworkSearch(EqlNetworkQuery query, out string searchNamespace)
     {
-        searchNamespace = AriadneXmlReader.NormalizeNamespace(query.Namespace.Trim());
+        searchNamespace = EqlNames.NormalizeNamespace(query.Namespace.Trim());
         var spec = new NetworkSearchSpec();
         foreach (var entity in query.EntityTypes)
         {
@@ -239,9 +238,9 @@ internal sealed class EqlModelBuilder(string defaultNamespace)
         {
             case EqlOperator.Between:
                 // The XML form wraps these in double quotes before they are cleaned, so do the same.
-                return AriadneXmlReader.BuildFilter(name, "BETWEEN", false, null, filter.Values.Select(v => AriadneXmlReader.Clean("\"" + v + "\"") ?? string.Empty).ToList());
+                return EqlNames.BuildFilter(name, "BETWEEN", false, null, filter.Values.Select(v => EqlNames.Clean("\"" + v + "\"") ?? string.Empty).ToList());
             case EqlOperator.In:
-                return AriadneXmlReader.BuildFilter(name, "IN", filter.Negated, null, filter.Values.Select(v => AriadneXmlReader.Clean("\"" + v + "\"") ?? string.Empty).ToList());
+                return EqlNames.BuildFilter(name, "IN", filter.Negated, null, filter.Values.Select(v => EqlNames.Clean("\"" + v + "\"") ?? string.Empty).ToList());
             default:
                 var token = filter.Operator switch
                 {
@@ -251,19 +250,19 @@ internal sealed class EqlModelBuilder(string defaultNamespace)
                     EqlOperator.Like => "LIKE",
                     _ => "SOUNDSLIKE",
                 };
-                return AriadneXmlReader.BuildFilter(name, token, filter.Negated, AriadneXmlReader.Clean(filter.Values[0]), []);
+                return EqlNames.BuildFilter(name, token, filter.Negated, EqlNames.Clean(filter.Values[0]), []);
         }
     }
 
     private static AriadneAttributeType AttributeType(EqlAttributeDefinition attribute, string entityNamespace)
     {
-        var (ns, local) = AriadneXmlReader.Split(attribute.Name, entityNamespace);
+        var (ns, local) = EqlNames.Split(attribute.Name, entityNamespace);
         return new AriadneAttributeType { AttributeNamespace = ns, AttributeName = local, DataType = attribute.DataType };
     }
 
     private static SemanticUri ToUri(string text, string defaultNamespace)
     {
-        var (ns, name) = AriadneXmlReader.Split(text, defaultNamespace);
+        var (ns, name) = EqlNames.Split(text, defaultNamespace);
         return new SemanticUri(ns, name);
     }
 }

@@ -8,8 +8,8 @@ namespace AbRdfSuite.Ariadne.Eql;
 
 /// <summary>
 /// Runs a parsed EQL statement (<see cref="EqlStatement"/>) against a store, with no XML in between: the tree becomes model objects,
-/// the services turn those into SPARQL, and the answer is the same legacy result XML that <see cref="AriadneXmlExecutor"/> gives.
-/// See ADR 0009. Like <see cref="AriadneXmlExecutor"/> it is stateless; transactions are handled by <see cref="AriadneSession"/>.
+/// the services turn those into SPARQL, and the answer is the legacy result XML.
+/// See ADR 0009. It is stateless; transactions are handled by <see cref="AriadneSession"/>.
 /// </summary>
 public sealed class EqlExecutor
 {

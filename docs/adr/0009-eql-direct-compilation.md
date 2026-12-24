@@ -69,3 +69,17 @@ network search builder (`NetworkSearchBuilder`), are now used by both paths.
   costs one writer (`EqlXmlWriter`) and one reader.
 - Fixes to how a statement turns into model objects must be made in both `AriadneXmlReader` and `EqlModelBuilder`. The
   comparison tests fail if they drift.
+
+## Update (#54): the XML layer is removed
+
+Before the first release the XML form was removed, because nothing outside this repository could depend on it and keeping it meant
+every fix to model-building had to be made twice. Removed: `EqlXmlWriter`, `EqlParser.Parse`, `IEqlTranslator`,
+`EqlTranslator.ToXml`, `AriadneXmlExecutor`, `AriadneXmlReader`, the network-search XML reader (including the older
+`MorseEntity` form), and `AriadneSession.ExecuteXmlAsync`. `AriadneSession` now takes an `IEqlCompiler` (`EqlTranslator`) and runs
+parsed statements. The answer is still the legacy `Results` XML, which the clients read. The naming and filter rules that
+`EqlModelBuilder` shared with the reader moved to `EqlNames`.
+
+The comparison of the two paths is replaced by golden files (see `tests/golden/README.md`): the SPARQL each golden statement
+sends, and the answers and SPARQL of a 90-statement script. These were recorded from the direct path while the comparison tests
+still showed it equal to the XML path. `AriadneXmlTests` and the XML network-search tests became EQL tests. XML-only inputs have no
+EQL form and were dropped: the older `MorseEntity` network form and `OR` filters in network XML.

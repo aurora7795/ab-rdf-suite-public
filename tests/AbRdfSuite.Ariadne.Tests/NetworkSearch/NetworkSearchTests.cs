@@ -1,3 +1,5 @@
+using System.Xml.Linq;
+using AbRdfSuite.Ariadne.Eql;
 using AbRdfSuite.Ariadne.Exceptions;
 using AbRdfSuite.Ariadne.Model;
 using AbRdfSuite.Ariadne.NetworkSearch;
@@ -24,35 +26,24 @@ public sealed class NetworkSearchTests : IAsyncLifetime, IDisposable
 
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private async Task RunAsync(string xml) => await new AriadneXmlExecutor(_store, newUid: () => "e" + ++_uid).ExecuteAsync(xml);
+    private AriadneSession Session() => new(_store, new EqlTranslator(), newUid: () => "e" + ++_uid, defaultNamespace: Ns);
 
-    private Task AddAsync(string type, string label, string attributes = "") => RunAsync(
-        $"<EntityManipulation><CreateEntity><EntityTypeUrl>{Ns}{type}</EntityTypeUrl><EntityAttributes><EntityAttribute name=\"http://www.w3.org/2000/01/rdf-schema#label\" value=\"{label}\"/>{attributes}</EntityAttributes></CreateEntity></EntityManipulation>");
-
-    private Task LinkAsync(string type, string from, string to) => RunAsync(
-        $"<EntityManipulation><CreateLink><LinkTypeUrl>{Ns}{type}</LinkTypeUrl><LinkFrom>{Ns}{from}</LinkFrom><LinkTo>{Ns}{to}</LinkTo></CreateLink></EntityManipulation>");
+    private async Task<XElement> RunAsync(string eql) => XDocument.Parse(await Session().ExecuteEqlAsync(eql)).Root!;
 
     // e1 Ann (30, born 1990-05-17T08:30), e2 Bob (20), e3 Cat (45), e4 Ford.  Ann owns Ford; Ann knows Bob; Bob knows Cat.
-    public async Task InitializeAsync()
-    {
-        await RunAsync($"""
-            <EntityDefinition>
-              <CreateEntityType><EntityTypeUrl>{Ns}Person</EntityTypeUrl><EntityAttributes>
-                <EntityAttribute name="name" dataType="string"/><EntityAttribute name="age" dataType="integer"/><EntityAttribute name="born" dataType="dateTime"/>
-              </EntityAttributes></CreateEntityType>
-              <CreateEntityType><EntityTypeUrl>{Ns}Vehicle</EntityTypeUrl><EntityAttributes><EntityAttribute name="make" dataType="string"/></EntityAttributes></CreateEntityType>
-              <CreateDirectionalLinkType><LinkTypeUrl>{Ns}owns</LinkTypeUrl><LinkFrom>{Ns}Person</LinkFrom><LinkTo>{Ns}Vehicle</LinkTo></CreateDirectionalLinkType>
-              <CreateNonDirectionalLinkType><LinkTypeUrl>{Ns}knows</LinkTypeUrl><LinkFrom>{Ns}Person</LinkFrom><LinkTo>{Ns}Person</LinkTo></CreateNonDirectionalLinkType>
-            </EntityDefinition>
-            """);
-        await AddAsync("Person", "Ann", "<EntityAttribute name=\"name\" value=\"Ann\"/><EntityAttribute name=\"age\" value=\"30\"/><EntityAttribute name=\"born\" value=\"1990-05-17T08:30:00\"/>");
-        await AddAsync("Person", "Bob", "<EntityAttribute name=\"name\" value=\"Bob\"/><EntityAttribute name=\"age\" value=\"20\"/>");
-        await AddAsync("Person", "Cat", "<EntityAttribute name=\"name\" value=\"Cat\"/><EntityAttribute name=\"age\" value=\"45\"/>");
-        await AddAsync("Vehicle", "Ford", "<EntityAttribute name=\"make\" value=\"Ford\"/>");
-        await LinkAsync("owns", "e1", "e4");
-        await LinkAsync("knows", "e1", "e2");
-        await LinkAsync("knows", "e2", "e3");
-    }
+    public async Task InitializeAsync() => await RunAsync($"""
+        CREATE ENTITY_TYPE Person (name STRING, age INTEGER, born DATETIME);
+        CREATE ENTITY_TYPE Vehicle (make STRING);
+        CREATE DIRECTIONAL_LINK_TYPE owns LINKFROM Person, LINKTO Vehicle;
+        CREATE NON_DIRECTIONAL_LINK_TYPE knows LINKFROM Person, LINKTO Person;
+        CREATE ENTITY Person (http://www.w3.org/2000/01/rdf-schema#label 'Ann', name 'Ann', age 30, born '1990-05-17T08:30:00');
+        CREATE ENTITY Person (http://www.w3.org/2000/01/rdf-schema#label 'Bob', name 'Bob', age 20);
+        CREATE ENTITY Person (http://www.w3.org/2000/01/rdf-schema#label 'Cat', name 'Cat', age 45);
+        CREATE ENTITY Vehicle (http://www.w3.org/2000/01/rdf-schema#label 'Ford', make 'Ford');
+        CREATE LINK owns LINKFROM e1, LINKTO e4;
+        CREATE LINK knows LINKFROM e1, LINKTO e2;
+        CREATE LINK knows LINKFROM e2, LINKTO e3;
+        """);
 
     private static NetworkSearchEntity Entity(string alias, string type, params NetworkSearchCondition[] conditions)
     {
@@ -230,26 +221,10 @@ public sealed class NetworkSearchTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
-    public async Task Eql_form_xml_resolves_aliases_and_unaliased_filters()
+    public async Task Eql_resolves_aliases_and_unaliased_filters()
     {
-        var results = await new AriadneXmlExecutor(_store).ExecuteAsync($"""
-            <SearchQueries><SearchQuery>
-              <Select>Network</Select>
-              <SearchNamespace>{Ns}</SearchNamespace>
-              <From>
-                <EntityType><EntityTypeUrl>{Ns}Vehicle</EntityTypeUrl><Alias>A</Alias></EntityType>
-                <EntityType><EntityTypeUrl>{Ns}Person</EntityTypeUrl><Alias>B</Alias></EntityType>
-              </From>
-              <Where>
-                <Filters>
-                  <Filter><Alias>A</Alias><AttributeName>make</AttributeName><Operator>EQUALITY</Operator><AttributeValue>Ford</AttributeValue></Filter>
-                  <Filter><AttributeName>{Ns}name</AttributeName><Operator>EQUALITY</Operator><AttributeValue>Ann</AttributeValue></Filter>
-                </Filters>
-                <Links><FixedLink><LinkFrom>B</LinkFrom><LinkName>owns</LinkName><LinkTo>A</LinkTo><Directionality>Directional</Directionality></FixedLink></Links>
-              </Where>
-            </SearchQuery></SearchQueries>
-            """);
-        var searchResults = Assert.Single(results);
+        var results = await RunAsync($"SELECT NETWORK IN {Ns} FROM Vehicle A, Person B WHERE A.make = 'Ford', name = 'Ann' LINKFROM DIRECTIONAL_LINK B TO A = owns;");
+        var searchResults = Assert.Single(results.Elements());
         Assert.Equal("SearchResults", searchResults.Name.LocalName);
         var result = Assert.Single(searchResults.Elements("SearchResult"));
         Assert.Equal(2, result.Elements("SearchEntity").Count());
@@ -259,31 +234,11 @@ public sealed class NetworkSearchTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
-    public async Task Morse_form_xml_with_an_elastic_link_works()
+    public async Task Eql_with_an_elastic_link_works()
     {
-        var results = await new AriadneXmlExecutor(_store).ExecuteAsync($"""
-            <SearchQuery>
-              <SearchNamespace>{Ns}</SearchNamespace>
-              <MorseEntity><UID>1</UID><EntityType>{Ns}Person</EntityType><EntityAttributes><EntityAttribute name="{Ns}name" value="Ann"/></EntityAttributes></MorseEntity>
-              <MorseEntity><UID>2</UID><EntityType>{Ns}Person</EntityType><EntityAttributes><EntityAttribute name="{Ns}name" value="Cat"/></EntityAttributes></MorseEntity>
-              <ElasticLink FromUID="1" ToUID="2" MaxHops="3"/>
-            </SearchQuery>
-            """);
-        var result = Assert.Single(Assert.Single(results).Elements("SearchResult"));
+        var results = await RunAsync($"SELECT NETWORK IN {Ns} FROM Person a, Person c WHERE a.name = 'Ann', c.name = 'Cat' LINKFROM ELASTIC_LINK a TO c WITHIN 3 HOPS;");
+        var result = Assert.Single(Assert.Single(results.Elements()).Elements("SearchResult"));
         Assert.Equal(3, result.Elements("SearchEntity").Count());
         Assert.Equal(2, result.Elements("SearchLink").Count());
-    }
-
-    [Fact]
-    public async Task Or_filters_are_rejected_in_network_xml()
-    {
-        var ex = await Assert.ThrowsAsync<AriadneGeneralException>(() => new AriadneXmlExecutor(_store).ExecuteAsync($"""
-            <SearchQuery><Select>NETWORK</Select><SearchNamespace>{Ns}</SearchNamespace>
-              <From><EntityType><EntityTypeUrl>{Ns}Person</EntityTypeUrl><Alias>A</Alias></EntityType></From>
-              <Where><Filters><Filter><Alias>A</Alias><AttributeName>name</AttributeName><Operator>EQUALITY</Operator><AttributeValue>x</AttributeValue>
-                <Filter><Concatenation>OR</Concatenation><Alias>A</Alias><AttributeName>name</AttributeName><AttributeValue>y</AttributeValue></Filter></Filter></Filters></Where>
-            </SearchQuery>
-            """));
-        Assert.Contains("OR", ex.Message, StringComparison.Ordinal);
     }
 }

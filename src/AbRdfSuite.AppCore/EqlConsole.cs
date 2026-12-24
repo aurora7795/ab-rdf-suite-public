@@ -85,7 +85,7 @@ public sealed class EqlConsole
         {
             try
             {
-                translator.ToXml(text);
+                translator.Compile(text);
             }
             catch (EqlSyntaxException ex)
             {
@@ -111,8 +111,8 @@ public sealed class EqlConsole
             EqlOutcome outcome;
             try
             {
-                var xml = translator.ToXml(text);
-                var answer = await session.ExecuteXmlAsync(xml, cancellationToken).ConfigureAwait(false);
+                var statement = translator.Compile(text);
+                var answer = await session.ExecuteAsync(statement, cancellationToken).ConfigureAwait(false);
                 outcome = Convert(text, answer);
             }
             catch (EqlSyntaxException ex)

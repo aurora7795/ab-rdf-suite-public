@@ -16,76 +16,76 @@ public sealed class EqlParserTests : IDisposable
     public void Dispose() => _store.Dispose();
 
     [Fact]
-    public void Output_is_well_formed_xml_and_escapes_markup_in_values()
+    public void Values_keep_their_markup_and_quotes_in_the_tree()
     {
-        var xml = EqlParser.Parse("CREATE ENTITY Person (name 'a<b & c');");
-        var document = XDocument.Parse(xml);
-        Assert.Equal("'a<b & c'", (string?)document.Descendants("EntityAttribute").Single().Attribute("value"));
+        var create = Assert.IsType<EqlCreateEntity>(EqlParser.ParseStatement("CREATE ENTITY Person (name 'a<b & c');"));
+        Assert.Equal(new EqlAttributeValue("name", "'a<b & c'"), Assert.Single(create.Attributes));
     }
 
     [Fact]
     public void Statement_may_omit_the_semicolon_for_transactions_and_must_have_it_otherwise()
     {
-        Assert.Contains("EndTransaction", EqlParser.Parse("END TRANSACTION;"), StringComparison.Ordinal);
-        Assert.Contains("BeginTransaction", EqlParser.Parse("begin transaction in http://example.org/g;"), StringComparison.Ordinal);
-        Assert.Throws<EqlSyntaxException>(() => EqlParser.Parse("LIST ALL_ENTITY_TYPES"));
+        Assert.IsType<EqlEndTransaction>(EqlParser.ParseStatement("END TRANSACTION;"));
+        Assert.Equal("http://example.org/g", Assert.IsType<EqlBeginTransaction>(EqlParser.ParseStatement("begin transaction in http://example.org/g;")).Url);
+        Assert.Throws<EqlSyntaxException>(() => EqlParser.ParseStatement("LIST ALL_ENTITY_TYPES"));
     }
 
     [Fact]
     public void Errors_carry_the_token_line_and_column()
     {
-        var error = Assert.Throws<EqlSyntaxException>(() => EqlParser.Parse("CREATE ENTITY_TYPE Person\n  (name BLOB);"));
+        var error = Assert.Throws<EqlSyntaxException>(() => EqlParser.ParseStatement("CREATE ENTITY_TYPE Person\n  (name BLOB);"));
         Assert.Equal("BLOB", error.Token);
         Assert.Equal(2, error.Line);
         Assert.Equal(9, error.Column);
         Assert.Contains("unexpected ID", error.Message, StringComparison.Ordinal);
-        var unknown = Assert.Throws<EqlSyntaxException>(() => EqlParser.Parse("FROBNICATE Person;"));
+        var unknown = Assert.Throws<EqlSyntaxException>(() => EqlParser.ParseStatement("FROBNICATE Person;"));
         Assert.Equal((1, 1), (unknown.Line, unknown.Column));
-        var bad = Assert.Throws<EqlSyntaxException>(() => EqlParser.Parse("SELECT name FROM Person WHERE age ? 3;"));
+        var bad = Assert.Throws<EqlSyntaxException>(() => EqlParser.ParseStatement("SELECT name FROM Person WHERE age ? 3;"));
         Assert.Equal("?", bad.Token);
     }
 
     [Fact]
     public void Decimal_literals_parse()
     {
-        Assert.Contains("value=\"1.65\"", EqlParser.Parse("CREATE ENTITY P (height 1.65);"), StringComparison.Ordinal);
-        Assert.Contains("value=\"-3\"", EqlParser.Parse("CREATE ENTITY P (n -3);"), StringComparison.Ordinal);
+        Assert.Equal("1.65", Assert.IsType<EqlCreateEntity>(EqlParser.ParseStatement("CREATE ENTITY P (height 1.65);")).Attributes[0].Value);
+        Assert.Equal("-3", Assert.IsType<EqlCreateEntity>(EqlParser.ParseStatement("CREATE ENTITY P (n -3);")).Attributes[0].Value);
     }
 
     [Fact]
-    public void Chained_queries_are_each_wrapped_and_keep_their_own_queryas_and_filters()
+    public void Chained_queries_each_keep_their_own_queryas_and_filters()
     {
-        var xml = EqlParser.Parse("SELECT a FROM P WHERE b = 1 QUERYAS x, SELECT c FROM Q WHERE d IN (1, 2);");
-        var queries = XDocument.Parse(xml).Root!.Elements("SearchQuery").ToList();
-        Assert.Equal(2, queries.Count);
-        Assert.Equal("%x", (string?)queries[0].Attribute("queryAs"));
-        Assert.Null(queries[1].Attribute("queryAs"));
-        Assert.Equal(2, queries[1].Descendants("Value").Count());
+        var search = Assert.IsType<EqlSearch>(EqlParser.ParseStatement("SELECT a FROM P WHERE b = 1 QUERYAS x, SELECT c FROM Q WHERE d IN (1, 2);"));
+        Assert.Equal(2, search.Queries.Count);
+        Assert.Equal("x", search.Queries[0].QueryAs);
+        Assert.Null(search.Queries[1].QueryAs);
+        Assert.Equal(["1", "2"], Assert.IsType<EqlTabularQuery>(search.Queries[1]).Where!.Filters[0].Values);
     }
 
     [Fact]
-    public void Several_network_links_share_one_links_element()
+    public void Several_network_links_belong_to_one_where()
     {
-        var xml = EqlParser.Parse("SELECT NETWORK IN http://example.org/g FROM Person p, Company c, Person q WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksfor AND LINKFROM NON_DIRECTIONAL_LINK p TO q = knows AND LINKFROM ELASTIC_LINK p TO q WITHIN 2 HOPS;");
-        var links = XDocument.Parse(xml).Descendants("Links").Single();
-        Assert.Equal(["FixedLink", "FixedLink", "ElasticLink"], links.Elements().Select(e => e.Name.LocalName));
-        Assert.Equal(3, XDocument.Parse(xml).Descendants("EntityType").Count());
+        var search = Assert.IsType<EqlSearch>(EqlParser.ParseStatement("SELECT NETWORK IN http://example.org/g FROM Person p, Company c, Person q WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksfor AND LINKFROM NON_DIRECTIONAL_LINK p TO q = knows AND LINKFROM ELASTIC_LINK p TO q WITHIN 2 HOPS;"));
+        var query = Assert.IsType<EqlNetworkQuery>(Assert.Single(search.Queries));
+        Assert.Equal([EqlLinkKind.Directional, EqlLinkKind.NonDirectional, EqlLinkKind.Elastic], query.Where!.Links.Select(l => l.Kind));
+        Assert.Equal(3, query.EntityTypes.Count);
+        Assert.Equal("2", query.Where.Links[2].MaxHops);
     }
 
     [Fact]
     public void Link_type_amendments_are_grouped_and_mix_with_other_commands()
     {
-        var xml = EqlParser.Parse("ALTER LINK_TYPE knows RENAMETO likes, ADDDOMAIN A, ADDRANGE B, MODIFY_DIRECTIONALITY NON_DIRECTIONAL;");
-        var alter = XDocument.Parse(xml).Descendants("AlterLinkType").Single();
-        Assert.Equal(["LinkTypeUrl", "RenameTo", "Amendments", "ModifyDirectionality"], alter.Elements().Select(e => e.Name.LocalName));
-        Assert.Equal(2, alter.Element("Amendments")!.Elements().Count());
+        var alter = Assert.IsType<EqlAlterLinkType>(EqlParser.ParseStatement("ALTER LINK_TYPE knows RENAMETO likes, ADDDOMAIN A, ADDRANGE B, MODIFY_DIRECTIONALITY NON_DIRECTIONAL;"));
+        Assert.Equal([typeof(EqlRenameLinkType), typeof(EqlAmendDomainRange), typeof(EqlModifyDirectionality)], alter.Changes.Select(c => c.GetType()));
+        Assert.Equal(2, Assert.IsType<EqlAmendDomainRange>(alter.Changes[1]).Items.Count);
     }
 
     [Fact]
-    public void Not_variants_are_written_as_in_the_legacy_parser()
+    public void Not_variants_are_negated_filters()
     {
-        Assert.Contains("<Operator>NOT LIKE</Operator>", EqlParser.Parse("SELECT a FROM P WHERE b NOT LIKE 'x';"), StringComparison.Ordinal);
-        Assert.Contains("<Not>NOT</Not> <Operator>IN</Operator>", EqlParser.Parse("SELECT a FROM P WHERE b NOT IN (1);"), StringComparison.Ordinal);
+        var like = Assert.IsType<EqlTabularQuery>(Assert.IsType<EqlSearch>(EqlParser.ParseStatement("SELECT a FROM P WHERE b NOT LIKE 'x';")).Queries[0]).Where!.Filters[0];
+        Assert.Equal((EqlOperator.Like, true), (like.Operator, like.Negated));
+        var list = Assert.IsType<EqlTabularQuery>(Assert.IsType<EqlSearch>(EqlParser.ParseStatement("SELECT a FROM P WHERE b NOT IN (1);")).Queries[0]).Where!.Filters[0];
+        Assert.Equal((EqlOperator.In, true), (list.Operator, list.Negated));
     }
 
     [Fact]

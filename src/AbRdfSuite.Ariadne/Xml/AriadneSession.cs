@@ -6,7 +6,7 @@ using AbRdfSuite.Ariadne.Transactions;
 namespace AbRdfSuite.Ariadne.Xml;
 
 /// <summary>
-/// Runs scripts of EQL or Ariadne XML statements, with <c>BeginTransaction</c> and <c>EndTransaction</c>.
+/// Runs scripts of EQL statements, with <c>BeginTransaction</c> and <c>EndTransaction</c>.
 /// This replaces the static state of the legacy <c>AriadneSparqlIo</c> (<c>InTransaction</c>, <c>TransactionMatrix</c>) with an instance.
 /// </summary>
 /// <remarks>
@@ -14,12 +14,11 @@ namespace AbRdfSuite.Ariadne.Xml;
 /// <c>EndTransaction</c>, so a read in the same transaction does not see them (see <see cref="StoreTransaction"/>).
 /// Query parameters work in EQL scripts: a statement named <c>QUERYAS %p</c> keeps its rows, and a later statement that uses
 /// <c>%p.column</c> or <c>%p.UID</c> runs once per row. They last until the transaction ends, or, outside a transaction, until the script ends.
-/// Ariadne XML documents are not expanded.
 /// </remarks>
 public sealed class AriadneSession
 {
     private readonly IStoreConnector _connector;
-    private readonly IEqlTranslator? _translator;
+    private readonly IEqlCompiler? _compiler;
     private readonly Func<string, Uri?>? _graphFor;
     private readonly Func<string>? _newUid;
     private readonly string _defaultNamespace;
@@ -28,15 +27,15 @@ public sealed class AriadneSession
 
     /// <summary>Initializes a new instance of the <see cref="AriadneSession"/> class.</summary>
     /// <param name="connector">The store.</param>
-    /// <param name="translator">Translates EQL. A translator that is also an <see cref="IEqlCompiler"/> (as <see cref="EqlTranslator"/> is) makes the session run EQL straight from the syntax tree; any other translator is asked for XML, which <see cref="AriadneXmlExecutor"/> runs. Without one, only XML scripts can be run.</param>
+    /// <param name="compiler">Parses EQL (<see cref="EqlTranslator"/>). Without one, only parsed statements can be run with <see cref="ExecuteAsync"/>.</param>
     /// <param name="graphFor">Chooses the graph for a namespace.</param>
     /// <param name="newUid">Makes identifiers for new entities.</param>
     /// <param name="defaultNamespace">The namespace for type names that are not IRIs.</param>
-    public AriadneSession(IStoreConnector connector, IEqlTranslator? translator = null, Func<string, Uri?>? graphFor = null, Func<string>? newUid = null, string defaultNamespace = "")
+    public AriadneSession(IStoreConnector connector, IEqlCompiler? compiler = null, Func<string, Uri?>? graphFor = null, Func<string>? newUid = null, string defaultNamespace = "")
     {
         ArgumentNullException.ThrowIfNull(connector);
         _connector = connector;
-        _translator = translator;
+        _compiler = compiler;
         _graphFor = graphFor;
         _newUid = newUid;
         _defaultNamespace = defaultNamespace;
@@ -52,36 +51,20 @@ public sealed class AriadneSession
     /// <param name="eql">The script.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The <c>Results</c> document.</returns>
-    /// <exception cref="InvalidOperationException">The session has no EQL translator.</exception>
+    /// <exception cref="InvalidOperationException">The session has no EQL compiler.</exception>
     public async Task<string> ExecuteEqlAsync(string eql, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(eql);
-        if (_translator is null)
+        if (_compiler is null)
         {
-            throw new InvalidOperationException("This session has no EQL translator; run Ariadne XML with ExecuteXmlAsync.");
+            throw new InvalidOperationException("This session has no EQL compiler; pass an EqlTranslator, or run parsed statements with ExecuteAsync.");
         }
 
-        // Every statement is translated before any runs, so a syntax error in the last one stops the script before it changes anything.
+        // Every statement is parsed before any runs, so a syntax error in the last one stops the script before it changes anything.
         var statements = EqlStatements.Split(eql);
-        List<object> steps = [.. statements.Select(statement => (object)new ParameterizedStep(statement, Translate(statement)))];
+        List<object> steps = [.. statements.Select(statement => (object)new ParameterizedStep(statement, _compiler.Compile(statement)))];
         return await RunAsync(steps, cancellationToken).ConfigureAwait(false);
     }
-
-    /// <summary>Runs one or more Ariadne XML documents.</summary>
-    /// <param name="documents">The documents, one per statement.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The <c>Results</c> document.</returns>
-    public Task<string> ExecuteXmlAsync(IEnumerable<string> documents, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(documents);
-        return RunAsync([.. documents], cancellationToken);
-    }
-
-    /// <summary>Runs one Ariadne XML document.</summary>
-    /// <param name="xml">The document.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The <c>Results</c> document.</returns>
-    public Task<string> ExecuteXmlAsync(string xml, CancellationToken cancellationToken = default) => RunAsync([xml], cancellationToken);
 
     /// <summary>Runs one parsed EQL statement, with no XML in between.</summary>
     /// <param name="statement">The statement, from <see cref="EqlParser.ParseStatement"/>.</param>
@@ -93,9 +76,7 @@ public sealed class AriadneSession
         return RunAsync([statement], cancellationToken);
     }
 
-    private object Translate(string statement) => _translator is IEqlCompiler compiler ? compiler.Compile(statement) : _translator!.ToXml(statement);
-
-    /// <summary>Runs steps in order: XML documents (text) and parsed EQL statements.</summary>
+    /// <summary>Runs parsed EQL statements in order.</summary>
     private async Task<string> RunAsync(List<object> steps, CancellationToken cancellationToken)
     {
         var results = new XElement("Results");
@@ -119,24 +100,9 @@ public sealed class AriadneSession
                     case EqlEndTransaction:
                         await EndTransactionAsync(results, cancellationToken).ConfigureAwait(false);
                         break;
-                    case EqlStatement statement:
-                        var eqlExecutor = new EqlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
-                        foreach (var result in await eqlExecutor.ExecuteAsync(statement, cancellationToken).ConfigureAwait(false))
-                        {
-                            Add(results, result);
-                        }
-
-                        break;
                     default:
-                        var document = XElement.Parse((string)step);
-                        if (document.Name.LocalName == "Transactions")
-                        {
-                            await RunTransactionControlAsync(document, results, cancellationToken).ConfigureAwait(false);
-                            break;
-                        }
-
-                        var executor = new AriadneXmlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
-                        foreach (var result in await executor.ExecuteAsync(document, cancellationToken).ConfigureAwait(false))
+                        var eqlExecutor = new EqlExecutor(connector, _graphFor, _newUid, _defaultNamespace);
+                        foreach (var result in await eqlExecutor.ExecuteAsync((EqlStatement)step, cancellationToken).ConfigureAwait(false))
                         {
                             Add(results, result);
                         }
@@ -190,26 +156,12 @@ public sealed class AriadneSession
 
             foreach (var statement in expanded)
             {
-                yield return Translate(statement);
+                yield return _compiler!.Compile(statement);
             }
         }
     }
 
     private sealed record ParameterizedStep(string Text, object Compiled);
-
-    private async Task RunTransactionControlAsync(XElement document, XElement results, CancellationToken cancellationToken)
-    {
-        if (document.Element("BeginTransaction") is not null)
-        {
-            BeginTransaction(results);
-            return;
-        }
-
-        if (document.Element("EndTransaction") is not null)
-        {
-            await EndTransactionAsync(results, cancellationToken).ConfigureAwait(false);
-        }
-    }
 
     private void BeginTransaction(XElement results)
     {

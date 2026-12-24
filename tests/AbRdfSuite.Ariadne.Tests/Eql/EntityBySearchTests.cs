@@ -6,7 +6,7 @@ using Xunit;
 
 namespace AbRdfSuite.Ariadne.Tests.Eql;
 
-/// <summary>UPDATE ENTITY and DELETE ENTITY with a Where clause (#31), by EQL and by XML.</summary>
+/// <summary>UPDATE ENTITY and DELETE ENTITY with a Where clause (#31).</summary>
 public sealed class EntityBySearchTests : IDisposable
 {
     private const string Ns = "http://example.org/bysearch#";
@@ -91,19 +91,11 @@ public sealed class EntityBySearchTests : IDisposable
     }
 
     [Fact]
-    public async Task The_xml_form_does_the_same()
+    public async Task A_delete_without_a_where_clause_is_refused()
     {
         await SeedAsync();
-        var executor = new AriadneXmlExecutor(_store, newUid: () => "x" + ++_uid, defaultNamespace: Ns);
-        const string Where = "<Where><Filters><Filter><AttributeName>name</AttributeName><Operator>EQUALITY</Operator><AttributeValue>'Bob'</AttributeValue></Filter></Filters></Where>";
 
-        var update = await executor.ExecuteAsync($"<EntityManipulation><UpdateEntity><EntityTypeUrl>Person</EntityTypeUrl><EntityAttributes><EntityAttribute name=\"age\" value=\"13\"/></EntityAttributes>{Where}</UpdateEntity></EntityManipulation>");
-        Assert.Equal("1 entity updated", update[0].Value);
-
-        var delete = await executor.ExecuteAsync($"<EntityManipulation><DeleteEntity><EntityTypeUrl>Person</EntityTypeUrl>{Where}</DeleteEntity></EntityManipulation>");
-        Assert.Equal("1 entity deleted", delete[0].Value);
-
-        var bare = await executor.ExecuteAsync("<EntityManipulation><DeleteEntity><Namespace>x</Namespace><EntityType>Y</EntityType></DeleteEntity></EntityManipulation>");
-        Assert.Contains("needs a Where clause", bare[0].Value, StringComparison.Ordinal);
+        Assert.Contains("needs a Where clause", await RunAsync("DELETE ENTITY Person;"), StringComparison.Ordinal);
+        Assert.Equal("Ann|Bob|Cy", await CellsAsync("SELECT name FROM Person;"));
     }
 }
