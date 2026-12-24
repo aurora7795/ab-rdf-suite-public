@@ -103,6 +103,20 @@ public sealed class EditorTabsTests : IDisposable
     }
 
     [Fact]
+    public void A_tabs_file_that_cannot_be_written_is_reported_and_does_not_throw()
+    {
+        Directory.CreateDirectory(directory);
+        var blocker = Path.Combine(directory, "blocker");
+        File.WriteAllText(blocker, "a file where a folder is needed");
+        var model = new WorkbenchViewModel(_ => new QueryWorkbench(new FakeStore("x")), Fuseki, tabsStore: new TabsStore(Path.Combine(blocker, "tabs.json")));
+
+        model.SaveTabs();
+        model.NewTab();
+
+        Assert.StartsWith("Could not save", model.LastSaveError, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_damaged_tabs_file_starts_with_one_tab()
     {
         Directory.CreateDirectory(directory);
