@@ -57,8 +57,16 @@ public sealed class CommandQueryDrafter : IQueryDrafter
         var error = process.StandardError.ReadToEndAsync(timeout.Token);
         try
         {
-            await process.StandardInput.WriteAsync(prompt.AsMemory(), timeout.Token).ConfigureAwait(false);
-            process.StandardInput.Close();
+            try
+            {
+                await process.StandardInput.WriteAsync(prompt.AsMemory(), timeout.Token).ConfigureAwait(false);
+                process.StandardInput.Close();
+            }
+            catch (IOException)
+            {
+                // The command ended without reading its input; its exit code and error say why.
+            }
+
             await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
             var reply = await output.ConfigureAwait(false);
             if (process.ExitCode != 0)

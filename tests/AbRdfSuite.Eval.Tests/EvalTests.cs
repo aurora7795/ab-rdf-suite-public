@@ -1,4 +1,6 @@
+using AbRdfSuite.Ariadne.Assist;
 using AbRdfSuite.Ariadne.Connectors;
+using AbRdfSuite.Ariadne.Describe;
 using AbRdfSuite.Eval;
 using AbRdfSuite.Mcp;
 using Xunit;
@@ -131,9 +133,21 @@ public sealed class EvalTests : IAsyncLifetime, IDisposable
         Assert.Equal(expected, Reply.Query(reply));
 
     [Fact]
+    public async Task The_assistant_prompt_is_the_default_and_is_what_the_client_sends()
+    {
+        var prompts = new Prompts(_server, _store, Namespace);
+
+        var eql = await prompts.BuildAsync(Track.Eql, "Who is oldest?");
+
+        Assert.Equal(await EqlPrompt.BuildAsync(new DescribeService(_store), Namespace, "Who is oldest?"), eql);
+        Assert.DoesNotContain("run_eql", eql, StringComparison.Ordinal);
+        Assert.Equal(eql, await prompts.BuildAsync(Track.Eql, "Who is oldest?"));
+    }
+
+    [Fact]
     public async Task Prompts_carry_the_schema_the_question_and_the_answer_format_and_are_repeatable()
     {
-        var prompts = new Prompts(_server);
+        var prompts = new Prompts(_server, _store, Namespace, EqlPromptStyle.Mcp);
         var eql = await prompts.BuildAsync(Track.Eql, "Who is oldest?");
         var sparql = await prompts.BuildAsync(Track.Sparql, "Who is oldest?");
 

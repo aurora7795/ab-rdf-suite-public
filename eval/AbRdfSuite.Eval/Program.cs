@@ -13,6 +13,7 @@ if (arguments.ContainsKey("help"))
           --command <shell command>    reads the prompt on standard input, prints a reply; for example: ollama run <model>
           --model <label>              name recorded in the report (default: the writer)
           --track eql|sparql|both      which language to test (default: both)
+          --eql-prompt assistant|mcp   the prompt that asks for EQL: the client's assistant prompt, or the MCP server's write_eql prompt (default: assistant)
           --limit <n>                  only the first n questions
           --data <file>                the demo data (default: samples/demo.nq found above the current folder)
           --out <folder>               write the report (.md and .json) and the prompts (.prompts.txt) there
@@ -65,7 +66,12 @@ var tracks = arguments.GetValueOrDefault("track", "both") switch
 };
 
 var started = DateTimeOffset.UtcNow;
-var prompts = new Prompts(server);
+var prompts = new Prompts(server, store, Namespace, arguments.GetValueOrDefault("eql-prompt", "assistant") switch
+{
+    "assistant" => EqlPromptStyle.Assistant,
+    "mcp" => EqlPromptStyle.Mcp,
+    var other => throw new ArgumentException($"Unknown --eql-prompt '{other}'."),
+});
 var attempts = new List<Attempt>();
 var promptLog = new List<string>();
 var promptHashes = new Dictionary<string, string>();

@@ -8,18 +8,28 @@ namespace AbRdfSuite.AppCore.Tests;
 /// <summary>The EQL assistant (#19): a draft is shown and checked, and only runs when the person confirms.</summary>
 public sealed class QueryAssistantTests : IDisposable
 {
-    private readonly LocalStoreConnector _store = new(ChangeSetDiffTests.DemoPath());
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "abrdf-assist-" + Guid.NewGuid().ToString("N"));
+    private readonly LocalStoreConnector _store;
     private readonly EqlConsoleViewModel _console;
     private readonly Fake _model = new();
     private readonly QueryAssistant _assistant;
 
     public QueryAssistantTests()
     {
+        // A copy, because a confirmed change really runs and must never touch the sample file.
+        Directory.CreateDirectory(_folder);
+        var copy = Path.Combine(_folder, "demo.nq");
+        File.Copy(ChangeSetDiffTests.DemoPath(), copy);
+        _store = new LocalStoreConnector(copy);
         _console = new EqlConsoleViewModel(new EqlConsole(_store, ChangeSetDiffTests.Ns));
         _assistant = new QueryAssistant(_store, ChangeSetDiffTests.Ns, _console, () => _model.Available ? _model : null);
     }
 
-    public void Dispose() => _store.Dispose();
+    public void Dispose()
+    {
+        _store.Dispose();
+        Directory.Delete(_folder, recursive: true);
+    }
 
     private sealed class Fake : IQueryDrafter
     {
