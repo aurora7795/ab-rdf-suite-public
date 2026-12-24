@@ -1,6 +1,6 @@
 using AbRdfSuite.AppCore;
-using AbRdfSuite.Ui;
 using AbRdfSuite.Ariadne.Tests.Support;
+using AbRdfSuite.Ui;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
