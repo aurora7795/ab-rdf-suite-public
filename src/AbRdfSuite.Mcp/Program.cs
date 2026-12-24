@@ -20,6 +20,10 @@ if (arguments.ContainsKey("help") || arguments.ContainsKey("h")
           --timeout <seconds>       most time per call (default 30)
           --changes <folder>        let the agent propose changes (propose_change, list_changes);
                                     a person approves them with: abrdf-mcp changes ...
+          --http <port>             serve MCP over HTTP (POST /mcp) instead of stdio
+          --bind <address>          address for --http (default 127.0.0.1); anything but loopback needs a token
+          --token-env <name>        environment variable holding the bearer token (default ABRDF_MCP_TOKEN)
+          --http-allow-changes      with --changes and --http: offer propose_change over HTTP (off by default)
 
         """ + ChangesCommand.Usage);
     return arguments.ContainsKey("help") || arguments.ContainsKey("h") ? 0 : 2;
@@ -53,8 +57,42 @@ using var changes = arguments.TryGetValue("changes", out var changesFolder) && c
     ? new ChangeSetService(connector, new FileChangeSetStore(changesFolder), defaultNamespace: options.DefaultNamespace)
     : null;
 
+var httpPort = 0;
+if (arguments.TryGetValue("http", out var httpText) && (!int.TryParse(httpText, out httpPort) || httpPort is < 1 or > 65535))
+{
+    await Console.Error.WriteLineAsync("--http needs a port number from 1 to 65535.");
+    return 2;
+}
+
 try
 {
+    if (httpPort > 0 && !isChanges)
+    {
+        var token = Environment.GetEnvironmentVariable(arguments.GetValueOrDefault("token-env", "ABRDF_MCP_TOKEN") is { Length: > 0 } name ? name : "ABRDF_MCP_TOKEN");
+        var bind = arguments.GetValueOrDefault("bind", "127.0.0.1");
+        var offered = arguments.ContainsKey("http-allow-changes") ? changes : null;
+        HttpTransport transport;
+        try
+        {
+            transport = new HttpTransport(new McpServer(connector, options, offered), bind, httpPort, token);
+        }
+        catch (InvalidOperationException e)
+        {
+            await Console.Error.WriteLineAsync(e.Message);
+            return 2;
+        }
+
+        using var stop = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) =>
+        {
+            e.Cancel = true;
+            stop.Cancel();
+        };
+        await Console.Error.WriteLineAsync($"abrdf-mcp listening on http://{bind}:{httpPort}{HttpTransport.Path} ({(string.IsNullOrEmpty(token) ? "no token" : "bearer token required")}, {(offered is null ? "read-only" : "propose_change on")})");
+        await transport.RunAsync(stop.Token);
+        return 0;
+    }
+
     if (isChanges)
     {
         return await ChangesCommand.RunAsync(
