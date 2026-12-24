@@ -42,6 +42,18 @@ The server never prints anything but protocol messages on standard output.
 | `run_eql` | Runs read-only EQL: `SELECT`, `LIST ALL_ENTITY_TYPES`, `LIST ALL_LINK_TYPES`, `DESCRIBE`. `dry_run: true` only checks the syntax. Results are tables or networks as JSON. |
 | `run_sparql` | Runs a bounded SPARQL 1.1 `SELECT` or `ASK`. |
 
+## Resources and prompt
+
+Models write better EQL when they see the schema and worked examples first, so the server offers both as MCP resources, plus a prompt that puts them together.
+
+| Resource | What it holds |
+| --- | --- |
+| `abrdf://schema` | A compact summary, one line per type: `Person(age integer, name string, role string)` and `worksFor: Person to Company (directional)`. Built from the store, so it always matches the data. |
+| `abrdf://eql/grammar` | The EQL grammar page ([docs/eql-grammar.md](../../docs/eql-grammar.md)), the same text the parser is checked against. |
+| `abrdf://eql/examples` | 26 questions with the EQL that answers them, written for the demo dataset (`samples/demo.nq`): filters, `BETWEEN`, `IN`, `LIKE`, `DESCRIBE`, `LIST` and network searches over one, two and elastic links. A test runs every one against the demo data, so they cannot go stale. |
+
+The prompt `write_eql` (argument `question`) teaches EQL in one message: rules, the live schema, the grammar, the examples and the question. Use it from a client's prompt menu, or as the system prompt of an assistant. It is also the prompt side of the in-client assistant (#19).
+
 ## Guardrails
 
 - **Read-only.** EQL that creates, updates, deletes, alters or opens a transaction is refused, as are SPARQL updates, `CONSTRUCT`, `DESCRIBE` and `SERVICE` (federation). A refused call changes nothing, even when the write is the second statement.
