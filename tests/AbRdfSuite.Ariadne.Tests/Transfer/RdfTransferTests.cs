@@ -34,6 +34,15 @@ public sealed class RdfTransferTests
     }
 
     [Theory]
+    [InlineData(RdfFormat.Turtle, "<http://example.org/x> <http://example.org/p> <http://example.org/caf\\u00e9> .", 0)]
+    [InlineData(RdfFormat.Turtle, "<http://example.org> <http://example.org/p> <http://example.org/café> .", 2)]
+    [InlineData(RdfFormat.NQuads, "<http://EXAMPLE.org/a> <http://example.org/p> <http://example.org/b%7e> .", 2)]
+    [InlineData(RdfFormat.JsonLd, "{\"@id\": \"http://example.org\", \"http://example.org/p\": \"http://example.org\"}", 1)]
+    [InlineData(RdfFormat.Turtle, "<http://example.org/a> <http://example.org/p> \"a\" .", 0)]
+    public void Iris_the_parser_rewrites_are_found_in_the_text(RdfFormat format, string text, int expected) =>
+        Assert.Equal(expected, RdfTransfer.FindChangedIris(text, format).Count);
+
+    [Theory]
     [InlineData("<< <http://example.org/a> <http://example.org/b> <http://example.org/c> >> <http://example.org/certainty> \"0.9\" .")]
     [InlineData("<http://example.org/a> <http://example.org/b> <http://example.org/c> {| <http://example.org/src> <http://example.org/x> |} .")]
     public async Task A_quoted_triple_is_refused_before_anything_is_written(string document)

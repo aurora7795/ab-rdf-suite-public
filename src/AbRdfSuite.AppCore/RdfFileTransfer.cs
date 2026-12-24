@@ -40,7 +40,11 @@ public static class RdfFileTransfer
         {
             var text = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
             var count = await new RdfTransfer(connector).ImportAsync(text, format, target, cancellationToken).ConfigureAwait(false);
-            return new TransferOutcome(true, $"Imported {count:N0} triple{(count == 1 ? string.Empty : "s")} from {name}" + (target is null ? "." : " into " + target + "."));
+            var changed = RdfTransfer.FindChangedIris(text, format, 3);
+            var warning = changed.Count == 0
+                ? string.Empty
+                : " Warning: the parser stores some IRIs in another form, for example <" + changed[0].Written + "> as <" + changed[0].Stored + ">. Queries must use the stored form.";
+            return new TransferOutcome(true, $"Imported {count:N0} triple{(count == 1 ? string.Empty : "s")} from {name}" + (target is null ? "." : " into " + target + ".") + warning);
         }
         catch (RdfException ex)
         {

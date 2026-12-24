@@ -31,3 +31,10 @@ var result = await store.QueryAsync("SELECT * WHERE { ?s ?p ?o } LIMIT 10");
 ```
 
 Run EQL through `AriadneSession` (see its XML docs and `tests/AbRdfSuite.Ariadne.Tests/Xml`).
+
+## IRIs are stored in the form dotNetRDF gives them
+
+dotNetRDF holds IRIs as `System.Uri`, so a few IRIs are stored in another form than the document wrote them: `http://example.org` becomes
+`http://example.org/`, `http://example.org/café` becomes `http://example.org/caf%C3%A9`, escaped unreserved characters are decoded and the host
+is lower-cased. Two forms of one IRI are two resources in a store. Write IRIs in the stored form, and query with it. `RdfTransfer.FindChangedIris`
+scans a document before import, and the clients add a warning to the import message when it finds one (#215).
