@@ -58,6 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Exporting results to a file the client cannot write (read-only, locked or full disk) shows the reason in the status line instead of ending RobinSPARQL (#246).
 - A store that does not answer while a Morse entity type picture is set, cleared or synchronised is reported in the status line instead of ending the client (#248).
 - A run history file that cannot be written is reported instead of failing the run, delete or clear action (#250).
+- `CREATE DIRECTIONAL_LINK_TYPE` and `CREATE NON_DIRECTIONAL_LINK_TYPE` stored the direction the wrong way round: a directional link type was saved as symmetric (holding in both directions) and a non-directional one as one-way, the opposite of the Types tab and ALTER ... MODIFY_DIRECTIONALITY. New link types now match them (#252). Link types already created through EQL before this change may be stored the wrong way round and are not changed. To check one, open it in the Types tab (or run `DESCRIBE LINK_TYPE name;`) and compare its directionality with what you meant; to correct it, run `ALTER LINK_TYPE name MODIFY_DIRECTIONALITY DIRECTIONAL;` or `NON_DIRECTIONAL;`.
 
 ### Added
 
