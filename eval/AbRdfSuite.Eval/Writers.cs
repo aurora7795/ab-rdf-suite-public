@@ -74,8 +74,16 @@ public sealed class CommandWriter : IQueryWriter
         timeout.CancelAfter(_timeout);
         var output = process.StandardOutput.ReadToEndAsync(timeout.Token);
         var error = process.StandardError.ReadToEndAsync(timeout.Token);
-        await process.StandardInput.WriteAsync(prompt).ConfigureAwait(false);
-        process.StandardInput.Close();
+        try
+        {
+            await process.StandardInput.WriteAsync(prompt).ConfigureAwait(false);
+            process.StandardInput.Close();
+        }
+        catch (IOException)
+        {
+            // The command ended without reading its input; its exit code and error say why.
+        }
+
         try
         {
             await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
