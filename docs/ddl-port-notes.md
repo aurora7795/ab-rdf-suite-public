@@ -14,7 +14,7 @@ The legacy `DDLEntityType`, `DDLLinkType` and `DDLAttributeType` classes are rep
 - **Deleting an entity type** also removes `rdfs:domain` and `rdfs:range` references to it, which the legacy result message claimed but the code did not do.
 - **Errors.** Missing records throw `AriadneRecordMissingException`; other refusals throw `AriadneGeneralException`. The legacy code returned message strings for several of these cases.
 - **Data type change.** The legacy `dateTime` conversion of Virtuoso values is gone; values are not rewritten.
-- **Link type flag.** `AriadneLinkType.IsUniDirectional` is stored as `owl:SymmetricProperty`. The name is kept from the legacy API but the flag means the link holds in both directions.
+- **Link type flag.** `AriadneLinkType.IsUniDirectional` is stored as `owl:SymmetricProperty`. The name is kept from the legacy API but the flag means the link holds in both directions. `CREATE DIRECTIONAL_LINK_TYPE` clears it and `CREATE NON_DIRECTIONAL_LINK_TYPE` sets it, as the Types tab does. Before #252 the two EQL statements did the opposite; a link type created that way can be corrected with `ALTER LINK_TYPE name MODIFY_DIRECTIONALITY DIRECTIONAL;` (or `NON_DIRECTIONAL`).
 
 ### Not ported
 

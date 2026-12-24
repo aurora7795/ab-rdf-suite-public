@@ -89,8 +89,9 @@ internal sealed class EqlModelBuilder(string defaultNamespace)
     {
         var (ns, name) = TypeRef(statement.Name);
 
-        // As in the XML reader, SubPropertyOf is parsed but not used.
-        var linkType = new AriadneLinkType { LinkTypeNamespace = ns, LinkTypeName = name, IsUniDirectional = statement.Directional };
+        // SubPropertyOf is parsed but not used. IsUniDirectional means "holds in both directions" (stored as owl:SymmetricProperty),
+        // so a DIRECTIONAL link type clears it, as the Types tab and ALTER ... MODIFY_DIRECTIONALITY do.
+        var linkType = new AriadneLinkType { LinkTypeNamespace = ns, LinkTypeName = name, IsUniDirectional = !statement.Directional };
         linkType.Domains.Add(ToUri(statement.From, ns));
         linkType.Ranges.Add(ToUri(statement.To, ns));
         return linkType;
