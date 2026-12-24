@@ -320,7 +320,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         SaveRuns();
     }
 
-    private void SaveRuns() => runStore?.Save(Runs.Items);
+    private void SaveRuns() => KeepOnDisk(() => runStore?.Save(Runs.Items));
 
     private void RecordHistory(string text)
     {
