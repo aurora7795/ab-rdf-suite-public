@@ -43,6 +43,7 @@ public sealed class EntityBySearchTests : IDisposable
 
         Assert.Equal("1 entity deleted", await RunAsync("DELETE ENTITY Person WHERE name = 'Ann';"));
 
+        // CellsAsync sorts, so the order the store happens to return does not matter.
         Assert.Equal("Bob|Cy", await CellsAsync("SELECT name FROM Person;"));
         Assert.Equal("Ann", await CellsAsync("SELECT name FROM Pet;"));
     }
