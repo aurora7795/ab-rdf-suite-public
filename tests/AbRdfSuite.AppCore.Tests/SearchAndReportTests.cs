@@ -299,6 +299,28 @@ public sealed class SearchAndReportTests : IDisposable
         Assert.Contains("Ann", builder.Table.Rows.Single());
     }
 
+    [Theory]
+    [InlineData("5", "5")]
+    [InlineData("-5", "-5")]
+    [InlineData("5.25", "5.25")]
+    [InlineData("1,000", "'1,000'")]
+    [InlineData("1,5", "'1,5'")]
+    [InlineData(".5", "'.5'")]
+    [InlineData("5.", "'5.'")]
+    [InlineData("1e5", "'1e5'")]
+    [InlineData("+5", "'+5'")]
+    public void Only_a_plain_number_is_written_without_quotes_in_eql(string value, string written)
+    {
+        var builder = Builder();
+        var person = builder.AddEntity();
+        person.EntityType = "Person";
+        person.AddCondition().Attribute = "age";
+        person.Conditions[0].Value = value;
+
+        Assert.Equal($"SELECT * FROM Person WHERE age = {written};", builder.ToTableEql());
+        Assert.Contains($"{person.Alias}.age = {written}", builder.ToEql(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task A_table_search_needs_one_named_entity_and_no_links_and_reports_what_is_wrong()
     {
