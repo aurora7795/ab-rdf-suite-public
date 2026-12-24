@@ -25,3 +25,4 @@
 - [API outline](api-outline.md)
 - [UI design](ui-design.md) and [UI style rules](ui-style.md)
 - [Port notes for the old DDL layer](ddl-port-notes.md)
+- [Architecture](architecture.md)

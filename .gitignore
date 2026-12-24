@@ -54,3 +54,4 @@ secrets.json
 appsettings.*.local.json
 *.local.morse
 .env.*
+site/
