@@ -36,6 +36,8 @@ internal sealed class DocumentHost : ContentControl
                 return new EqlView { DataContext = eql };
             case SchemaEditorViewModel types:
                 return new TypesView { DataContext = types };
+            case ChangeReviewViewModel changes:
+                return new ChangeReviewView { DataContext = changes };
             default:
                 return new TextBlock
                 {

@@ -12,7 +12,7 @@
             BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,0,0,1">
       <DockPanel Margin="12,0">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding IsConnected}">
-          <Button x:Name="NewDocumentButton" Content="New tab ▾" Classes="ghost" ToolTip.Tip="Open another canvas, search, report, EQL console or type editor">
+          <Button x:Name="NewDocumentButton" Content="New tab ▾" Classes="ghost" ToolTip.Tip="Open another canvas, search, report, EQL console, type editor or change review">
             <Button.Flyout>
               <MenuFlyout>
                 <MenuItem Header="Canvas" Tag="Canvas" Click="OnNewDocument" />
@@ -20,6 +20,7 @@
                 <MenuItem Header="Reports" Tag="Reports" Click="OnNewDocument" />
                 <MenuItem Header="EQL" Tag="Eql" Click="OnNewDocument" />
                 <MenuItem Header="Types" Tag="Types" Click="OnNewDocument" />
+                <MenuItem Header="Changes" Tag="Changes" Click="OnNewDocument" />
                 <MenuItem Header="Overview" Tag="Overview" Click="OnNewDocument" />
               </MenuFlyout>
             </Button.Flyout>

@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:ariadne="using:AbRdfSuite.Ariadne.ChangeSets"
+             xmlns:ui="using:AbRdfSuite.Ui"
+             x:Class="AbRdfSuite.Morse.ChangeReviewView"
+             x:DataType="core:ChangeReviewViewModel">
+  <DockPanel>
+    <ui:PageToolbar DockPanel.Dock="Top">
+      <ui:PageToolbar.RightContent>
+        <CheckBox x:Name="ShowAllBox" Content="Show decided too" IsChecked="{Binding ShowAll}" />
+      </ui:PageToolbar.RightContent>
+      <StackPanel Classes="group">
+        <Button x:Name="ApproveButton" Classes="primary" Content="Approve and apply" IsEnabled="{Binding CanDecide}" ToolTip.Tip="Apply the whole change set to the store as one SPARQL Update request" />
+        <Button x:Name="RejectButton" Content="Reject" IsEnabled="{Binding CanDecide}" ToolTip.Tip="Keep the data as it is and record the decision" />
+        <TextBox x:Name="NoteBox" Width="220" PlaceholderText="Reason (optional)" Text="{Binding Note}" />
+        <Border Classes="sep" />
+        <Button x:Name="RefreshButton" Classes="ghost" Content="Refresh" />
+      </StackPanel>
+    </ui:PageToolbar>
+    <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" Margin="12,4" FontSize="{DynamicResource UiFontSizeSmall}" Foreground="{DynamicResource UiText2}" />
+    <Grid ColumnDefinitions="300,6,*" Margin="12,8,12,8">
+      <ui:PagePanel Header="Proposed changes">
+        <ListBox x:Name="ChangeList" ItemsSource="{Binding Changes}" SelectedItem="{Binding Selected}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="ariadne:ChangeSet">
+              <StackPanel>
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Foreground="{DynamicResource UiText2}" FontSize="11">
+                  <Run Text="{Binding Status}" /><Run Text=" · " /><Run Text="{Binding Proposer}" /><Run Text=" · " /><Run Text="{Binding Id}" />
+                </TextBlock>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </ui:PagePanel>
+      <GridSplitter Grid.Column="1" Background="Transparent" />
+      <TabControl Grid.Column="2">
+        <TabItem Header="Graph">
+          <Grid RowDefinitions="Auto,*">
+            <TextBlock x:Name="SummaryText" Margin="0,8,0,4" Foreground="{DynamicResource UiText2}" TextWrapping="Wrap" />
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <Canvas x:Name="Surface" />
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+        <TabItem Header="Values">
+          <ScrollViewer>
+            <StackPanel x:Name="ValuesPanel" Margin="0,8,0,0" Spacing="10" />
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="Statements">
+          <TextBox x:Name="StatementsText" IsReadOnly="True" AcceptsReturn="True" FontFamily="{DynamicResource UiMonoFont}" />
+        </TabItem>
+        <TabItem Header="Decision">
+          <TextBox x:Name="DecisionText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" />
+        </TabItem>
+      </TabControl>
+    </Grid>
+  </DockPanel>
+</UserControl>
