@@ -200,6 +200,12 @@ public sealed class ReportViewModel : ObservableObject
             Status = "Error: " + ex.Message;
             return false;
         }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
+            return false;
+        }
         finally
         {
             IsBusy = false;

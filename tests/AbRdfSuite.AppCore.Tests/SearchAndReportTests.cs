@@ -50,6 +50,35 @@ public sealed class SearchAndReportTests : IDisposable
     private SearchBuilderViewModel Builder(Func<IReadOnlyList<Ariadne.NetworkSearch.NetworkSearchResult>, Task<string>>? add = null) => new(store, Ns, add);
 
     [Fact]
+    public async Task A_store_timeout_in_the_search_tab_is_reported_not_thrown()
+    {
+        var builder = new SearchBuilderViewModel(new TimingOutQueries(), Ns);
+
+        await builder.RefreshAsync();
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+
+        builder.AddEntity().EntityType = "Person";
+        builder.IsTable = true;
+        Assert.False(await builder.SearchAsync());
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+
+        builder.IsTable = false;
+        Assert.False(await builder.SearchAsync());
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+    }
+
+    private sealed class TimingOutQueries : AbRdfSuite.Ariadne.Connectors.IStoreConnector
+    {
+        public Uri? DefaultGraph => null;
+
+        public Task<AbRdfSuite.Ariadne.Connectors.QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default) =>
+            Task.FromException<AbRdfSuite.Ariadne.Connectors.QueryResult>(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) =>
+            Task.FromException(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+    }
+
+    [Fact]
     public async Task A_form_search_finds_the_networks_and_says_the_same_in_eql()
     {
         await SeedAsync();
