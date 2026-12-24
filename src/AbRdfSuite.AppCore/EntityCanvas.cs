@@ -517,6 +517,12 @@ public sealed class EntityCanvasViewModel : ObservableObject
             Status = "Error: " + ex.Message;
             return false;
         }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
+            return false;
+        }
     }
 
     /// <summary>Puts the entities of network search results on the canvas, with the links between them.</summary>
@@ -819,11 +825,7 @@ public sealed class EntityCanvasViewModel : ObservableObject
         return new AriadneLink(fromNamespace, fromUid, toNamespace, toUid, edge.LinkNamespace, edge.LinkName);
     }
 
-    private static (string Namespace, string Uid) Split(string iri)
-    {
-        var cut = iri.LastIndexOfAny(['/', '#']) + 1;
-        return (iri[..cut], iri[cut..]);
-    }
+    private static (string Namespace, string Uid) Split(string iri) => EntityIris.Split(iri);
 
     private async Task<CanvasNode> LoadNodeAsync(string entityNamespace, string uid)
     {
