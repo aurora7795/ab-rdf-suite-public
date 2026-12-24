@@ -29,7 +29,8 @@ Before this ADR, importing a document with a quoted triple failed with a generic
 2. **Fail clearly and early.** `RdfTransfer.ImportAsync` converts every triple before it sends the first update, and refuses a quoted triple with a `NotSupportedException` that names this ADR. RDF 1.2-only syntax stays a parse error from the library. Both are covered by tests.
 3. **Reification is the interim answer.** Anyone who needs statement-level metadata today uses classic reification or a named graph; the suite neither blocks nor helps with it.
 4. **Revisit when all three hold:** RDF 1.2 and SPARQL 1.2 are W3C Recommendations; a dotNetRdf release (or the replacement chosen in the follow-up) parses and writes them; both reference stores pass a live round trip of a triple term. Then add a term kind for triple terms to `SparqlTerms`, the result parser and the writers.
-5. **Tracking** is by the follow-up issues, not by this ADR: the live store check (#113) and the choice of parser (#114, needs a decision).
+5. **Parser choice (#114, decided 2026-12-24): wait, then contribute.** We write no RDF 1.2 parser of our own and do no work on this now. When the revisit condition in point 4 is met on the standards side and dotNetRdf still lacks RDF 1.2 syntax (triple terms, base direction, `VERSION`), we help add it to dotNetRdf rather than keep a parser of our own, so the suite keeps one dependency. Writing our own thin parser, or delegating parsing to the stores, were considered and not chosen.
+6. **Tracking** is by the live store check (#113) and the revisit in point 4.
 
 ## Consequences
 
