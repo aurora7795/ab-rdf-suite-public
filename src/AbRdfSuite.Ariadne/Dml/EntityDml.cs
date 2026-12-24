@@ -35,6 +35,7 @@ public sealed class EntityDml
     /// <summary>Creates an entity with a new identifier.</summary>
     /// <remarks>
     /// Attribute names may be short names; each is resolved against the attribute types in the entity type's domain.
+    /// An empty value of a non-string attribute is left out, because it is not a valid value of that type.
     /// Values are stored with the data type of the attribute type, whatever <see cref="AriadneEntityAttribute.DataType"/> says.
     /// All statements are sent as one update, so a failed check leaves nothing behind.
     /// </remarks>
@@ -76,6 +77,12 @@ public sealed class EntityDml
 
             var dataType = await _schema.AttributeTypes.GetDataTypeAsync(attNs, attName, cancellationToken).ConfigureAwait(false);
             var value = attribute.Value ?? string.Empty;
+            if (value.Length == 0 && dataType is not (null or "string"))
+            {
+                // An empty value is "no value" (an unbound search cell copied with %alias.column); it is not a valid number, date or boolean.
+                continue;
+            }
+
             triples.Add(new(
                 subject,
                 SparqlTerms.Iri(attNs + attName),

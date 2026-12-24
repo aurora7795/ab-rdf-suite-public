@@ -112,3 +112,5 @@ query when `SELECT` follows it, and as another filter otherwise.
 - `QUERYAS %name` keeps the rows of a search (or the UID of a created entity). A later statement in the same transaction that uses
   `%name.column` or `%name.UID` runs once per row; several aliases are joined row by row, a search with no rows skips the statement,
   and one statement runs at most 1,000 times (#30). `SELECT *` includes the `UID` column.
+  A cell of an attribute the entity does not have is empty, and `CREATE ENTITY` leaves out an empty value of an attribute that is not a
+  string, so a copy made with `%name.column` does not get an invalid empty number or date (#223).
