@@ -22,7 +22,7 @@ answers, and the first that can store takes new passwords.
 | Store | Platforms | Stores? | Notes |
 | --- | --- | --- | --- |
 | `EnvironmentCredentialStore` | all | no | Reads `ABRDF_SECRET_` plus the key in upper case with every other character replaced by `_`. For `morse:Local Fuseki` that is `ABRDF_SECRET_MORSE_LOCAL_FUSEKI`. The documented fallback for servers, containers and CI. |
-| `MacKeychainCredentialStore` | macOS | yes | The login Keychain, through the `security` tool, under the service `AbRdfSuite`. |
+| `MacKeychainCredentialStore` | macOS | yes | The login Keychain, through the `security` tool, under the service `AbRdfSuite`. The password goes in through standard input (`security -i`), never as an argument. |
 | `LinuxSecretServiceCredentialStore` | Linux | yes | GNOME Keyring or KWallet, through `secret-tool` (package `libsecret-tools`), under the service `AbRdfSuite`. Used only when `secret-tool` is installed. The password goes in through standard input. |
 | `DpapiCredentialStore` | Windows | yes | `credentials.dat` beside `workspace.json`, each password encrypted with DPAPI for the current user. |
 | `InMemoryCredentialStore` | all | yes | Lives until the process ends. |

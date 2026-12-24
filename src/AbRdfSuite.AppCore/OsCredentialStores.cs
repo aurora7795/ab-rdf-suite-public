@@ -19,7 +19,7 @@ public static class OsCredentialStores
     public const string ServiceName = "AbRdfSuite";
 
     /// <summary>Runs a program for real. A program that is missing gives exit code -1.</summary>
-    public static readonly ToolRunner DefaultRunner = Run;
+    public static readonly ToolRunner DefaultRunner = (file, args, input) => Run(file, args, input);
 
     /// <summary>Creates the store for the current system: Keychain on macOS, Secret Service on Linux, DPAPI on Windows.</summary>
     /// <param name="runner">What runs the tools; <see langword="null"/> for the real one.</param>
@@ -54,7 +54,16 @@ public static class OsCredentialStores
         return new ChainedCredentialStore([.. stores]);
     }
 
-    private static (int ExitCode, string Output) Run(string fileName, IReadOnlyList<string> arguments, string? standardInput)
+    /// <summary>How long a credential tool may run before it is killed and reported as failed.</summary>
+    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>Runs a program, draining its output while the input is written, and kills it when it runs past the timeout.</summary>
+    /// <param name="fileName">The program.</param>
+    /// <param name="arguments">The arguments, one per entry.</param>
+    /// <param name="standardInput">Text written to the program's input, or <see langword="null"/>.</param>
+    /// <param name="timeout">How long to wait; <see langword="null"/> for <see cref="DefaultTimeout"/>.</param>
+    /// <returns>The exit code and the standard output; -1 when the program is missing, cannot start or was killed for running too long.</returns>
+    public static (int ExitCode, string Output) Run(string fileName, IReadOnlyList<string> arguments, string? standardInput, TimeSpan? timeout = null)
     {
         var info = new ProcessStartInfo(fileName)
         {
@@ -77,17 +86,31 @@ public static class OsCredentialStores
                 return (-1, string.Empty);
             }
 
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
             if (standardInput is not null)
             {
-                process.StandardInput.Write(standardInput);
-                process.StandardInput.Close();
+                try
+                {
+                    process.StandardInput.Write(standardInput);
+                    process.StandardInput.Close();
+                }
+                catch (IOException)
+                {
+                    // The tool closed its input early; its exit code says what happened.
+                }
             }
 
-            var error = process.StandardError.ReadToEndAsync();
-            var output = process.StandardOutput.ReadToEnd();
+            if (!process.WaitForExit(timeout ?? DefaultTimeout))
+            {
+                process.Kill(entireProcessTree: true);
+                process.WaitForExit();
+                return (-1, string.Empty);
+            }
+
             process.WaitForExit();
             error.GetAwaiter().GetResult();
-            return (process.ExitCode, output);
+            return (process.ExitCode, output.GetAwaiter().GetResult());
         }
         catch (System.ComponentModel.Win32Exception)
         {
@@ -113,15 +136,19 @@ public sealed class MacKeychainCredentialStore(ToolRunner runner) : ICredentialS
     }
 
     /// <inheritdoc/>
-    /// <remarks>The <c>security</c> tool takes the password as an argument, so it is visible to other processes of the same user for the moment the tool runs.</remarks>
+    /// <remarks>The password never goes into the arguments of a process: <c>security -i</c> reads the command from standard input, with the password as hexadecimal (<c>-X</c>) so no quoting can change it. The result is read back, because the interactive mode does not report a failed command in its exit code.</remarks>
     public void SetSecret(string key, string secret)
     {
-        var (code, _) = runner(Tool, ["add-generic-password", "-U", "-s", OsCredentialStores.ServiceName, "-a", key, "-w", secret], null);
-        if (code != 0)
+        var hex = Convert.ToHexString(Encoding.UTF8.GetBytes(secret));
+        var command = "add-generic-password -U -s " + Quote(OsCredentialStores.ServiceName) + " -a " + Quote(key) + " -X " + hex + "\n";
+        var (code, _) = runner(Tool, ["-i"], command);
+        if (code != 0 || GetSecret(key) != secret)
         {
             throw new InvalidOperationException("The macOS Keychain did not accept the password (exit code " + code + ").");
         }
     }
+
+    private static string Quote(string value) => "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
 
     /// <inheritdoc/>
     public void RemoveSecret(string key) => runner(Tool, ["delete-generic-password", "-s", OsCredentialStores.ServiceName, "-a", key], null);
