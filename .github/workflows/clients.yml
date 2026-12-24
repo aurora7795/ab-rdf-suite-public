@@ -64,6 +64,7 @@ jobs:
     name: ${{ matrix.app }} ${{ matrix.rid }} dmg
     needs: build
     runs-on: macos-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -76,8 +77,10 @@ jobs:
           name: client-${{ matrix.app }}-${{ matrix.rid }}
           path: dist
       - name: Build the disk image
+        timeout-minutes: 5
         run: scripts/make-dmg.sh dist/AbRdfSuite-*-${{ matrix.rid }}.zip dist
       - name: Check that it mounts and holds the app
+        timeout-minutes: 5
         run: |
           mnt="$(mktemp -d)"
           hdiutil attach dist/*.dmg -mountpoint "$mnt" -nobrowse -readonly
