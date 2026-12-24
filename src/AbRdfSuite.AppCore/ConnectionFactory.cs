@@ -93,8 +93,9 @@ public sealed class ConnectionFactory(ICredentialStore credentials, HttpMessageH
             // An HTTP timeout surfaces as a cancellation that nobody asked for.
             return new ConnectionTestResult(false, "The endpoint did not answer in time.", clock.Elapsed);
         }
-        catch (Exception ex) when (ex is StoreException or HttpRequestException or InvalidOperationException)
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or InvalidOperationException or VDS.RDF.RdfException or IOException or UnauthorizedAccessException)
         {
+            // A local file that is damaged or locked fails while it is opened, before any query is sent.
             return new ConnectionTestResult(false, ex.Message, clock.Elapsed);
         }
     }
