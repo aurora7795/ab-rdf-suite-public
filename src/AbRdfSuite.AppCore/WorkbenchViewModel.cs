@@ -16,6 +16,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly Func<ConnectionProfile, QueryWorkbench> workbenchFactory;
     private readonly WorkspaceStore? store;
     private readonly TabsStore? tabsStore;
+    private string lastSaveError = string.Empty;
     private readonly RunHistoryStore? runStore;
     private readonly ProfileList profileList;
     private int tabCounter;
@@ -276,7 +277,27 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     /// <summary>Writes the open tabs, their text and the tab in front, when a tabs store was given.</summary>
     public void SaveTabs() =>
-        tabsStore?.Save(new TabsSession([.. Tabs.Select(t => new EditorTabState(t.Title, t.Profile.Name, t.QueryText, t.Syntax))], Tabs.IndexOf(activeTab)));
+        KeepOnDisk(() => tabsStore?.Save(new TabsSession([.. Tabs.Select(t => new EditorTabState(t.Title, t.Profile.Name, t.QueryText, t.Syntax))], Tabs.IndexOf(activeTab))));
+
+    /// <summary>Gets why the last save of the tabs or connections failed, or an empty string when it worked. A failed save never fails the action that caused it.</summary>
+    public string LastSaveError
+    {
+        get => lastSaveError;
+        private set => SetProperty(ref lastSaveError, value);
+    }
+
+    private void KeepOnDisk(Action save)
+    {
+        try
+        {
+            save();
+            LastSaveError = string.Empty;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LastSaveError = "Could not save: " + ex.Message;
+        }
+    }
 
     private EditorTabViewModel NewTab(ConnectionProfile profile, bool select)
     {
@@ -321,5 +342,5 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
     }
 
-    private void Persist() => store?.Save(new Workspace([.. Profiles], [.. History]));
+    private void Persist() => KeepOnDisk(() => store?.Save(new Workspace([.. Profiles], [.. History])));
 }
