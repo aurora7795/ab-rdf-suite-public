@@ -47,7 +47,21 @@ public sealed class WorkspaceStore
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or NotSupportedException)
         {
+            KeepCopyOfUnreadableFile();
             return Workspace.Default;
+        }
+    }
+
+    /// <summary>Copies a file that could not be read to <c>.unreadable</c> beside it, so the next save does not destroy the only copy.</summary>
+    private void KeepCopyOfUnreadableFile()
+    {
+        try
+        {
+            File.Copy(path, path + ".unreadable", overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The copy is best effort; the original stays in place until the next save.
         }
     }
 
