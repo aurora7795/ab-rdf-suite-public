@@ -158,6 +158,16 @@ public sealed class GuardrailTests : IDisposable
         Assert.Empty(harmless["rows"]!.AsArray());
     }
 
+    [Theory]
+    [InlineData("SELECT * WHERE { <http://example.org/ns#a> ?p ?o . SERVICE <http://example.org/sparql> { ?s ?p2 ?o2 } }")]
+    [InlineData("SELECT * WHERE { ?s <http://example.org/ns#p> ?o . SERVICE SILENT <http://example.org/sparql> { ?s ?p2 ?o2 } }")]
+    public async Task Sparql_service_after_an_iri_with_a_hash_is_still_refused(string query)
+    {
+        var (_, federated) = await ToolAsync("run_sparql", new JsonObject { ["query"] = query });
+
+        Assert.Equal("federation", federated["error"]!["code"]!.GetValue<string>());
+    }
+
     [Fact]
     public async Task A_sparql_syntax_error_says_where_it_is()
     {
