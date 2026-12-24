@@ -1,4 +1,5 @@
 using AbRdfSuite.AppCore;
+using AbRdfSuite.Ui;
 using AbRdfSuite.Ariadne.Tests.Support;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -199,6 +200,29 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
 
         await model.DeleteSelectedAsync();
         Assert.Empty(view.Drawing.Children.OfType<Polygon>());
+    });
+
+    [Fact]
+    public Task Deleting_from_the_canvas_asks_first_and_cancel_keeps_the_entity() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var (view, model, _) = await OpenAsync(store);
+        model.SelectedType = model.Palette.Single(t => t.Name == "Person");
+        await view.AddEntityAsync(Fill(("name", "Ann")));
+        var asked = new List<string>();
+
+        await view.DeleteSelectedWithConfirmationAsync(dialog =>
+        {
+            asked.Add(((ConfirmDialog)dialog).Question);
+            return Task.FromResult(false);
+        });
+
+        Assert.Single(model.Nodes);
+        Assert.Contains("Ann", Assert.Single(asked), StringComparison.Ordinal);
+
+        await view.DeleteSelectedWithConfirmationAsync(_ => Task.FromResult(true));
+
+        Assert.Empty(model.Nodes);
     });
 
     [Fact]
