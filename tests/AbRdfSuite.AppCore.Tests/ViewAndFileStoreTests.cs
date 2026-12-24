@@ -115,6 +115,31 @@ public sealed class ViewAndFileStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task A_damaged_file_connection_fails_the_test_instead_of_throwing()
+    {
+        await File.WriteAllTextAsync(P("broken.nq"), "this is not n-quads");
+        var factory = new ConnectionFactory(new InMemoryCredentialStore());
+
+        var result = await factory.TestAsync(ConnectionProfile.ForFile("Broken", P("broken.nq"), Ns));
+
+        Assert.False(result.Succeeded);
+        Assert.NotEmpty(result.Message);
+    }
+
+    [Fact]
+    public async Task Running_a_query_on_a_damaged_file_connection_reports_an_error_in_the_tab()
+    {
+        await File.WriteAllTextAsync(P("broken2.nq"), "this is not n-quads");
+        var factory = new ConnectionFactory(new InMemoryCredentialStore());
+        var profile = ConnectionProfile.ForFile("Broken", P("broken2.nq"), Ns);
+        var model = new WorkbenchViewModel(p => new QueryWorkbench(factory.Open(p).Connector), profile);
+
+        await model.RunAsync();
+
+        Assert.StartsWith("Error: could not open Broken", model.Status, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_file_connection_works_without_a_server_and_keeps_its_data_between_sessions()
     {
         var profile = ConnectionProfile.ForFile("Scratch", P("scratch.nq"), Ns);
