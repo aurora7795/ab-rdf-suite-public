@@ -17,6 +17,7 @@ AB RDF Suite is a modern, tested, cross-platform rewrite of an older .NET suite 
 ## What you get
 
 - **Ariadne**, a .NET library that maps entity and link DDL and DML, search and network search onto RDF and SPARQL.
+- **A read-only MCP server** ([src/AbRdfSuite.Mcp](src/AbRdfSuite.Mcp/README.md)) that gives an AI client the schema and bounded EQL and SPARQL queries over stdio.
 - **EQL**, a small language for types, data and queries, compiled to SPARQL. Every statement is covered by a golden test.
 - **Morse**, a desktop app to draw, search and edit your data as a network: canvas, pattern search, reports, an EQL
   console and a type editor.
@@ -65,7 +66,7 @@ macOS in CI. There are no packaged releases yet: for now you run from source. Wo
 
 - Self-contained release builds and NuGet packages ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14),
   [#7](https://github.com/aurora7795/ab-rdf-suite-public/issues/7)).
-- An MCP server and an assistant that drafts EQL with confirm-before-run (#42 to #47, #19).
+- More MCP work and an assistant that drafts EQL with confirm-before-run (#44 to #47, #19; the read-only server is in).
 - RDF 1.2 support ([#114](https://github.com/aurora7795/ab-rdf-suite-public/issues/114)).
 
 See the [open issues](https://github.com/aurora7795/ab-rdf-suite-public/issues) and the [changelog](CHANGELOG.md).

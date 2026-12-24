@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AbRdfSuite.Mcp</RootNamespace>
+    <AssemblyName>abrdf-mcp</AssemblyName>
+    <Description>Model Context Protocol server over Ariadne: typed entities, schema and EQL for any SPARQL 1.1 store.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AbRdfSuite.Ariadne\AbRdfSuite.Ariadne.csproj" />
+  </ItemGroup>
+</Project>
