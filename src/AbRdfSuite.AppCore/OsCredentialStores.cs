@@ -225,6 +225,16 @@ public sealed class DpapiCredentialStore : ICredentialStore
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
+            // Keep what is there: the next save would otherwise replace an unreadable file with one that holds only the new secret.
+            try
+            {
+                File.Copy(path, path + ".unreadable", overwrite: true);
+            }
+            catch (Exception copy) when (copy is IOException or UnauthorizedAccessException)
+            {
+                // Best effort.
+            }
+
             return [];
         }
     }

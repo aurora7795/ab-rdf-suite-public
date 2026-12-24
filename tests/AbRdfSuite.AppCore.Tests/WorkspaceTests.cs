@@ -19,6 +19,19 @@ public sealed class WorkspaceTests : IDisposable
     private string FilePath => Path.Combine(directory, "sub", "workspace.json");
 
     [Fact]
+    public void A_damaged_file_is_kept_beside_the_workspace_before_it_can_be_overwritten()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "{ not json");
+        var store = new WorkspaceStore(FilePath);
+
+        _ = store.Load();
+        store.Save(Workspace.Default);
+
+        Assert.Equal("{ not json", File.ReadAllText(FilePath + ".unreadable"));
+    }
+
+    [Fact]
     public void A_missing_or_damaged_file_gives_the_default_workspace()
     {
         var store = new WorkspaceStore(FilePath);
