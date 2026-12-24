@@ -138,9 +138,14 @@ public sealed class QueryWorkbench
             var message = string.Create(CultureInfo.InvariantCulture, $"{rows.Count} row(s).");
             return new WorkbenchResult(WorkbenchResultKind.Table, result.Variables, rows, message, clock.Elapsed, ResultSet: result.ResultSet);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             return Error("Cancelled.", clock);
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            return Error("The store did not answer in time.", clock);
         }
         catch (AggregateException ex)
         {

@@ -84,9 +84,14 @@ public sealed class ConnectionFactory(ICredentialStore credentials, HttpMessageH
                 ? new ConnectionTestResult(false, "The endpoint answered, but not with a SPARQL ASK result.", clock.Elapsed)
                 : new ConnectionTestResult(true, profile.IsFile ? "Opened " + Path.GetFileName(profile.FilePath) + "." : "Connected to " + profile.QueryEndpoint.Host + ".", clock.Elapsed);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             return new ConnectionTestResult(false, "Cancelled.", clock.Elapsed);
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            return new ConnectionTestResult(false, "The endpoint did not answer in time.", clock.Elapsed);
         }
         catch (Exception ex) when (ex is StoreException or HttpRequestException or InvalidOperationException)
         {

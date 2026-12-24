@@ -84,6 +84,30 @@ public sealed class WorkbenchTests
         Assert.Contains("Name or service not known", result.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task A_store_timeout_is_not_reported_as_a_cancel()
+    {
+        // An HTTP timeout surfaces as a TaskCanceledException while the caller's token is untouched.
+        var store = new FakeStore { Failure = new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout") };
+
+        var result = await new QueryWorkbench(store).RunAsync("SELECT * WHERE { ?s ?p ?o }");
+
+        Assert.Equal(WorkbenchResultKind.Error, result.Kind);
+        Assert.Equal("The store did not answer in time.", result.Message);
+    }
+
+    [Fact]
+    public async Task A_cancel_by_the_caller_is_still_reported_as_a_cancel()
+    {
+        using var source = new CancellationTokenSource();
+        await source.CancelAsync();
+        var store = new FakeStore { Failure = new OperationCanceledException(source.Token) };
+
+        var result = await new QueryWorkbench(store).RunAsync("SELECT * WHERE { ?s ?p ?o }", source.Token);
+
+        Assert.Equal("Cancelled.", result.Message);
+    }
+
     private sealed class FakeStore : IStoreConnector
     {
         public Uri? DefaultGraph => null;
