@@ -580,11 +580,18 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var stream = await file.OpenWriteAsync();
-        await using (stream.ConfigureAwait(true))
+        try
         {
-            stream.SetLength(0);
-            await ExportAsync(stream);
+            var stream = await file.OpenWriteAsync();
+            await using (stream.ConfigureAwait(true))
+            {
+                stream.SetLength(0);
+                await ExportAsync(stream);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = "Could not export: " + ex.Message;
         }
     }
 
