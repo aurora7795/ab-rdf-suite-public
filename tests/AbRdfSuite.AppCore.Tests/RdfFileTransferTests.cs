@@ -37,6 +37,35 @@ public sealed class RdfFileTransferTests : IDisposable
     }
 
     [Fact]
+    public async Task A_store_timeout_during_import_or_export_is_reported_not_thrown()
+    {
+        var path = Path.Combine(folder, "t.ttl");
+        await File.WriteAllTextAsync(path, "<http://example.org/s> <http://example.org/p> \"one\" .");
+        var store = new TimingOutStore();
+
+        var import = await RdfFileTransfer.ImportAsync(store, path, null);
+        var export = await RdfFileTransfer.ExportGraphAsync(store, Path.Combine(folder, "out.ttl"), null);
+
+        Assert.False(import.Succeeded);
+        Assert.Contains("did not answer in time", import.Message, StringComparison.Ordinal);
+        Assert.False(export.Succeeded);
+    }
+
+    private sealed class TimingOutStore : IStoreConnector, IGraphQueryConnector
+    {
+        public Uri? DefaultGraph => null;
+
+        public Task<QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default) =>
+            Task.FromException<QueryResult>(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) =>
+            Task.FromException(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+
+        public Task<VDS.RDF.IGraph> QueryGraphAsync(string sparqlQuery, CancellationToken cancellationToken = default) =>
+            Task.FromException<VDS.RDF.IGraph>(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+    }
+
+    [Fact]
     public async Task An_iri_the_parser_rewrites_is_reported_after_the_import()
     {
         var path = Path.Combine(folder, "iri.ttl");

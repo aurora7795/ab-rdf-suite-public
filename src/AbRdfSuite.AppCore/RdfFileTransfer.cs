@@ -52,7 +52,7 @@ public static class RdfFileTransfer
         }
         catch (Exception ex) when (IsExpected(ex))
         {
-            return new TransferOutcome(false, $"Import of {name} failed: {ex.Message}");
+            return new TransferOutcome(false, $"Import of {name} failed: {Reason(ex)}");
         }
     }
 
@@ -98,7 +98,7 @@ public static class RdfFileTransfer
         }
         catch (Exception ex) when (IsExpected(ex))
         {
-            return new TransferOutcome(false, $"Export to {name} failed: {ex.Message}");
+            return new TransferOutcome(false, $"Export to {name} failed: {Reason(ex)}");
         }
     }
 
@@ -121,6 +121,9 @@ public static class RdfFileTransfer
         return false;
     }
 
+    // An HTTP timeout surfaces as a cancellation, so a cancellation is reported as either.
+    private static string Reason(Exception ex) => ex is OperationCanceledException ? "it was cancelled or the store did not answer in time." : ex.Message;
+
     private static bool IsExpected(Exception ex) =>
-        ex is IOException or UnauthorizedAccessException or StoreException or AriadneGeneralException or HttpRequestException or NotSupportedException or InvalidOperationException;
+        ex is OperationCanceledException or IOException or UnauthorizedAccessException or StoreException or AriadneGeneralException or HttpRequestException or NotSupportedException or InvalidOperationException;
 }
