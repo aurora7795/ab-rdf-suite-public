@@ -45,7 +45,7 @@ public static partial class QueryGuard
             }
             catch (EqlSyntaxException e)
             {
-                throw new RefusedException("syntax", e.Message, "Check docs/eql-grammar.md or the eql-grammar prompt; fix the statement and send it again.", e.Line + lineOffset, e.Column);
+                throw new RefusedException("syntax", e.Message, "Check the abrdf://eql/grammar resource or the write_eql prompt; fix the statement and send it again.", e.Line + lineOffset, e.Column);
             }
 
             if (statement is not (EqlSearch or EqlListEntityTypes or EqlListLinkTypes or EqlDescribeEntityType or EqlDescribeLinkType or EqlDescribeAttributeType))

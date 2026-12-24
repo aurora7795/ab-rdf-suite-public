@@ -6,6 +6,11 @@
     <Description>Model Context Protocol server over Ariadne: typed entities, schema and EQL for any SPARQL 1.1 store.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The grammar page is the single source for the grammar resource; the examples feed the examples resource and the prompt. -->
+    <EmbeddedResource Include="..\..\docs\eql-grammar.md" LogicalName="eql-grammar.md" />
+    <EmbeddedResource Include="Content\demo-examples.json" LogicalName="demo-examples.json" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AbRdfSuite.Ariadne\AbRdfSuite.Ariadne.csproj" />
   </ItemGroup>
 </Project>
