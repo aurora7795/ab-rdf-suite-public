@@ -372,6 +372,11 @@ public sealed partial class SearchBuilderViewModel : ObservableObject
         {
             Status = "Error: " + ex.Message;
         }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
+        }
     }
 
     /// <summary>Adds an entity to the search with the next free alias.</summary>
@@ -723,6 +728,12 @@ public sealed partial class SearchBuilderViewModel : ObservableObject
             Status = "Error: " + ex.Message;
             return false;
         }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
+            return false;
+        }
         finally
         {
             IsBusy = false;
@@ -766,6 +777,12 @@ public sealed partial class SearchBuilderViewModel : ObservableObject
         catch (Exception ex) when (ex is AriadneGeneralException or StoreException or FormatException or HttpRequestException or InvalidOperationException)
         {
             Status = "Error: " + ex.Message;
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
             return false;
         }
         finally
