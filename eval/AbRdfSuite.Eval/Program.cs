@@ -17,6 +17,7 @@ if (arguments.ContainsKey("help"))
           --limit <n>                  only the first n questions
           --data <file>                the demo data (default: samples/demo.nq found above the current folder)
           --out <folder>               write the report (.md and .json) and the prompts (.prompts.txt) there
+          --rescore <report.json>      score the queries of an earlier report again with the current rules (no model is asked); needs --out
           --write-expected             print questions.json with the expected answers filled in from the reference EQL, and exit
         """);
     return 0;
@@ -43,6 +44,29 @@ if (arguments.ContainsKey("write-expected"))
     }
 
     Console.Out.Write(QuestionSet.ToJson(filled));
+    return 0;
+}
+
+if (arguments.TryGetValue("rescore", out var earlier))
+{
+    var old = RunReport.FromJson(await File.ReadAllTextAsync(earlier));
+    var byId = questions.ToDictionary(q => q.Id, StringComparer.Ordinal);
+    var again = new List<Attempt>();
+    foreach (var attempt in old.Attempts)
+    {
+        again.Add(byId.TryGetValue(attempt.QuestionId, out var question) ? await evaluator.ScoreAsync(question, attempt.Track, attempt.Candidate) : attempt);
+    }
+
+    var rescored = old with { Attempts = again };
+    Console.Out.WriteLine(rescored.ToMarkdown());
+    if (arguments.TryGetValue("out", out var into) && into.Length > 0)
+    {
+        Directory.CreateDirectory(into);
+        var name = $"{old.Date:yyyyMMdd-HHmm}-{string.Concat(old.Writer.Where(char.IsLetterOrDigit))}";
+        await File.WriteAllTextAsync(Path.Combine(into, name + ".md"), rescored.ToMarkdown());
+        await File.WriteAllTextAsync(Path.Combine(into, name + ".json"), rescored.ToJson());
+    }
+
     return 0;
 }
 

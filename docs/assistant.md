@@ -30,4 +30,4 @@ The pieces are in `AbRdfSuite.Ariadne.Assist` and do not depend on the client: `
 
 ## How good is it
 
-That depends on the model, so measure it: the [evaluation harness](eval.md) asks a model 58 questions about the demo dataset with this same prompt and scores the answers by the rows they return, and the results folder shows what each model scored.
+That depends on the model, so measure it: the [evaluation harness](eval.md) asks a model 58 questions about the demo dataset with this same prompt and scores the answers by the rows they return. With a small local model (gemma4:e4b, 9.5 GB, one attempt each) 54 of 58 were right, all four misses were searches over several links; raw SPARQL with a comparable prompt got none. The [results folder](eval-results/) has every query.

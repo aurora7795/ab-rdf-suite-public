@@ -132,6 +132,21 @@ public sealed class EvalTests : IAsyncLifetime, IDisposable
     public void The_query_is_taken_from_the_first_code_block_or_the_whole_reply(string reply, string expected) =>
         Assert.Equal(expected, Reply.Query(reply));
 
+    [Theory]
+    [InlineData("Orbit Labs|Software|2015", "Orbit Labs", true)]
+    [InlineData("Software|2015", "Orbit Labs", false)]
+    [InlineData("Nova Energy|Energy", "Orbit Labs", false)]
+    [InlineData("Orbit Labs|Software;Nova Energy|Energy", "Orbit Labs", false)]
+    [InlineData("Orbit Labs;Orbit Labs", "Orbit Labs", true)]
+    [InlineData("Ann|Engineer;Bo|Engineer", "Ann;Bo", true)]
+    [InlineData("Ann|Bo", "Ann;Bo", false)]
+    public void Extra_values_in_a_returned_row_are_fine_but_missing_ones_and_extra_rows_are_not(string returned, string expected, bool answers)
+    {
+        static List<IReadOnlyList<string>> Rows(string text) => [.. text.Split(';').Select(r => (IReadOnlyList<string>)[.. r.Split('|').OrderBy(v => v, StringComparer.Ordinal)])];
+
+        Assert.Equal(answers, Evaluator.Matches(Rows(returned), Rows(expected)));
+    }
+
     [Fact]
     public async Task The_assistant_prompt_is_the_default_and_is_what_the_client_sends()
     {
