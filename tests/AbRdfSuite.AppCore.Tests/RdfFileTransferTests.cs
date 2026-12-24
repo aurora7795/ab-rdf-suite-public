@@ -37,6 +37,19 @@ public sealed class RdfFileTransferTests : IDisposable
     }
 
     [Fact]
+    public async Task An_iri_the_parser_rewrites_is_reported_after_the_import()
+    {
+        var path = Path.Combine(folder, "iri.ttl");
+        await File.WriteAllTextAsync(path, "<http://example.org> <http://example.org/p> <http://example.org/café> .");
+        using var store = new LocalStoreConnector();
+
+        var outcome = await RdfFileTransfer.ImportAsync(store, path, null);
+
+        Assert.True(outcome.Succeeded, outcome.Message);
+        Assert.Contains("Warning: the parser stores some IRIs in another form, for example <http://example.org> as <http://example.org/>", outcome.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_chosen_graph_receives_the_triples()
     {
         var path = Path.Combine(folder, "g.ttl");

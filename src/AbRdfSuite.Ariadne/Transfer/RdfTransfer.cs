@@ -30,7 +30,7 @@ public enum RdfFormat
 /// Blank nodes are scoped to one SPARQL request, so a document that has any is sent as one request; a document without is sent in
 /// batches of <see cref="BatchSize"/> triples. Export needs a connector that also implements <see cref="IGraphQueryConnector"/>.
 /// </remarks>
-public sealed class RdfTransfer
+public sealed partial class RdfTransfer
 {
     private readonly IStoreConnector _connector;
 
@@ -140,6 +140,42 @@ public sealed class RdfTransfer
     /// <exception cref="NotSupportedException">The connector cannot run CONSTRUCT queries.</exception>
     public Task<string> ExportGraphAsync(RdfFormat format, Uri? graph = null, CancellationToken cancellationToken = default) =>
         ExportAsync("?s ?p ?o .", format, graph, cancellationToken);
+
+    /// <summary>
+    /// Finds IRIs in a document that the parser will store in another form: dotNetRDF holds IRIs as <see cref="Uri"/>, which adds a slash after
+    /// a bare host, escapes non-ASCII letters, decodes escaped unreserved characters and lower-cases the host (#215).
+    /// </summary>
+    /// <param name="text">The document.</param>
+    /// <param name="format">Its syntax.</param>
+    /// <param name="limit">The most changes to report.</param>
+    /// <returns>Pairs of the IRI as written and as it will be stored. Empty when nothing changes. The scan reads the text, so an IRI written with <c>\u</c> escapes is not seen.</returns>
+    public static IReadOnlyList<(string Written, string Stored)> FindChangedIris(string text, RdfFormat format, int limit = 5)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var pattern = format == RdfFormat.JsonLd ? JsonLdIri() : AngleIri();
+        var changes = new List<(string, string)>();
+        foreach (System.Text.RegularExpressions.Match match in pattern.Matches(text))
+        {
+            var written = match.Groups[1].Value;
+            if (Uri.TryCreate(written, UriKind.Absolute, out var uri) && !string.Equals(uri.AbsoluteUri, written, StringComparison.Ordinal)
+                && !changes.Any(c => c.Item1 == written))
+            {
+                changes.Add((written, uri.AbsoluteUri));
+                if (changes.Count >= limit)
+                {
+                    break;
+                }
+            }
+        }
+
+        return changes;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("<([^<>\"{}|^`\\\\\\s]+)>", System.Text.RegularExpressions.RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
+    private static partial System.Text.RegularExpressions.Regex AngleIri();
+
+    [System.Text.RegularExpressions.GeneratedRegex("\"@id\"\\s*:\\s*\"([^\"\\\\]+)\"", System.Text.RegularExpressions.RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
+    private static partial System.Text.RegularExpressions.Regex JsonLdIri();
 
     /// <summary>Reads a document into a store of graphs. Exposed so a client can check a file before it imports it.</summary>
     /// <param name="text">The document.</param>
