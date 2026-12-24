@@ -1,20 +1,27 @@
+using AbRdfSuite.Ariadne.ChangeSets;
 using AbRdfSuite.Ariadne.Connectors;
 using AbRdfSuite.Mcp;
 
 // abrdf-mcp: a read-only MCP server (stdio) over a SPARQL 1.1 store or an N-Quads file. See src/AbRdfSuite.Mcp/README.md.
-var arguments = ParseArguments(args);
-if (arguments.ContainsKey("help") || arguments.ContainsKey("h") || (!arguments.ContainsKey("endpoint") && !arguments.ContainsKey("file")))
+var positional = args.TakeWhile(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();
+var arguments = ParseArguments(args.Skip(positional.Count).ToArray());
+var isChanges = positional.Count > 0 && positional[0] == "changes";
+if (arguments.ContainsKey("help") || arguments.ContainsKey("h")
+    || (isChanges ? !arguments.ContainsKey("changes") : !arguments.ContainsKey("endpoint") && !arguments.ContainsKey("file")))
 {
     await Console.Error.WriteLineAsync("""
         abrdf-mcp: read-only MCP server over an RDF store (stdio)
 
           --endpoint <url>          SPARQL query endpoint (Fuseki, Oxigraph, GraphDB, ...)
-          --update-endpoint <url>   SPARQL update endpoint (not used; the server is read-only)
+          --update-endpoint <url>   SPARQL update endpoint (approving changes only; defaults to --endpoint)
           --file <path.nq>          an N-Quads file, loaded in memory (never written)
           --namespace <iri>         Ariadne namespace for bare type names
           --max-rows <n>            most rows per call (default 200)
           --timeout <seconds>       most time per call (default 30)
-        """);
+          --changes <folder>        let the agent propose changes (propose_change, list_changes);
+                                    a person approves them with: abrdf-mcp changes ...
+
+        """ + ChangesCommand.Usage);
     return arguments.ContainsKey("help") || arguments.ContainsKey("h") ? 0 : 2;
 }
 
@@ -29,14 +36,38 @@ if (arguments.TryGetValue("timeout", out var seconds) && double.TryParse(seconds
     options.Timeout = TimeSpan.FromSeconds(timeout);
 }
 
+if (isChanges && positional.ElementAtOrDefault(1) == "approve" && !arguments.ContainsKey("endpoint") && !arguments.ContainsKey("file"))
+{
+    await Console.Error.WriteLineAsync("Approving needs the store the changes apply to: give --endpoint <url> (and --update-endpoint if it differs) or --file <path.nq>.");
+    return 2;
+}
+
 using var http = new HttpClient { Timeout = options.Timeout + TimeSpan.FromSeconds(5) };
 IStoreConnector connector = arguments.TryGetValue("endpoint", out var endpoint)
-    ? new SparqlHttpConnector(http, new Uri(endpoint))
-    : new LocalStoreConnector(arguments["file"]);
+    ? new SparqlHttpConnector(http, new Uri(endpoint), arguments.TryGetValue("update-endpoint", out var updateEndpoint) ? new Uri(updateEndpoint) : null)
+    : arguments.TryGetValue("file", out var file)
+        ? new LocalStoreConnector(file)
+        : new LocalStoreConnector();
+
+using var changes = arguments.TryGetValue("changes", out var changesFolder) && changesFolder.Length > 0
+    ? new ChangeSetService(connector, new FileChangeSetStore(changesFolder), defaultNamespace: options.DefaultNamespace)
+    : null;
 
 try
 {
-    await StdioTransport.RunAsync(new McpServer(connector, options), Console.In, Console.Out);
+    if (isChanges)
+    {
+        return await ChangesCommand.RunAsync(
+            positional.ElementAtOrDefault(1) ?? string.Empty,
+            positional.ElementAtOrDefault(2),
+            arguments.GetValueOrDefault("status"),
+            arguments.GetValueOrDefault("note"),
+            changes!,
+            arguments.GetValueOrDefault("as", Environment.UserName),
+            Console.Out);
+    }
+
+    await StdioTransport.RunAsync(new McpServer(connector, options, changes), Console.In, Console.Out);
     return 0;
 }
 finally

@@ -38,6 +38,16 @@ var json = await transfer.ExportEntitiesAsync("http://example.org/ont#", "Person
 
 Export needs a connector that can run CONSTRUCT queries (`IGraphQueryConnector`; both built-in connectors can).
 
+## Change sets
+
+`ChangeSetService` stages edits for a person to review instead of applying them. `StageAsync` runs EQL against the store but captures the SPARQL Update it generates; nothing is sent. The `ChangeSet` holds the EQL, what each statement does and the update. `ApproveAsync` sends it as one request, `RejectAsync` discards it. Keep them in memory (`InMemoryChangeSetStore`) or as JSON files (`FileChangeSetStore`) that another process, such as the MCP server or Morse, can share.
+
+```csharp
+using var changes = new ChangeSetService(store, new FileChangeSetStore("changes"), defaultNamespace: "http://example.org/demo#");
+var set = await changes.StageAsync("CREATE ENTITY Person (name 'Ada', age 36);", "Add Ada", "my-agent");
+await changes.ApproveAsync(set.Id, "reviewer"); // or RejectAsync
+```
+
 ## Links
 
 - [Repository](https://github.com/aurora7795/ab-rdf-suite-public) with the full API outline in `docs/api-outline.md` and the EQL grammar in `docs/eql-grammar.md`
