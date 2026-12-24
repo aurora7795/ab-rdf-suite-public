@@ -62,10 +62,9 @@ Tests need no server. Notes on each platform and on publishing a zip are in [doc
 ## Status
 
 Early, usable and moving. The core library, EQL and both desktop clients work and are tested on Windows, Linux and
-macOS in CI. There are no packaged releases yet: for now you run from source. Work in progress and planned:
+macOS in CI. The first preview release (`v0.1.0-preview.1`) is on the [Releases page](https://github.com/aurora7795/ab-rdf-suite-public/releases) once it is published: installers and archives for Windows, macOS and Linux, and the `AbRdfSuite.Ariadne` NuGet package. The apps are not code-signed yet, so Windows and macOS warn on the first launch; [docs/releasing.md](docs/releasing.md) says how to open them. You can also run from source. Work in progress and planned:
 
-- Self-contained release builds and NuGet packages ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14),
-  [#7](https://github.com/aurora7795/ab-rdf-suite-public/issues/7)).
+- Code signing for the apps ([#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)).
 - More MCP work and an assistant that drafts EQL with confirm-before-run (#44 to #47, #19; the read-only server is in).
 - RDF 1.2 support ([#114](https://github.com/aurora7795/ab-rdf-suite-public/issues/114)).
 
