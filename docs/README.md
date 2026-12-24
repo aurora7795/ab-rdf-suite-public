@@ -8,6 +8,7 @@
 - [Connecting to a store](connecting-stores.md) and [credentials](credentials.md)
 - [EQL grammar](eql-grammar.md)
 - [Ask in English: the EQL assistant](assistant.md)
+- [Evaluating models on EQL and SPARQL](eval.md)
 - [Demo files](demo.md)
 
 ## For contributors

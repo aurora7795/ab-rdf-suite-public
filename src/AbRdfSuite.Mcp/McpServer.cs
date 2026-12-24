@@ -244,7 +244,7 @@ public sealed class McpServer
         {
             return Result(Refusal(new RefusedException("timeout", $"The call took longer than {_options.Timeout.TotalSeconds:0} seconds and was abandoned.", "Narrow the query with a WHERE clause or a smaller LIMIT.")), isError: true);
         }
-        catch (Exception e) when (e is StoreException or InvalidOperationException or ArgumentException or HttpRequestException or VDS.RDF.RdfException)
+        catch (Exception e) when (e is AriadneGeneralException or StoreException or InvalidOperationException or ArgumentException or HttpRequestException or VDS.RDF.RdfException or System.Xml.XmlException)
         {
             return Result(Refusal(new RefusedException("store_error", e.Message, "Check the names with describe_schema and try again.")), isError: true);
         }
@@ -472,7 +472,7 @@ public sealed class McpServer
             var content = await _catalog.ReadAsync(uri, cancellationToken).ConfigureAwait(false) ?? throw new ProtocolException(-32002, $"Resource not found: {uri}");
             return new JsonObject { ["contents"] = new JsonArray(new JsonObject { ["uri"] = uri, ["mimeType"] = Catalog.MimeType(uri), ["text"] = content }) };
         }
-        catch (Exception e) when (e is StoreException or InvalidOperationException or ArgumentException or HttpRequestException or VDS.RDF.RdfException)
+        catch (Exception e) when (e is AriadneGeneralException or StoreException or InvalidOperationException or ArgumentException or HttpRequestException or VDS.RDF.RdfException)
         {
             throw new ProtocolException(-32603, $"The store could not be read: {e.Message}");
         }
@@ -490,7 +490,7 @@ public sealed class McpServer
         {
             throw new ProtocolException(-32602, e.Message);
         }
-        catch (Exception e) when (e is StoreException or InvalidOperationException or ArgumentException or HttpRequestException or VDS.RDF.RdfException)
+        catch (Exception e) when (e is AriadneGeneralException or StoreException or InvalidOperationException or ArgumentException or HttpRequestException or VDS.RDF.RdfException)
         {
             throw new ProtocolException(-32603, $"The store could not be read: {e.Message}");
         }
