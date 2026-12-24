@@ -66,6 +66,20 @@ public sealed class DmlServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task AddEntity_LeavesOutAnEmptyValueOfATypedAttributeButKeepsAnEmptyString()
+    {
+        await SeedSchemaAsync();
+
+        var uid = await _dml.Entities.AddAsync(NewPerson(string.Empty, string.Empty));
+
+        Assert.DoesNotContain("integer", _store.Updates[^1].Replace("<http://www.w3.org/2001/XMLSchema#integer>", string.Empty, StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.DoesNotContain("\"\"^^", _store.Updates[^1], StringComparison.Ordinal);
+        var entity = await _dml.Entities.GetByIdAsync(Ns, uid);
+        Assert.DoesNotContain(entity.Attributes, a => a.AttributeName == "age");
+        Assert.Contains(entity.Attributes, a => a.AttributeName == "name" && a.Value == string.Empty);
+    }
+
+    [Fact]
     public async Task AddEntity_UnknownTypeThrowsAndWritesNothing()
     {
         await SeedSchemaAsync();
