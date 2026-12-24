@@ -7,9 +7,13 @@
     <Project Path="src/AbRdfSuite.RobinSparql/AbRdfSuite.RobinSparql.csproj" />
     <Project Path="src/AbRdfSuite.Ui/AbRdfSuite.Ui.csproj" />
   </Folder>
+  <Folder Name="/eval/">
+    <Project Path="eval/AbRdfSuite.Eval/AbRdfSuite.Eval.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AbRdfSuite.AppCore.Tests/AbRdfSuite.AppCore.Tests.csproj" />
     <Project Path="tests/AbRdfSuite.Ariadne.Tests/AbRdfSuite.Ariadne.Tests.csproj" />
+    <Project Path="tests/AbRdfSuite.Eval.Tests/AbRdfSuite.Eval.Tests.csproj" />
     <Project Path="tests/AbRdfSuite.Mcp.Tests/AbRdfSuite.Mcp.Tests.csproj" />
     <Project Path="tests/AbRdfSuite.Morse.Tests/AbRdfSuite.Morse.Tests.csproj" />
     <Project Path="tests/AbRdfSuite.RobinSparql.Tests/AbRdfSuite.RobinSparql.Tests.csproj" />
