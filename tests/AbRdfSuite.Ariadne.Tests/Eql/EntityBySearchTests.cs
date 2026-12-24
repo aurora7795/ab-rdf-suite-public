@@ -23,9 +23,9 @@ public sealed class EntityBySearchTests : IDisposable
     private async Task<string> RunAsync(string eql) =>
         string.Join("|", XDocument.Parse(await _session.ExecuteEqlAsync(eql)).Root!.Elements().Select(e => e.Value));
 
-    /// <summary>Runs a search and returns every cell value, in order.</summary>
+    /// <summary>Runs a search and returns every cell value, sorted, because a search without ORDER BY has no defined row order.</summary>
     private async Task<string> CellsAsync(string eql) =>
-        string.Join("|", XDocument.Parse(await _session.ExecuteEqlAsync(eql)).Descendants("Result").Select(r => (string?)r.Attribute("value")));
+        string.Join("|", XDocument.Parse(await _session.ExecuteEqlAsync(eql)).Descendants("Result").Select(r => (string?)r.Attribute("value") ?? string.Empty).Order(StringComparer.Ordinal));
 
     private async Task SeedAsync()
     {
@@ -43,6 +43,7 @@ public sealed class EntityBySearchTests : IDisposable
 
         Assert.Equal("1 entity deleted", await RunAsync("DELETE ENTITY Person WHERE name = 'Ann';"));
 
+        // CellsAsync sorts, so the order the store happens to return does not matter.
         Assert.Equal("Bob|Cy", await CellsAsync("SELECT name FROM Person;"));
         Assert.Equal("Ann", await CellsAsync("SELECT name FROM Pet;"));
     }
