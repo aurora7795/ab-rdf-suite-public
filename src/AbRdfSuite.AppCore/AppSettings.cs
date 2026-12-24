@@ -8,7 +8,10 @@ namespace AbRdfSuite.AppCore;
 /// <param name="FontSize">The size of text in the window, in points.</param>
 /// <param name="HistorySize">How many recent views and statements are kept.</param>
 /// <param name="ChangesFolder">The folder that holds the change sets proposed by an AI client (the folder given to <c>abrdf-mcp --changes</c>); empty for the per-user default.</param>
-public sealed record AppSettings(string DefaultNamespace, string Theme, double FontSize, int HistorySize, string ChangesFolder = "")
+/// <param name="AssistantCommand">The command that runs a language model for the EQL assistant (prompt on standard input, reply on standard output), or empty.</param>
+/// <param name="AssistantEndpoint">The base address of a server with a chat-completions API (for example <c>http://localhost:11434/v1</c>), or empty.</param>
+/// <param name="AssistantModel">The model name to ask that server for.</param>
+public sealed record AppSettings(string DefaultNamespace, string Theme, double FontSize, int HistorySize, string ChangesFolder = "", string AssistantCommand = "", string AssistantEndpoint = "", string AssistantModel = "")
 {
     /// <summary>The theme names, in the order the dialog lists them.</summary>
     public static IReadOnlyList<string> Themes { get; } = ["System", "Light", "Dark"];
@@ -23,7 +26,10 @@ public sealed record AppSettings(string DefaultNamespace, string Theme, double F
         Themes.Contains(Theme, StringComparer.Ordinal) ? Theme : "System",
         Math.Clamp(double.IsFinite(FontSize) ? FontSize : 14, 9, 32),
         Math.Clamp(HistorySize, 0, 1000),
-        (ChangesFolder ?? string.Empty).Trim());
+        (ChangesFolder ?? string.Empty).Trim(),
+        (AssistantCommand ?? string.Empty).Trim(),
+        (AssistantEndpoint ?? string.Empty).Trim(),
+        (AssistantModel ?? string.Empty).Trim());
 
     /// <summary>Gets the per-user default folder for proposed change sets.</summary>
     /// <returns>A path under the user's application data folder.</returns>

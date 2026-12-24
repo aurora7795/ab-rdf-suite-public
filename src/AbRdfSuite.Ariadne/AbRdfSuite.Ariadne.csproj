@@ -18,6 +18,10 @@
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\eql-grammar.md" LogicalName="eql-grammar.md" />
+    <EmbeddedResource Include="Assist\demo-examples.json" LogicalName="demo-examples.json" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="dotNetRdf" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="MinVer" PrivateAssets="all" />

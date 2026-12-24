@@ -133,11 +133,6 @@
 <http://example.org/demo#e190f983-aaa4-447d-9ce4-2dd080d73897> <http://example.org/demo#age> "47"^^<http://www.w3.org/2001/XMLSchema#integer> <http://example.org/> .
 <http://example.org/demo#e190f983-aaa4-447d-9ce4-2dd080d73897> <http://example.org/demo#name> "Linus Ford"^^<http://www.w3.org/2001/XMLSchema#string> <http://example.org/> .
 <http://example.org/demo#e190f983-aaa4-447d-9ce4-2dd080d73897> <http://example.org/demo#role> "Manager"^^<http://www.w3.org/2001/XMLSchema#string> <http://example.org/> .
-<http://example.org/demo#4bb80b2b-c8ea-4fb8-bf53-940c6d21a79b> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/demo#Person> <http://example.org/> .
-<http://example.org/demo#4bb80b2b-c8ea-4fb8-bf53-940c6d21a79b> <http://www.w3.org/2000/01/rdf-schema#label> "Mary Shaw"^^<http://www.w3.org/2001/XMLSchema#string> <http://example.org/> .
-<http://example.org/demo#4bb80b2b-c8ea-4fb8-bf53-940c6d21a79b> <http://example.org/demo#age> "33"^^<http://www.w3.org/2001/XMLSchema#integer> <http://example.org/> .
-<http://example.org/demo#4bb80b2b-c8ea-4fb8-bf53-940c6d21a79b> <http://example.org/demo#name> "Mary Shaw"^^<http://www.w3.org/2001/XMLSchema#string> <http://example.org/> .
-<http://example.org/demo#4bb80b2b-c8ea-4fb8-bf53-940c6d21a79b> <http://example.org/demo#role> "Designer"^^<http://www.w3.org/2001/XMLSchema#string> <http://example.org/> .
 <http://example.org/demo#5489481c-0e28-4c87-a36b-9e317caed56e> <http://example.org/demo#locatedIn> <http://example.org/demo#8866580b-69ed-4dc6-8b8a-bcccdcc6cb0c> <http://example.org/> .
 <http://example.org/demo#dc3624ee-f4ac-4224-b429-c3f16f9265ed> <http://example.org/demo#locatedIn> <http://example.org/demo#1ef61b8a-8a30-4f2a-83f1-5159c033002b> <http://example.org/> .
 <http://example.org/demo#75e2be63-0617-4418-a033-b109fbbb4eec> <http://example.org/demo#locatedIn> <http://example.org/demo#3d71ae82-5538-4c27-83b5-3fa8c14c4e7a> <http://example.org/> .
@@ -150,12 +145,10 @@
 <http://example.org/demo#41717ced-62ac-4357-8bb2-d62edf60d6ca> <http://example.org/demo#worksFor> <http://example.org/demo#dc3624ee-f4ac-4224-b429-c3f16f9265ed> <http://example.org/> .
 <http://example.org/demo#cb0d70c4-5bc6-4a5f-a829-fb54e487e4ae> <http://example.org/demo#worksFor> <http://example.org/demo#dc3624ee-f4ac-4224-b429-c3f16f9265ed> <http://example.org/> .
 <http://example.org/demo#e190f983-aaa4-447d-9ce4-2dd080d73897> <http://example.org/demo#worksFor> <http://example.org/demo#75e2be63-0617-4418-a033-b109fbbb4eec> <http://example.org/> .
-<http://example.org/demo#4bb80b2b-c8ea-4fb8-bf53-940c6d21a79b> <http://example.org/demo#worksFor> <http://example.org/demo#75e2be63-0617-4418-a033-b109fbbb4eec> <http://example.org/> .
 <http://example.org/demo#c246c641-54eb-4047-b5b1-fe4d706bef72> <http://example.org/demo#manages> <http://example.org/demo#9f4ca6b7-01c7-4018-a987-6338098614a5> <http://example.org/> .
 <http://example.org/demo#41717ced-62ac-4357-8bb2-d62edf60d6ca> <http://example.org/demo#manages> <http://example.org/demo#d481e413-5165-45b3-92b8-ab70bd364bd0> <http://example.org/> .
 <http://example.org/demo#e190f983-aaa4-447d-9ce4-2dd080d73897> <http://example.org/demo#manages> <http://example.org/demo#48821547-490f-417b-8fb4-d4185216b5ee> <http://example.org/> .
 <http://example.org/demo#c246c641-54eb-4047-b5b1-fe4d706bef72> <http://example.org/demo#knows> <http://example.org/demo#41717ced-62ac-4357-8bb2-d62edf60d6ca> <http://example.org/> .
 <http://example.org/demo#41717ced-62ac-4357-8bb2-d62edf60d6ca> <http://example.org/demo#knows> <http://example.org/demo#e190f983-aaa4-447d-9ce4-2dd080d73897> <http://example.org/> .
 <http://example.org/demo#cb0d70c4-5bc6-4a5f-a829-fb54e487e4ae> <http://example.org/demo#knows> <http://example.org/demo#4b8908a4-8ba5-4970-a27d-f1e100901380> <http://example.org/> .
-<http://example.org/demo#4bb80b2b-c8ea-4fb8-bf53-940c6d21a79b> <http://example.org/demo#knows> <http://example.org/demo#e190f983-aaa4-447d-9ce4-2dd080d73897> <http://example.org/> .
 <http://example.org/demo#4b8908a4-8ba5-4970-a27d-f1e100901380> <http://example.org/demo#knows> <http://example.org/demo#c246c641-54eb-4047-b5b1-fe4d706bef72> <http://example.org/> .

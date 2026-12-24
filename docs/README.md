@@ -7,6 +7,7 @@
 - [Running the clients](running.md): platform notes and publishing a zip
 - [Connecting to a store](connecting-stores.md) and [credentials](credentials.md)
 - [EQL grammar](eql-grammar.md)
+- [Ask in English: the EQL assistant](assistant.md)
 - [Demo files](demo.md)
 
 ## For contributors
