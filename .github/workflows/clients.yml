@@ -11,6 +11,7 @@ on:
     paths:
       - '.github/workflows/clients.yml'
       - 'scripts/package-client.sh'
+      - 'scripts/make-dmg.sh'
       - 'packaging/**'
       - 'assets/icons/**'
   workflow_dispatch:
@@ -40,7 +41,18 @@ jobs:
           else
             echo "version=0.0.0-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
+      - name: Install the installer tools
+        run: |
+          if [[ "${{ matrix.rid }}" == win-* ]]; then
+            sudo apt-get update -q && sudo apt-get install -y -q nsis
+          elif [[ "${{ matrix.rid }}" == linux-x64 ]]; then
+            curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+            echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum -c -
+            sudo install -m 755 appimagetool /usr/local/bin/appimagetool
+          fi
       - name: Publish and archive
+        env:
+          INSTALLER: ${{ (startsWith(matrix.rid, 'win-') || matrix.rid == 'linux-x64') && '1' || '' }}
         run: scripts/package-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" "${{ steps.version.outputs.version }}" dist
       - uses: actions/upload-artifact@v4
         with:
@@ -48,10 +60,41 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  dmg:
+    name: ${{ matrix.app }} ${{ matrix.rid }} dmg
+    needs: build
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [Morse, RobinSparql]
+        rid: [osx-arm64, osx-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-${{ matrix.app }}-${{ matrix.rid }}
+          path: dist
+      - name: Build the disk image
+        run: scripts/make-dmg.sh dist/AbRdfSuite-*-${{ matrix.rid }}.zip dist
+      - name: Check that it mounts and holds the app
+        run: |
+          mnt="$(mktemp -d)"
+          hdiutil attach dist/*.dmg -mountpoint "$mnt" -nobrowse -readonly
+          ls "$mnt"
+          test -d "$mnt"/*.app/Contents/MacOS
+          test -L "$mnt/Applications"
+          hdiutil detach "$mnt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg-${{ matrix.app }}-${{ matrix.rid }}
+          path: dist/*.dmg
+          if-no-files-found: error
+
   attach:
     name: Attach to the GitHub Release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: build
+    needs: [build, dmg]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -59,7 +102,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: client-*
+          pattern: '{client,dmg}-*'
           path: dist
           merge-multiple: true
       - name: Checksums

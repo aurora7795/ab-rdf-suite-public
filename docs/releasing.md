@@ -69,6 +69,9 @@ The Client builds workflow runs on the same `vX.Y.Z` tag, in parallel with the R
 
 | Platform | Archive | Install and run |
 | --- | --- | --- |
+| Windows (x64) installer | `AbRdfSuite-<app>-<version>-win-x64-setup.exe` | Double-click. A per-user installer (no administrator rights): it copies the app to `%LOCALAPPDATA%\Programs\AbRdfSuite`, adds a Start menu entry and an entry in Settings, Apps to uninstall it. SmartScreen warns about an unsigned installer: More info, Run anyway. |
+| Linux (x64) AppImage | `AbRdfSuite-<app>-<version>-linux-x64.AppImage` | `chmod +x` it and double-click or run it; nothing is installed. Needs FUSE 2 (`libfuse2`) on most distributions; without it, `./<file>.AppImage --appimage-extract-and-run` works. |
+| macOS disk image | `AbRdfSuite-<app>-<version>-osx-arm64.dmg`, `...-osx-x64.dmg` | Double-click, drag the app onto the Applications shortcut in the window, eject. The first launch needs the Gatekeeper steps below. |
 | Windows (x64) | `AbRdfSuite-<app>-<version>-win-x64.zip` | Unzip. `AbRdfSuite.<app>.exe` runs directly and carries the app icon. To add a Start menu entry, run `powershell -ExecutionPolicy Bypass -File install.ps1` (`-Uninstall` removes it). SmartScreen warns about an unsigned app: More info, Run anyway. |
 | Linux (x64) | `AbRdfSuite-<app>-<version>-linux-x64.tar.gz` | `tar xzf` it, then run `./install.sh`: it copies the app to `~/.local/share/abrdfsuite`, adds an application-menu entry with the icon and a command in `~/.local/bin`. `./install.sh --uninstall` removes it. Running `./AbRdfSuite.<app>` directly also works. |
 | macOS (Apple silicon, Intel) | `AbRdfSuite-<app>-<version>-osx-arm64.zip`, `...-osx-x64.zip` | Unzip (Safari does it for you) to get `Morse.app` or `RobinSPARQL.app`, drag it to Applications and double-click. The app is unsigned and not notarised, so Gatekeeper blocks the first launch: right-click the app, choose Open, then Open again (or System Settings, Privacy and Security, Open Anyway). From a terminal, `xattr -dr com.apple.quarantine <app>.app` does the same. |
@@ -77,7 +80,7 @@ The icons are in [assets/icons](../assets/icons) and are drawn by `scripts/make-
 
 A pull request that changes `clients.yml` or `scripts/package-client.sh`, and a manual run, build the archives and upload them as workflow artefacts without touching any release. Locally: `scripts/package-client.sh Morse linux-x64 0.0.0-dev dist`.
 
-Code signing and notarisation are not done ([#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)); a `.dmg`, an AppImage and an MSIX are possible later additions.
+Code signing and notarisation are not done ([#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)); the `.dmg`, the AppImage and the Windows installer are unsigned until then. The Windows installer is built with NSIS from [installer.nsi.in](../packaging/windows/installer.nsi.in) (`INSTALLER=1 scripts/package-client.sh ...` needs `makensis`), the AppImage with `appimagetool` (pinned and checksummed in `clients.yml`), and the disk image by `scripts/make-dmg.sh` on a macOS runner (`hdiutil`).
 
 ## The VS Code extension
 
