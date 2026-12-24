@@ -104,7 +104,7 @@ public sealed class ChangeSetDiff
         inserts.RemoveAll(t => t.Subject is not null && schemaSubjects.Contains(t.Subject));
         deletes.RemoveAll(t => t.Subject is not null && schemaSubjects.Contains(t.Subject));
 
-        var added = inserts.Where(t => t.Predicate == RdfType && t.Object is not null).ToDictionary(t => t.Subject!, t => t.Object!, StringComparer.Ordinal);
+        var added = inserts.Where(t => t.Predicate == RdfType && t.Object is not null).Where(t => t.Subject is not null).GroupBy(t => t.Subject!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Object!, StringComparer.Ordinal);
         var removed = new HashSet<string>(
             deletes.Where(t => t.Subject is not null && t.Object is null && (t.Predicate is null || t.Predicate == RdfType)).Select(t => t.Subject!),
             StringComparer.Ordinal);

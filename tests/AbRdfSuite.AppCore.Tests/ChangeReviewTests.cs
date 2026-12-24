@@ -51,6 +51,30 @@ public sealed class ChangeReviewTests : IDisposable
     }
 
     [Fact]
+    public async Task A_store_timeout_while_approving_is_reported_and_the_change_stays_pending()
+    {
+        await _proposer.StageAsync("CREATE ENTITY Person (name 'Zed', age 5, role 'Tester');", "Add Zed", "agent");
+        using var slow = new ChangeReviewViewModel(new TimingOutStore(_store), IoPath.Combine(_folder, "changes"), ChangeSetDiffTests.Ns, "tester");
+        await slow.RefreshAsync();
+
+        await slow.ApproveAsync();
+
+        Assert.StartsWith("Not confirmed: the store did not answer in time", slow.Status, StringComparison.Ordinal);
+        Assert.Equal(ChangeSetStatus.Pending, Assert.Single(slow.Changes).Status);
+        Assert.Equal(0, await CountAsync("Zed"));
+    }
+
+    private sealed class TimingOutStore(IStoreConnector inner) : IStoreConnector
+    {
+        public Uri? DefaultGraph => inner.DefaultGraph;
+
+        public Task<QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default) => inner.QueryAsync(sparqlQuery, cancellationToken);
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) =>
+            Task.FromException(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+    }
+
+    [Fact]
     public async Task Approving_applies_the_change_and_it_leaves_the_pending_list()
     {
         await _proposer.StageAsync("CREATE ENTITY Person (name 'Zed', age 5, role 'Tester');", "Add Zed", "agent");

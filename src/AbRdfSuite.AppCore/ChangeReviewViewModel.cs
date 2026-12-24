@@ -166,9 +166,14 @@ public sealed class ChangeReviewViewModel : ObservableObject, IDisposable
         {
             message = await decide(set).ConfigureAwait(true);
         }
-        catch (Exception ex) when (ex is AriadneChangeSetException or AriadneGeneralException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is AriadneChangeSetException or AriadneGeneralException or StoreException or IOException or UnauthorizedAccessException)
         {
             message = "Not applied: " + ex.Message;
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation; the store may still have applied the update.
+            message = "Not confirmed: the store did not answer in time. Check the store before approving again; the change set is still marked pending.";
         }
         finally
         {
@@ -196,9 +201,13 @@ public sealed class ChangeReviewViewModel : ObservableObject, IDisposable
                 Diff = built;
             }
         }
-        catch (Exception ex) when (ex is AriadneGeneralException or InvalidOperationException or VDS.RDF.RdfException or System.Xml.XmlException)
+        catch (Exception ex) when (ex is AriadneGeneralException or StoreException or ArgumentException or InvalidOperationException or VDS.RDF.RdfException or System.Xml.XmlException)
         {
             Status = "The effect of " + set.Id + " could not be worked out: " + ex.Message;
+        }
+        catch (OperationCanceledException)
+        {
+            Status = "The effect of " + set.Id + " could not be worked out: the store did not answer in time.";
         }
     }
 }
