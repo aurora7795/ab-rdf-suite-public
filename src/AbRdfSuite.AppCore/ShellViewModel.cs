@@ -745,7 +745,7 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             DocumentKind.Canvas when hasNamespace => new EntityCanvasViewModel(connector, ns, ImageStore, Recents),
             DocumentKind.Search when hasNamespace => new SearchBuilderViewModel(connector, ns, networks => (TargetCanvas() ?? throw new InvalidOperationException("Open a canvas to add to.")).AddNetworksAsync(networks)),
             DocumentKind.Reports when hasNamespace && (canvasFor ?? TargetCanvas()) is { } target => new ReportViewModel(connector, target),
-            DocumentKind.Eql => new EqlConsoleViewModel(new EqlConsole(connector, ns)),
+            DocumentKind.Eql => NewEqlConsole(connector),
             DocumentKind.Types when hasNamespace => new SchemaEditorViewModel(new SchemaEditor(connector, ns)),
             DocumentKind.Changes when hasNamespace => new ChangeReviewViewModel(connector, Settings.EffectiveChangesFolder(), ns),
             _ => null,
@@ -761,6 +761,14 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         }
 
         return new DocumentTab(kind, title, content);
+    }
+
+    private EqlConsoleViewModel NewEqlConsole(Ariadne.Connectors.IStoreConnector connector)
+    {
+        var console = new EqlConsoleViewModel(new EqlConsole(connector, ns));
+        console.Assistant = new QueryAssistant(connector, ns, console, () => AssistantFactory.Create(Settings));
+        Log.Watch("Assistant", console.Assistant, () => console.Assistant.Status);
+        return console;
     }
 
     private void WatchContent(string source, object content)

@@ -2,7 +2,7 @@
 
 Claims about safety or accuracy need numbers (#47). `abrdf-eval` (`eval/AbRdfSuite.Eval`) asks a model to answer questions about the demo dataset (`samples/demo.nq`) in two ways and scores what comes back:
 
-- **EQL track.** The model gets the MCP server's own `write_eql` prompt: the rules, the live schema, the grammar and 26 worked examples (see [the MCP server](../src/AbRdfSuite.Mcp/README.md)).
+- **EQL track.** The model gets the prompt the Morse assistant sends ([Ask in English](assistant.md)): the rules, the live schema, the grammar and 26 worked examples. `--eql-prompt mcp` uses the MCP server's `write_eql` prompt instead (see [the MCP server](../src/AbRdfSuite.Mcp/README.md)); it has the same parts and also tells the model to use the server's tools.
 - **SPARQL track.** The model gets the same schema, a description of how the data is stored (types, attributes and links as triples, all in one named graph) and is asked for a raw SPARQL 1.1 `SELECT` or `ASK`.
 
 Every query is run through the MCP tools (`run_eql`, `run_sparql`), exactly as a connected client's would be, so the guardrails apply: a write, a syntax error or an unknown type name is *invalid*, not a crash.
@@ -15,7 +15,7 @@ A test runs both reference queries of every question and requires the same rows,
 
 ## Scoring
 
-A query is **correct** when the set of rows it returns equals the reference set. Column names and order, row order and duplicates do not count; `UID` columns are ignored, and an entity IRI counts as that entity's name. A network row is the sorted names of the entities in one result. Other outcomes: **wrong** (it ran and answered something else), **invalid** (refused by the guardrails or the store: syntax, unknown name, not read-only) and **no answer**.
+A query is **correct** when it returns the reference rows and no others. Each expected row must be found in a different returned row; a returned row may hold more values than were asked for (`SELECT *` still answers a question about names) but not fewer. Column names and order, row order and duplicates do not count; `UID` columns are ignored, and an entity IRI counts as that entity's name. A network row is the sorted names of the entities in one result. Other outcomes: **wrong** (it ran and answered something else), **invalid** (refused by the guardrails or the store: syntax, unknown name, not read-only) and **no answer**.
 
 ## Running it
 
@@ -25,7 +25,7 @@ dotnet run --project eval/AbRdfSuite.Eval -- --writer reference                 
 dotnet run --project eval/AbRdfSuite.Eval -- --writer command --command "ollama run gemma4:e4b --hidethinking" --model gemma4:e4b --out docs/eval-results
 ```
 
-`--command` is run through the shell. The prompt arrives on standard input and the reply is read from standard output, so anything with a command line works: `ollama run <model>`, `claude -p`, or a script that calls an API. The first fenced code block of the reply is taken as the query, or the whole reply when there is none. `--track eql|sparql|both`, `--limit n` and `--data <file>` narrow a run.
+`--command` is run through the shell. The prompt arrives on standard input and the reply is read from standard output, so anything with a command line works: `ollama run <model>`, `claude -p`, or a script that calls an API. The first fenced code block of the reply is taken as the query, or the whole reply when there is none. `--track eql|sparql|both`, `--limit n` and `--data <file>` narrow a run. `--rescore <report.json> --out <folder>` scores the queries of an earlier report again with the current rules, without asking a model.
 
 `--out` writes `<date>-<model>.md` (the table), `.json` (every question's query, outcome and reason, plus the model label, command, date, data file and a SHA-256 of the prompts of each track) and `.prompts.txt` (the prompt of each track in full, then each question). Publish the prompts with the results.
 
@@ -35,19 +35,22 @@ Results are published in [eval-results](eval-results/), with the model, the date
 
 ### gemma4:e4b, 24 December 2026
 
-A small local model (gemma4:e4b, run with `ollama run`, 9.5 GB), one attempt per question, no retries. Files: [table](eval-results/20261224-gemma4e4b.md), [every query and outcome](eval-results/20261224-gemma4e4b.json), [prompts](eval-results/20261224-gemma4e4b.prompts.txt).
+A small local model (gemma4:e4b, run with `ollama run`, 9.5 GB), one attempt per question, no retries. Two runs: the EQL track with the prompt the Morse assistant sends (the current default), and EQL and SPARQL with the MCP server's own `write_eql` prompt. Files: [assistant prompt](eval-results/20261224-gemma4e4b-assistant-prompt.md) and [MCP prompt and SPARQL](eval-results/20261224-gemma4e4b.md), each with `.json` (every query and outcome) and `.prompts.txt` (the prompts).
 
-| Track | Correct | filter | network | projection |
+| Track and prompt | Correct | filter | network | projection |
 | --- | ---: | ---: | ---: | ---: |
-| EQL with the MCP prompt | 49 of 58 (84.5%) | 35/42 | 8/10 | 6/6 |
+| EQL, assistant prompt | 54 of 58 (93.1%) | 42/42 | 6/10 | 6/6 |
+| EQL, MCP `write_eql` prompt | 55 of 58 (94.8%) | 41/42 | 8/10 | 6/6 |
 | Raw SPARQL | 0 of 58 | 0/42 | 0/10 | 0/6 |
 
 What went wrong:
 
-- **EQL.** Seven queries ran and returned different rows, mostly a guessed value (`'Analysts'` for the role Analyst, a status or sector that is not in the data). Two network searches had a syntax error (aliases after `FROM`).
+- **EQL.** Every failure with the assistant prompt was a syntax error in a network search over several links (the model put aliases after `FROM` or wrote conditions that EQL does not have). With the MCP prompt there was also one query that ran with a guessed value. The two prompts are within what one run can tell apart.
 - **SPARQL.** 27 queries were refused (17 with syntax errors such as an IRI without angle brackets, 10 by the store, for example an undeclared `rdf:` prefix). The other 31 ran and returned nothing: the data is in a named graph, the prompt says so and shows `GRAPH ?g { ... }`, and the model wrote `GRAPH` in only 4 of 58 queries, none of which parsed.
 
-This is one small model on one dataset, so it says little about larger models, and the SPARQL prompt is ours (a prompt that spells out the pattern could do better). What it does show is that the harness separates the cases, and that EQL's schema-aware prompt and its small grammar did far better for this model than free-form SPARQL. Results from other models are welcome: see Running it.
+This is one small model on one dataset, so it says little about larger models, and the SPARQL prompt is ours (a prompt that spells out the pattern could do better). What it does show is that the harness separates the cases, and that EQL's schema-aware prompt and its small grammar did far better for this model than free-form SPARQL. The simple questions are close to solved; links are where it still fails, and that is where the prompt's examples can be improved. Results from other models are welcome: see Running it and [#197](https://github.com/aurora7795/ab-rdf-suite-public/issues/197).
+
+A note on scoring: the first scoring rule required returned rows to match exactly, which marked a query that selects every attribute (`SELECT * FROM Company WHERE ...`) wrong for a question about names. That was too strict, because the questions do not ask for exactly one column. Extra values in a row are now accepted (see Scoring), and the stored queries of both runs were scored again with `--rescore`, no model was asked again. Under the first rule the same queries scored 84.5% (MCP prompt) and 87.9% (assistant prompt); SPARQL stayed at 0.
 
 ## Limits
 

@@ -23,6 +23,12 @@ public sealed record RunReport(string Writer, string? Command, DateTimeOffset Da
     public static string Hash(IEnumerable<string> prompts) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\u001e', prompts)))).ToLowerInvariant();
 
+    /// <summary>Reads a report written by <see cref="ToJson"/>.</summary>
+    /// <param name="json">The JSON text.</param>
+    /// <returns>The report.</returns>
+    public static RunReport FromJson(string json) =>
+        JsonSerializer.Deserialize<RunReport>(json, Json) ?? throw new JsonException("The report is empty.");
+
     /// <summary>Gets the report as JSON.</summary>
     /// <returns>The JSON text.</returns>
     public string ToJson() => JsonSerializer.Serialize(this, Json);

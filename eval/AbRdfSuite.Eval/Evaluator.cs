@@ -31,7 +31,7 @@ public sealed record Attempt(string QuestionId, string Category, Track Track, Ou
 
 /// <summary>
 /// Runs a candidate query through the MCP tools, exactly as a model connected to the server would, and scores the answer
-/// by execution: the set of result rows must equal the reference set. Column names and order, row order and duplicates do not count;
+/// by execution: the result must hold the reference rows, each in a different returned row, and no other rows. Column names and order, row order, duplicates and extra columns do not count;
 /// UID columns are ignored, and entity IRIs count as the entity's name.
 /// </summary>
 public sealed class Evaluator
@@ -117,9 +117,67 @@ public sealed class Evaluator
 
         var got = new HashSet<string>(rows.Select(r => Key(r)));
         var want = Keys(question.Expected);
-        return got.SetEquals(want)
+        return Matches(rows, question.Expected)
             ? new Attempt(question.Id, question.Category, track, Outcome.Correct, candidate, string.Empty)
             : new Attempt(question.Id, question.Category, track, Outcome.Wrong, candidate, $"{got.Count} row(s) returned, {want.Count} expected; {got.Except(want).Count()} unexpected, {want.Except(got).Count()} missing.");
+    }
+
+    /// <summary>
+    /// Whether the rows answer the question: as many distinct rows as expected, each expected row found in a different returned row.
+    /// A returned row may hold more values than were asked for (a query that selects every attribute still answers a question about names),
+    /// but not fewer, and not different ones.
+    /// </summary>
+    /// <param name="returned">The rows the query returned, each the sorted values.</param>
+    /// <param name="expected">The question's expected rows.</param>
+    /// <returns><see langword="true"/> when the rows answer the question.</returns>
+    public static bool Matches(IEnumerable<IReadOnlyList<string>> returned, IEnumerable<IReadOnlyList<string>> expected)
+    {
+        ArgumentNullException.ThrowIfNull(returned);
+        ArgumentNullException.ThrowIfNull(expected);
+        var got = returned.DistinctBy(r => Key(r)).ToList();
+        var want = expected.DistinctBy(r => Key(r)).ToList();
+        if (got.Count != want.Count)
+        {
+            return false;
+        }
+
+        var owner = new int[got.Count];
+        Array.Fill(owner, -1);
+        bool Place(int wanted, bool[] seen)
+        {
+            for (var g = 0; g < got.Count; g++)
+            {
+                if (seen[g] || !Contains(got[g], want[wanted]))
+                {
+                    continue;
+                }
+
+                seen[g] = true;
+                if (owner[g] < 0 || Place(owner[g], seen))
+                {
+                    owner[g] = wanted;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return Enumerable.Range(0, want.Count).All(w => Place(w, new bool[got.Count]));
+    }
+
+    private static bool Contains(IReadOnlyList<string> row, IReadOnlyList<string> values)
+    {
+        var rest = new List<string>(row);
+        foreach (var value in values)
+        {
+            if (!rest.Remove(value))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static string Key(IEnumerable<string> values) => string.Join('\u001f', values.OrderBy(v => v, StringComparer.Ordinal));

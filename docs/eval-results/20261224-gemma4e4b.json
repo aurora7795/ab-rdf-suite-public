@@ -180,9 +180,9 @@
       "questionId": "q22",
       "category": "filter",
       "track": "Eql",
-      "outcome": "Wrong",
+      "outcome": "Correct",
       "candidate": "SELECT * FROM Company WHERE sector = \u0027Energy\u0027;",
-      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+      "detail": ""
     },
     {
       "questionId": "q23",
@@ -244,25 +244,25 @@
       "questionId": "q30",
       "category": "filter",
       "track": "Eql",
-      "outcome": "Wrong",
+      "outcome": "Correct",
       "candidate": "SELECT name, founded FROM Company WHERE sector = \u0027Software\u0027, founded \u003E 2010;",
-      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+      "detail": ""
     },
     {
       "questionId": "q31",
       "category": "filter",
       "track": "Eql",
-      "outcome": "Wrong",
+      "outcome": "Correct",
       "candidate": "SELECT * FROM Project WHERE status = \u0027Active\u0027;",
-      "detail": "2 row(s) returned, 2 expected; 2 unexpected, 2 missing."
+      "detail": ""
     },
     {
       "questionId": "q32",
       "category": "filter",
       "track": "Eql",
-      "outcome": "Wrong",
+      "outcome": "Correct",
       "candidate": "SELECT * FROM Project WHERE status = \u0027Planning\u0027;",
-      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+      "detail": ""
     },
     {
       "questionId": "q33",
@@ -292,17 +292,17 @@
       "questionId": "q36",
       "category": "filter",
       "track": "Eql",
-      "outcome": "Wrong",
+      "outcome": "Correct",
       "candidate": "SELECT name, budget, status FROM Project WHERE status = \u0027Active\u0027, budget \u003E 200000;",
-      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+      "detail": ""
     },
     {
       "questionId": "q37",
       "category": "filter",
       "track": "Eql",
-      "outcome": "Wrong",
+      "outcome": "Correct",
       "candidate": "SELECT name, budget FROM Project WHERE name = \u0027Robot arm\u0027;",
-      "detail": "1 row(s) returned, 1 expected; 1 unexpected, 1 missing."
+      "detail": ""
     },
     {
       "questionId": "q38",

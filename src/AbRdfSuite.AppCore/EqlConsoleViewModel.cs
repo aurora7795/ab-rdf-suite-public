@@ -24,6 +24,9 @@ public sealed class EqlConsoleViewModel : ObservableObject
         this.console = console;
     }
 
+    /// <summary>Gets or sets the assistant that drafts EQL from a question, or <see langword="null"/> when the tab has none.</summary>
+    public QueryAssistant? Assistant { get; set; }
+
     /// <summary>Gets the outcomes of the last run, one per statement.</summary>
     public ObservableCollection<EqlOutcome> Outcomes { get; } = [];
 

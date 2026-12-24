@@ -13,9 +13,11 @@ if (arguments.ContainsKey("help"))
           --command <shell command>    reads the prompt on standard input, prints a reply; for example: ollama run <model>
           --model <label>              name recorded in the report (default: the writer)
           --track eql|sparql|both      which language to test (default: both)
+          --eql-prompt assistant|mcp   the prompt that asks for EQL: the client's assistant prompt, or the MCP server's write_eql prompt (default: assistant)
           --limit <n>                  only the first n questions
           --data <file>                the demo data (default: samples/demo.nq found above the current folder)
           --out <folder>               write the report (.md and .json) and the prompts (.prompts.txt) there
+          --rescore <report.json>      score the queries of an earlier report again with the current rules (no model is asked); needs --out
           --write-expected             print questions.json with the expected answers filled in from the reference EQL, and exit
         """);
     return 0;
@@ -45,6 +47,29 @@ if (arguments.ContainsKey("write-expected"))
     return 0;
 }
 
+if (arguments.TryGetValue("rescore", out var earlier))
+{
+    var old = RunReport.FromJson(await File.ReadAllTextAsync(earlier));
+    var byId = questions.ToDictionary(q => q.Id, StringComparer.Ordinal);
+    var again = new List<Attempt>();
+    foreach (var attempt in old.Attempts)
+    {
+        again.Add(byId.TryGetValue(attempt.QuestionId, out var question) ? await evaluator.ScoreAsync(question, attempt.Track, attempt.Candidate) : attempt);
+    }
+
+    var rescored = old with { Attempts = again };
+    Console.Out.WriteLine(rescored.ToMarkdown());
+    if (arguments.TryGetValue("out", out var into) && into.Length > 0)
+    {
+        Directory.CreateDirectory(into);
+        var name = $"{old.Date:yyyyMMdd-HHmm}-{string.Concat(old.Writer.Where(char.IsLetterOrDigit))}";
+        await File.WriteAllTextAsync(Path.Combine(into, name + ".md"), rescored.ToMarkdown());
+        await File.WriteAllTextAsync(Path.Combine(into, name + ".json"), rescored.ToJson());
+    }
+
+    return 0;
+}
+
 IQueryWriter writer = arguments.GetValueOrDefault("writer", "reference") switch
 {
     "reference" => new ReferenceWriter(),
@@ -65,7 +90,12 @@ var tracks = arguments.GetValueOrDefault("track", "both") switch
 };
 
 var started = DateTimeOffset.UtcNow;
-var prompts = new Prompts(server);
+var prompts = new Prompts(server, store, Namespace, arguments.GetValueOrDefault("eql-prompt", "assistant") switch
+{
+    "assistant" => EqlPromptStyle.Assistant,
+    "mcp" => EqlPromptStyle.Mcp,
+    var other => throw new ArgumentException($"Unknown --eql-prompt '{other}'."),
+});
 var attempts = new List<Attempt>();
 var promptLog = new List<string>();
 var promptHashes = new Dictionary<string, string>();

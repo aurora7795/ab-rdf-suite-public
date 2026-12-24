@@ -1,4 +1,6 @@
+using AbRdfSuite.Ariadne.Assist;
 using AbRdfSuite.Ariadne.Connectors;
+using AbRdfSuite.Ariadne.Describe;
 using AbRdfSuite.Eval;
 using AbRdfSuite.Mcp;
 using Xunit;
@@ -130,10 +132,37 @@ public sealed class EvalTests : IAsyncLifetime, IDisposable
     public void The_query_is_taken_from_the_first_code_block_or_the_whole_reply(string reply, string expected) =>
         Assert.Equal(expected, Reply.Query(reply));
 
+    [Theory]
+    [InlineData("Orbit Labs|Software|2015", "Orbit Labs", true)]
+    [InlineData("Software|2015", "Orbit Labs", false)]
+    [InlineData("Nova Energy|Energy", "Orbit Labs", false)]
+    [InlineData("Orbit Labs|Software;Nova Energy|Energy", "Orbit Labs", false)]
+    [InlineData("Orbit Labs;Orbit Labs", "Orbit Labs", true)]
+    [InlineData("Ann|Engineer;Bo|Engineer", "Ann;Bo", true)]
+    [InlineData("Ann|Bo", "Ann;Bo", false)]
+    public void Extra_values_in_a_returned_row_are_fine_but_missing_ones_and_extra_rows_are_not(string returned, string expected, bool answers)
+    {
+        static List<IReadOnlyList<string>> Rows(string text) => [.. text.Split(';').Select(r => (IReadOnlyList<string>)[.. r.Split('|').OrderBy(v => v, StringComparer.Ordinal)])];
+
+        Assert.Equal(answers, Evaluator.Matches(Rows(returned), Rows(expected)));
+    }
+
+    [Fact]
+    public async Task The_assistant_prompt_is_the_default_and_is_what_the_client_sends()
+    {
+        var prompts = new Prompts(_server, _store, Namespace);
+
+        var eql = await prompts.BuildAsync(Track.Eql, "Who is oldest?");
+
+        Assert.Equal(await EqlPrompt.BuildAsync(new DescribeService(_store), Namespace, "Who is oldest?"), eql);
+        Assert.DoesNotContain("run_eql", eql, StringComparison.Ordinal);
+        Assert.Equal(eql, await prompts.BuildAsync(Track.Eql, "Who is oldest?"));
+    }
+
     [Fact]
     public async Task Prompts_carry_the_schema_the_question_and_the_answer_format_and_are_repeatable()
     {
-        var prompts = new Prompts(_server);
+        var prompts = new Prompts(_server, _store, Namespace, EqlPromptStyle.Mcp);
         var eql = await prompts.BuildAsync(Track.Eql, "Who is oldest?");
         var sparql = await prompts.BuildAsync(Track.Sparql, "Who is oldest?");
 
