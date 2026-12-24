@@ -225,9 +225,9 @@ public sealed class EntityCanvasViewModel : ObservableObject
         {
             await TypeImageSync.PushAsync(connector, type.Namespace + type.Name, picturePath).ConfigureAwait(true);
         }
-        catch (Exception ex) when (ex is FormatException or IOException or StoreException or HttpRequestException)
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException or StoreException or HttpRequestException or OperationCanceledException)
         {
-            Status = "Error: " + ex.Message;
+            Status = "Error: " + (ex is OperationCanceledException ? "the store did not answer in time." : ex.Message);
             return false;
         }
 
@@ -247,9 +247,9 @@ public sealed class EntityCanvasViewModel : ObservableObject
         {
             await TypeImageSync.RemoveAsync(connector, type.Namespace + type.Name).ConfigureAwait(true);
         }
-        catch (Exception ex) when (ex is StoreException or HttpRequestException)
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or OperationCanceledException)
         {
-            Status = "The picture was removed here, but the store did not answer: " + ex.Message;
+            Status = "The picture was removed here, but the store did not answer: " + (ex is OperationCanceledException ? "timed out." : ex.Message);
         }
     }
 
@@ -273,9 +273,9 @@ public sealed class EntityCanvasViewModel : ObservableObject
                 PicturesChanged?.Invoke(this, EventArgs.Empty);
             }
         }
-        catch (Exception ex) when (ex is StoreException or HttpRequestException or IOException)
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or IOException or UnauthorizedAccessException or OperationCanceledException)
         {
-            Status += " Pictures were not synchronised: " + ex.Message;
+            Status += " Pictures were not synchronised: " + (ex is OperationCanceledException ? "the store did not answer in time." : ex.Message);
         }
     }
 
