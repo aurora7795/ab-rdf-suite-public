@@ -1,0 +1,17 @@
+QUERY ASK { { <http://example.org/golden#Employee> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } UNION { GRAPH ?g { <http://example.org/golden#Employee> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } } }
+
+QUERY ASK { { <http://example.org/golden#Employee> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } UNION { GRAPH ?g { <http://example.org/golden#Employee> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } } }
+
+UPDATE INSERT DATA { GRAPH <http://example.org/> { <http://example.org/golden#Employee> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . <http://example.org/golden#Employee> <http://www.w3.org/2000/01/rdf-schema#label> "Employee" . <http://example.org/golden#Employee> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://example.org/golden#Person> . } }
+
+QUERY ASK { { <http://example.org/golden#salary> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { <http://example.org/golden#salary> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+QUERY ASK { { <http://example.org/golden#salary> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { <http://example.org/golden#salary> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+UPDATE INSERT DATA { GRAPH <http://example.org/> { <http://example.org/golden#salary> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . <http://example.org/golden#salary> <http://www.w3.org/2000/01/rdf-schema#label> "salary" . <http://example.org/golden#salary> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#decimal> . <http://example.org/golden#salary> <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Employee> . } }
+
+QUERY ASK { { <http://example.org/golden#active> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { <http://example.org/golden#active> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+QUERY ASK { { <http://example.org/golden#active> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { <http://example.org/golden#active> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+UPDATE INSERT DATA { GRAPH <http://example.org/> { <http://example.org/golden#active> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . <http://example.org/golden#active> <http://www.w3.org/2000/01/rdf-schema#label> "active" . <http://example.org/golden#active> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#boolean> . <http://example.org/golden#active> <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Employee> . } }

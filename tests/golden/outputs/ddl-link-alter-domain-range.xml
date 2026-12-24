@@ -1,1 +1,0 @@
-<?xml version="1.0" encoding="utf-8" ?><LinkDefinition><AlterLinkType><LinkTypeUrl>worksfor</LinkTypeUrl><Amendments><AddDomain name="Employee"/><DropRange name="Company"/></Amendments></AlterLinkType></LinkDefinition>

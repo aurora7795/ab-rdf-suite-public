@@ -59,3 +59,5 @@ generated lexer (`Scanner.cs`).
 - Clients can run the existing XML against any store the connectors support, and the services stay usable without XML.
 - The decisions above are reversible: each is local to one class and has a test.
 - Follow-up issues cover query parameters (`queryAs`), delete and update by search, and the EQL translator.
+
+> **Update (#54):** The XML executor and `IEqlTranslator` described here were removed in #54; see the update at the end of [ADR 0009](0009-eql-direct-compilation.md). Network search itself is unchanged.

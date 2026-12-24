@@ -159,17 +159,15 @@ public sealed class LiveStoreTests
     public Task Wildcard_network_search_finds_every_linked_type_without_a_reasoner() => ForEachStoreAsync(async (name, connector, ns) =>
     {
         var counter = 0;
-        var executor = new AriadneXmlExecutor(connector, newUid: () => "e" + ++counter);
-        await executor.ExecuteAsync($"""
-            <EntityDefinition>
-              <CreateEntityType><EntityTypeUrl>{ns}Person</EntityTypeUrl><EntityAttributes><EntityAttribute name="name" dataType="string"/></EntityAttributes></CreateEntityType>
-              <CreateEntityType><EntityTypeUrl>{ns}Vehicle</EntityTypeUrl><EntityAttributes><EntityAttribute name="make" dataType="string"/></EntityAttributes></CreateEntityType>
-              <CreateDirectionalLinkType><LinkTypeUrl>{ns}owns</LinkTypeUrl><LinkFrom>{ns}Person</LinkFrom><LinkTo>{ns}Vehicle</LinkTo></CreateDirectionalLinkType>
-            </EntityDefinition>
+        var session = new AriadneSession(connector, new EqlTranslator(), newUid: () => "e" + ++counter, defaultNamespace: ns);
+        await session.ExecuteEqlAsync("""
+            CREATE ENTITY_TYPE Person (name STRING);
+            CREATE ENTITY_TYPE Vehicle (make STRING);
+            CREATE DIRECTIONAL_LINK_TYPE owns LINKFROM Person, LINKTO Vehicle;
+            CREATE ENTITY Person (name 'Ann');
+            CREATE ENTITY Vehicle (make 'Ford');
+            CREATE LINK owns LINKFROM e1, LINKTO e2;
             """);
-        await executor.ExecuteAsync($"<EntityManipulation><CreateEntity><EntityTypeUrl>{ns}Person</EntityTypeUrl><EntityAttributes><EntityAttribute name=\"name\" value=\"Ann\"/></EntityAttributes></CreateEntity></EntityManipulation>");
-        await executor.ExecuteAsync($"<EntityManipulation><CreateEntity><EntityTypeUrl>{ns}Vehicle</EntityTypeUrl><EntityAttributes><EntityAttribute name=\"make\" value=\"Ford\"/></EntityAttributes></CreateEntity></EntityManipulation>");
-        await executor.ExecuteAsync($"<EntityManipulation><CreateLink><LinkTypeUrl>{ns}owns</LinkTypeUrl><LinkFrom>{ns}e1</LinkFrom><LinkTo>{ns}e2</LinkTo></CreateLink></EntityManipulation>");
 
         var query = new NetworkSearchQuery { Namespace = ns };
         var ann = new NetworkSearchEntity { Alias = "a", EntityType = ns + "Person" };

@@ -1,1 +1,0 @@
-<?xml version="1.0" encoding="utf-8" ?><EntityDefinition><CreateEntityType><EntityTypeUrl>Employee</EntityTypeUrl><SubClassOf>Person</SubClassOf><EntityAttributes><EntityAttribute name="salary" dataType="decimal"/><EntityAttribute name="active" dataType="boolean"/></EntityAttributes></CreateEntityType></EntityDefinition>

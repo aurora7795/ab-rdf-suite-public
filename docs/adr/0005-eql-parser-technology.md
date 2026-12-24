@@ -51,3 +51,5 @@ writes the namespace `http://morsedata.com`, and a keyword cannot be used as a n
 - The parser builds and tests on every OS with `dotnet test`.
 - Anyone can read and change the grammar in one file, and the error positions are tested.
 - If a typed AST or an editor grammar is wanted later, they start from this parser and the golden files.
+
+> **Update (#54):** The XML writer (`EqlXmlWriter`) and `EqlParser.Parse` mentioned here were removed in #54; see the update at the end of [ADR 0009](0009-eql-direct-compilation.md).
