@@ -67,7 +67,6 @@ A larger local model (qwen3:8b, `ollama run qwen3:8b --hidethinking`, 5.2 GB, a 
 
 Only this one extra model was run. The Mac had about 13 GB of free disk after the first download and about 4 GB when it finished, too little for a second model of 8 GB or more, so a third result waits for more space ([#197](https://github.com/aurora7795/ab-rdf-suite-public/issues/197) stays open for that).
 
-
 ## Limits
 
 - One small dataset (15 entities) and 58 questions. A 10-point difference between two models is within the noise of one run; a large gap is not.
