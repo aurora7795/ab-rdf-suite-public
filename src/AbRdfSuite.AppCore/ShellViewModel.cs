@@ -747,6 +747,7 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             DocumentKind.Reports when hasNamespace && (canvasFor ?? TargetCanvas()) is { } target => new ReportViewModel(connector, target),
             DocumentKind.Eql => new EqlConsoleViewModel(new EqlConsole(connector, ns)),
             DocumentKind.Types when hasNamespace => new SchemaEditorViewModel(new SchemaEditor(connector, ns)),
+            DocumentKind.Changes when hasNamespace => new ChangeReviewViewModel(connector, Settings.EffectiveChangesFolder(), ns),
             _ => null,
         };
         if (content is not null && !ReferenceEquals(content, this))
@@ -780,6 +781,9 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
                 break;
             case EqlConsoleViewModel e:
                 Log.Watch(source, e, () => e.Status);
+                break;
+            case ChangeReviewViewModel c:
+                Log.Watch(source, c, () => c.Status);
                 break;
         }
     }

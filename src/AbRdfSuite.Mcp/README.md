@@ -74,7 +74,7 @@ abrdf-mcp changes approve cs-1a2b3c4d --changes ./changes --endpoint http://loca
 abrdf-mcp changes reject cs-1a2b3c4d --changes ./changes --note "keep Bob"
 ```
 
-The agent can see the outcome with `list_changes`. Limits: at most five statements and 500 updates per set; statements cannot read, and cannot depend on a type or entity another statement of the same set creates (propose the type first, and its data after approval); the store may change between proposal and approval, and the update is applied as staged. Approving with `--file` rewrites that file, so use `--endpoint` while a server is running. The folder format is shared with the review view in Morse (#46).
+The agent can see the outcome with `list_changes`. Limits: at most five statements and 500 updates per set; statements cannot read, and cannot depend on a type or entity another statement of the same set creates (propose the type first, and its data after approval); the store may change between proposal and approval, and the update is applied as staged. Approving with `--file` rewrites that file, so use `--endpoint` while a server is running. The Morse client reviews the same folder: set it under Settings, then open **New tab → Changes** to see what a proposal would add, change or remove as a graph and approve or reject it there.
 
 ## Guardrails
 
