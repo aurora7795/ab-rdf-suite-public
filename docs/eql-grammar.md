@@ -106,6 +106,7 @@ query when `SELECT` follows it, and as another filter otherwise.
 - `NOT` before an operator is written as `NOT EQUALITY` and so on. `NOT IN` writes a separate `Not` element. The executor
   reads both.
 - `SOUNDSLIKE` parses, but no store operation supports it yet.
+- An elastic link spans at most 10 hops, and the elastic links of one search may plan at most 1000 queries together (the product of their hop counts); a larger search is refused before the store is asked.
 - Names with an underscore do not lex, and neither do keywords used as names (`date`, `to`, `is`, `set`).
 - `UPDATE ENTITY` and `UPDATE LINK` parse, but running them is follow-up work (see #87).
 - `QUERYAS %name` keeps the rows of a search (or the UID of a created entity). A later statement in the same transaction that uses
