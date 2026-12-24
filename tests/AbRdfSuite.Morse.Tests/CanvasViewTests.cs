@@ -632,6 +632,24 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
     }
 
     [Fact]
+    public void Syntax_colours_return_to_the_written_values_when_the_theme_goes_back_to_light()
+    {
+        var assembly = typeof(HighlightingTheme).Assembly;
+        var resource = assembly.GetManifestResourceNames().Single(n => n.EndsWith("eql.xshd", StringComparison.Ordinal));
+        using var stream = assembly.GetManifestResourceStream(resource)!;
+        using var reader = System.Xml.XmlReader.Create(stream);
+        var highlighting = AvaloniaEdit.Highlighting.Xshd.HighlightingLoader.Load(reader, AvaloniaEdit.Highlighting.HighlightingManager.Instance);
+        var keyword = highlighting.NamedHighlightingColors.Single(c => c.Name == "Keyword");
+        var written = ((Avalonia.Media.ISolidColorBrush)keyword.Foreground!.GetBrush(null)!).Color;
+
+        HighlightingTheme.Apply(highlighting, dark: true);
+        Assert.NotEqual(written, ((Avalonia.Media.ISolidColorBrush)keyword.Foreground!.GetBrush(null)!).Color);
+        HighlightingTheme.Apply(highlighting, dark: false);
+
+        Assert.Equal(written, ((Avalonia.Media.ISolidColorBrush)keyword.Foreground!.GetBrush(null)!).Color);
+    }
+
+    [Fact]
     public Task The_canvas_can_be_exported_as_a_png_picture() => ui.Run(async () =>
     {
         var folder = IoPath.Combine(IoPath.GetTempPath(), "abrdf-png-" + Guid.NewGuid().ToString("N"));
