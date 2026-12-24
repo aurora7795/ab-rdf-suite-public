@@ -2,7 +2,7 @@
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server over Ariadne. An MCP client (Claude Desktop, Claude Code, an IDE agent) gets the store's schema and can run EQL and bounded SPARQL against any SPARQL 1.1 store. It speaks JSON-RPC over standard input and output (the stdio transport) and has no dependencies beyond Ariadne.
 
-**This server is read-only.** Nothing it offers can change the store (see Guardrails). Proposing changes for a human to approve comes with staged change sets (#45).
+**By default this server is read-only.** Nothing it offers can change the store (see Guardrails). With `--changes <folder>` an agent can also *propose* changes, which a person approves or rejects (see Proposing changes); the agent can never approve its own.
 
 ## Run it
 
@@ -18,6 +18,8 @@ dotnet run --project src/AbRdfSuite.Mcp -- --file samples/demo.nq --namespace ht
 | `--namespace <iri>` | Ariadne namespace for type names that are not IRIs, such as `Person`. |
 | `--max-rows <n>` | The most rows one call returns (default 200). |
 | `--timeout <seconds>` | The most time one call may take (default 30). |
+| `--changes <folder>` | Turns on `propose_change` and `list_changes`; proposed change sets are kept as JSON files in this folder. |
+| `--update-endpoint <url>` | The SPARQL update endpoint, used only when a person approves a change set (defaults to `--endpoint`). |
 
 To use it from a client, register it as a stdio server. For Claude Desktop or Claude Code, for example:
 
@@ -41,6 +43,8 @@ The server never prints anything but protocol messages on standard output.
 | `describe_schema` | Lists entity types (with attributes) and link types (with the types they connect). With `kind` (`entity` or `link`) and `name` it describes one type. Call it first. |
 | `run_eql` | Runs read-only EQL: `SELECT`, `LIST ALL_ENTITY_TYPES`, `LIST ALL_LINK_TYPES`, `DESCRIBE`. `dry_run: true` only checks the syntax. Results are tables or networks as JSON. |
 | `run_sparql` | Runs a bounded SPARQL 1.1 `SELECT` or `ASK`. |
+| `propose_change` | Only with `--changes`. Stages EQL that creates, updates or deletes entities, links or types as a change set. Returns the id and the SPARQL Update a reviewer will read. Nothing changes. |
+| `list_changes` | Only with `--changes`. Lists change sets and their status (`pending`, `approved`, `rejected`, `failed`), or shows one by `id`. |
 
 ## Resources and prompt
 
@@ -54,13 +58,31 @@ Models write better EQL when they see the schema and worked examples first, so t
 
 The prompt `write_eql` (argument `question`) teaches EQL in one message: rules, the live schema, the grammar, the examples and the question. Use it from a client's prompt menu, or as the system prompt of an assistant. It is also the prompt side of the in-client assistant (#19).
 
+## Proposing changes
+
+An agent should propose edits, not apply them silently (#45). With `--changes <folder>` the server offers `propose_change`:
+
+1. The agent sends EQL such as `CREATE ENTITY Person (name 'Ada', age 36);` and a title.
+2. Ariadne runs the EQL against the store as it would run it, but captures the SPARQL Update instead of sending it. The change set holds the EQL, what each statement does, and the generated update, with any new identifiers already chosen, so what is reviewed is what is applied. **Nothing reaches the store.**
+3. A person reviews it outside the conversation and approves or rejects it. There is no approve tool: a model cannot approve its own work.
+4. On approval the update is sent as one SPARQL Update request, which Fuseki and Oxigraph apply atomically. On rejection the store is not contacted.
+
+```bash
+abrdf-mcp changes list --changes ./changes
+abrdf-mcp changes show cs-1a2b3c4d --changes ./changes
+abrdf-mcp changes approve cs-1a2b3c4d --changes ./changes --endpoint http://localhost:3030/ds/sparql --update-endpoint http://localhost:3030/ds/update
+abrdf-mcp changes reject cs-1a2b3c4d --changes ./changes --note "keep Bob"
+```
+
+The agent can see the outcome with `list_changes`. Limits: at most five statements and 500 updates per set; statements cannot read, and cannot depend on a type or entity another statement of the same set creates (propose the type first, and its data after approval); the store may change between proposal and approval, and the update is applied as staged. Approving with `--file` rewrites that file, so use `--endpoint` while a server is running. The folder format is shared with the review view in Morse (#46).
+
 ## Guardrails
 
-- **Read-only.** EQL that creates, updates, deletes, alters or opens a transaction is refused, as are SPARQL updates, `CONSTRUCT`, `DESCRIBE` and `SERVICE` (federation). A refused call changes nothing, even when the write is the second statement.
+- **Read-only tools.** EQL that creates, updates, deletes, alters or opens a transaction is refused, as are SPARQL updates, `CONSTRUCT`, `DESCRIBE` and `SERVICE` (federation). A refused call changes nothing, even when the write is the second statement.
 - **Bounded.** At most `--max-rows` rows come back (a SPARQL query without a `LIMIT`, or with a larger one, is capped), the result says `"truncated": true` when rows were cut, a call is abandoned after `--timeout` seconds, a result over 60,000 characters is refused, and one call holds at most five EQL statements.
 - **Checked before it runs.** EQL and SPARQL are parsed first. A syntax error comes back as `{"error": {"code": "syntax", "message": ..., "line": ..., "column": ..., "hint": ...}}` so a model can fix it. Other codes: `read_only`, `federation`, `empty`, `too_many_statements`, `missing_argument`, `unknown_tool`, `timeout`, `too_large`, `store_error`.
 - **Results are data.** Every result carries `"untrusted_data": true` and a notice, and the server's instructions tell the model not to follow text found in entity names or values (prompt-injection hygiene).
-- **No HTTP transport yet.** When it arrives (#191), writes over it will need an explicit setting.
+- **No HTTP transport yet.** When it arrives (#191), proposing changes over it will need an explicit setting.
 
 ## Tests
 

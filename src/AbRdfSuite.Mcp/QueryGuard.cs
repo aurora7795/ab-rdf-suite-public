@@ -62,6 +62,55 @@ public static partial class QueryGuard
         return parsed;
     }
 
+    /// <summary>Parses EQL meant for a change set and refuses everything that only reads, and transactions (a change set is its own transaction).</summary>
+    /// <param name="eql">One or more statements separated by semicolons.</param>
+    /// <param name="options">The limits.</param>
+    /// <returns>The statements as text, each ending with a semicolon.</returns>
+    /// <exception cref="RefusedException">The script is empty, too long, malformed, or holds a statement that does not change anything.</exception>
+    public static IReadOnlyList<string> CheckProposal(string eql, McpOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (string.IsNullOrWhiteSpace(eql))
+        {
+            throw new RefusedException("empty", "The EQL text is empty.", "Send a statement such as: CREATE ENTITY Person (name 'Ann', age 40);");
+        }
+
+        var texts = EqlStatements.Split(eql);
+        if (texts.Count > options.MaxStatements)
+        {
+            throw new RefusedException("too_many_statements", $"{texts.Count} statements sent; at most {options.MaxStatements} are allowed per change set.", "Propose several smaller change sets.");
+        }
+
+        var searchFrom = 0;
+        foreach (var text in texts)
+        {
+            var start = eql.IndexOf(text.TrimEnd(';'), searchFrom, StringComparison.Ordinal);
+            var lineOffset = start < 0 ? 0 : eql.AsSpan(0, start).Count('\n');
+            searchFrom = start < 0 ? searchFrom : start + text.TrimEnd(';').Length;
+            EqlStatement statement;
+            try
+            {
+                statement = EqlParser.ParseStatement(text);
+            }
+            catch (EqlSyntaxException e)
+            {
+                throw new RefusedException("syntax", e.Message, "Check the abrdf://eql/grammar resource or the write_eql prompt; fix the statement and send it again.", e.Line + lineOffset, e.Column);
+            }
+
+            if (statement is EqlSearch or EqlListEntityTypes or EqlListLinkTypes or EqlDescribeEntityType or EqlDescribeLinkType or EqlDescribeAttributeType)
+            {
+                throw new RefusedException("not_a_change", "A change set holds statements that change data or types, and this statement only reads.", "Use run_eql to read.");
+            }
+
+            if (statement is EqlBeginTransaction or EqlEndTransaction)
+            {
+                throw new RefusedException("not_a_change", "A change set is applied as one unit; leave out BEGIN and END TRANSACTION.", null);
+            }
+        }
+
+        return texts;
+    }
+
     /// <summary>Parses SPARQL, refuses everything except SELECT and ASK without <c>SERVICE</c>, and caps the rows asked for.</summary>
     /// <param name="sparql">The query.</param>
     /// <param name="options">The limits.</param>
