@@ -33,6 +33,11 @@ public static class StdioTransport
             {
                 response = new JsonObject { ["jsonrpc"] = "2.0", ["id"] = null, ["error"] = new JsonObject { ["code"] = -32700, ["message"] = "Parse error" } };
             }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                // One bad request must never end the session.
+                response = new JsonObject { ["jsonrpc"] = "2.0", ["id"] = null, ["error"] = new JsonObject { ["code"] = -32603, ["message"] = "Internal error: " + e.Message } };
+            }
 
             if (response is not null)
             {

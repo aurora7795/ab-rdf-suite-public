@@ -199,6 +199,17 @@ public sealed class GuardrailTests : IDisposable
         Assert.Equal("missing_argument", body["error"]!["code"]!.GetValue<string>());
     }
 
+    [Fact]
+    public async Task An_unknown_type_name_is_a_readable_error_that_lists_the_known_types()
+    {
+        var (isError, body) = await ToolAsync("run_eql", new JsonObject { ["eql"] = "SELECT name FROM Persn;" });
+
+        Assert.True(isError);
+        Assert.Equal("store_error", body["error"]!["code"]!.GetValue<string>());
+        Assert.Contains("Known types: ", body["error"]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Contains("Person", body["error"]!["message"]!.GetValue<string>(), StringComparison.Ordinal);
+    }
+
     private sealed class SlowStore : IStoreConnector
     {
         public Uri? DefaultGraph => null;
