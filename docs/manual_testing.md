@@ -672,3 +672,162 @@ Checks added by change fragments since the last release; fold them into the sect
 | Press Cancel, or Escape or Enter | The connection and password are kept |
 | Press Delete again, then Delete | The connection is gone |
 | With one connection left, press Delete | No dialog; the connection stays |
+
+### Morse: type preview beside the Types form (#133)
+
+| Step | Expected |
+| --- | --- |
+| Open the Types tab in a wide window and select an entity type. | A Preview panel to the right of the form shows the type name in its Canvas colour and its attributes. |
+| Edit the name, add an attribute, or pick another colour. | The preview updates at once. |
+| Narrow the window below about 1000 px. | The preview hides and the form keeps its width. |
+
+### Morse: toolbar scrollbar does not cover buttons (#168)
+
+| Step | Expected |
+| --- | --- |
+| Open the Canvas tab and shrink the window to its smallest size (900 x 560). | A scrollbar appears under the toolbar. |
+| Look at the Add entity, Link mode and Open view buttons. | No button is covered by the scrollbar, and scrolling the toolbar reaches every button. |
+
+### Client downloads: icons, .app bundle and installers (#173)
+
+Use the archives from a Client builds run (or a release). Unsigned builds, so expect the platform warning on first launch.
+
+| Step | Expected |
+| --- | --- |
+| macOS: unzip `AbRdfSuite-Morse-<version>-osx-arm64.zip` (or `osx-x64` on Intel), drag `Morse.app` to Applications, right-click, Open, Open | Morse starts; the Dock and the app switcher show the indigo triangle icon; the demo dataset loads from the bundle |
+| macOS: repeat with `RobinSPARQL.app` | RobinSPARQL starts with the teal icon |
+| Linux: extract the tar.gz, run `./install.sh` | The app appears in the application menu with its icon and starts; `./install.sh --uninstall` removes the entry |
+| Windows: unzip, double-click `AbRdfSuite.Morse.exe` | The file and the taskbar show the app icon; the app starts |
+| Windows: run `powershell -ExecutionPolicy Bypass -File install.ps1` | A Morse entry appears in the Start menu and starts the app; `-Uninstall` removes it |
+
+### Installers: setup.exe, AppImage and dmg (#180)
+
+| Step | Expected |
+| --- | --- |
+| Windows: double-click `AbRdfSuite-Morse-<version>-win-x64-setup.exe`, accept the SmartScreen warning, finish the wizard | Morse is installed without an administrator prompt, a Start menu entry exists and Morse opens from the last page |
+| Windows: Settings, Apps, uninstall Morse | The Start menu entry and the install folder are gone |
+| Linux: `chmod +x` the `.AppImage` and double-click it | Morse opens with its icon; nothing is written outside the home folder |
+| macOS: open the `.dmg`, drag Morse onto Applications, eject, right-click the app, Open | Morse opens after the Gatekeeper prompt |
+
+### Ask in English: draft EQL from a question (#19)
+
+| Step | Expected |
+| --- | --- |
+| Open Settings and set the assistant command to `ollama run <a model you have>` (or a server and model) and save; connect to `samples/demo.nq` with namespace `http://example.org/demo#` and open the EQL tab | The **Ask in English** panel is there |
+| Type *Which people are older than 40?* and press **Draft EQL** | The status says the model is being asked, then a draft appears; nothing has run and the Results tab is empty |
+| Press **Run draft** | The people are listed; the Generated SPARQL tab shows what was sent |
+| Ask *Remove everyone called Alan Reed* | The draft is shown with a tick box saying it would change data; **Run draft** stays off until it is ticked, and editing the text clears the tick |
+| Clear the model settings and press **Draft EQL** | The status says no model is set up |
+| Point the server setting at a port nothing listens on | The status says the server could not be reached; the editor and results are untouched |
+
+### MCP server over HTTP (#191)
+
+| Step | Expected |
+| --- | --- |
+| Run `abrdf-mcp --file samples/demo.nq --http 8765`, then `curl -s localhost:8765/mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` | A JSON list of tools |
+| Run with `--bind 0.0.0.0` and no `ABRDF_MCP_TOKEN` | It refuses to start and says a token is needed |
+| Run with the token set and `--bind 0.0.0.0`; call without the header, then with `Authorization: Bearer <token>` | 401 without it, the tool list with it |
+| Add the server to Claude Code with `claude mcp add --transport http abrdf http://127.0.0.1:8765/mcp` | The tools appear and `describe_schema` works |
+
+### Morse: EQL highlighting stays readable after switching theme (#199)
+
+| Step | Expected |
+| --- | --- |
+| Open Morse in the dark theme, go to the EQL tab and type `SELECT name FROM Person WHERE age > 40;` | Keywords are light blue on the dark editor |
+| Open Settings and switch to the light theme with the EQL tab open | Keywords (`SELECT`, `FROM`, `WHERE`) turn dark blue and are easy to read on the pale background |
+| Switch back to dark, then to light again | The colours follow the theme each time |
+
+### Morse: errors while dropping or linking are shown, not fatal (#206)
+
+| Step | Expected |
+| --- | --- |
+| Open a canvas, stop the store, drag a type onto the canvas and fill in the dialog | The status line shows an error and Morse stays open |
+| With the store still stopped, drag from one entity to another and pick a link type | The status line shows an error and Morse stays open |
+
+### macOS Keychain: password stored through standard input (#207)
+
+| Step | Expected |
+| --- | --- |
+| On a Mac, save a connection with the password `p"w\1 é` in Morse, then restart Morse | The connection still works without asking for the password again |
+| While saving, run `ps -ww -A \| grep add-generic` in a terminal | No process shows the password in its arguments |
+| Open Keychain Access and find the item named `AbRdfSuite` | The item exists with the saved account name |
+
+### Import warns about rewritten IRIs (#215)
+
+| Step | Expected |
+| --- | --- |
+| Import a Turtle file containing `<http://example.org> <http://example.org/p> "x" .` | The import message ends with a warning that `<http://example.org>` is stored as `<http://example.org/>` |
+| Import a file whose IRIs are all in stored form | No warning |
+
+### Store timeouts are reported as timeouts (#218)
+
+| Step | Expected |
+| --- | --- |
+| In the connection dialog, enter a query endpoint on an address that drops packets (for example a firewalled port) and press Test | After the HTTP timeout the message says the endpoint did not answer in time, not "Cancelled." |
+| Run a SPARQL query against a store that has been paused (`docker pause`) | The result says the store did not answer in time |
+| Start a long query and press Cancel | The result still says "Cancelled." |
+
+### Approving on a slow store (#232)
+
+| Step | Expected |
+| --- | --- |
+| Open the Changes tab with a pending change set, pause the store (`docker pause`), press Approve | After the timeout the status says the store did not answer in time and the change set is still pending; Morse keeps running |
+| Unpause the store, press Approve again | The change is applied |
+
+### Canvas delete asks first (#238)
+
+| Step | Expected |
+| --- | --- |
+| Select an entity on the canvas and press Delete (button, then the Delete key, then Backspace, then right-click Delete) | Each time a question names the entity and says it cannot be undone |
+| Press Cancel | The entity and its links stay on the canvas and in the store |
+| Select a link and press Delete, then confirm | The link is deleted; the entities stay |
+
+### RobinSPARQL export to an unwritable file (#246)
+
+| Step | Expected |
+| --- | --- |
+| Run a query, choose Export, and save over a read-only file (or into a read-only folder) | The status line says "Could not export: ..." and RobinSPARQL keeps running |
+
+### Saved passwords survive a restart on each system (#33)
+
+| Step | Expected |
+| --- | --- |
+| Windows: connect in Morse to an endpoint that needs a user name, typing the password in the form. Close and reopen Morse. | The connection works without asking for the password again. `%APPDATA%\AbRdfSuite\credentials.dat` exists and does not contain the password in readable form. |
+| macOS: repeat. Then open Keychain Access and search for `AbRdfSuite`. | The connection works after the restart; an `AbRdfSuite` entry for the connection key exists. |
+| Linux with GNOME Keyring or KWallet and `libsecret-tools`: repeat, then run `secret-tool lookup service AbRdfSuite account "morse:<connection name>"`. | The connection works after the restart and the command prints the password. |
+| Linux without `secret-tool`: repeat. | The password is asked for again after a restart; nothing is written to disk. |
+| Delete the connection in RobinSPARQL. | The saved password entry is gone from the system store. |
+
+### MCP server: connect a client to a real store (#42)
+
+| Step | Expected |
+| --- | --- |
+| Register `abrdf-mcp --endpoint <your Fuseki or Oxigraph query URL> --namespace <iri>` as a stdio server in an MCP client (see `src/AbRdfSuite.Mcp/README.md`) | The client lists three tools: `describe_schema`, `run_eql`, `run_sparql` |
+| Ask the client for the schema, then a `SELECT` over one type | Types, attributes and rows come back |
+| Ask it to delete an entity | The call is refused as read-only and the data is unchanged |
+
+### Change sets: propose, then approve against a real store (#45)
+
+| Step | Expected |
+| --- | --- |
+| Start `abrdf-mcp --endpoint <query url> --update-endpoint <update url> --changes ./changes --namespace <iri>` in an MCP client and ask the agent to add an entity with `propose_change` | The agent gets an id and the SPARQL Update; the store has not changed |
+| Run `abrdf-mcp changes show <id> --changes ./changes` | The EQL and the SPARQL Update are shown |
+| Run `abrdf-mcp changes approve <id> --changes ./changes --endpoint <query url> --update-endpoint <update url>` | The entity now exists in the store; `list_changes` shows the set as approved |
+| Propose another change and reject it | The store is unchanged; `list_changes` shows it as rejected with the reason |
+
+### Changes tab: review what an AI client proposed (#46)
+
+| Step | Expected |
+| --- | --- |
+| Start `abrdf-mcp` with `--changes <folder>` against a store, set the same folder in Morse under Settings, and ask the agent to propose adding a person, changing an age and deleting another | Nothing changes in the store |
+| Connect Morse to the same store, open **New tab → Changes** | The proposal is listed; the Graph tab shows the new entity (+), the changed one (~) and the removed one (−) with its links dashed, and the Values tab lists old and new values |
+| Press **Approve and apply** | The store has all three changes; the proposal leaves the list; the activity log shows who applied it |
+| Propose another, type a reason and press **Reject** | The store is unchanged; tick *Show decided too* to see it with the reason under Decision |
+| Propose a change, then change the same data in the canvas before approving | The diff shows the current values; if the store refuses the update, the status says so and nothing is applied |
+
+### VS Code extension: install the packaged `.vsix` (#49)
+
+| Step | Expected |
+| --- | --- |
+| Download the `vscode-eql-vsix` artefact from a CI run and run `code --install-extension vscode-eql-0.1.0.vsix`. | VS Code reports the extension is installed. |
+| Open a `.eql` file, for example `editors/vscode-eql/samples/golden.eql`. | The language shows as EQL; keywords, data types, strings, IRIs and numbers are coloured. |
