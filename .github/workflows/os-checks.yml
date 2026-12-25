@@ -60,5 +60,10 @@ jobs:
               echo -n probe | secret-tool store --label=probe service probe account probe && break
               sleep 1
             done
+            echo "locale: $LANG $LC_ALL"
+            for pw in plain "with space" "q\"uote" "é"; do
+              printf '%s' "$pw" | secret-tool store --label=t service AbRdfSuite account "diag:$pw"; echo "store=$?"
+              printf 'lookup[%s]=' "$pw"; secret-tool lookup service AbRdfSuite account "diag:$pw"; echo " exit=$?"
+            done
             dotnet test tests/AbRdfSuite.AppCore.Tests -c Release --filter "FullyQualifiedName~CredentialStore" --logger "console;verbosity=normal"
           '
