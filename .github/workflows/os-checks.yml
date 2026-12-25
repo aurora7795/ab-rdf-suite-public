@@ -1,0 +1,57 @@
+name: OS checks
+
+# Tests that need a real operating system store: the macOS Keychain, the Linux Secret Service and the Windows data
+# protection API. They run on a pull request only when the credential code or this file changes, nightly and on demand.
+# None of these jobs is a required check (the macOS runner often queues for a quarter of an hour).
+on:
+  pull_request:
+    paths:
+      - 'src/AbRdfSuite.AppCore/OsCredentialStores.cs'
+      - 'tests/AbRdfSuite.AppCore.Tests/*CredentialStore*.cs'
+      - '.github/workflows/os-checks.yml'
+  schedule:
+    - cron: '47 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ABRDF_OS_CREDENTIAL_TESTS: '1'
+  ABRDF_TESTCONTAINERS: '0'
+  ABRDF_GOLDEN: '0'
+
+jobs:
+  credentials:
+    name: Credential stores (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Test the system credential store
+        run: dotnet test tests/AbRdfSuite.AppCore.Tests -c Release --filter "FullyQualifiedName~CredentialStore" --logger "console;verbosity=normal"
+
+  secret-service:
+    name: Credential stores (Linux Secret Service)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install a keyring
+        run: sudo apt-get update && sudo apt-get install -y gnome-keyring libsecret-tools dbus-x11
+      - name: Test with an unlocked keyring on a private session bus
+        run: |
+          dbus-run-session -- bash -c '
+            eval "$(echo -n "" | gnome-keyring-daemon --daemonize --login --components=secrets)"
+            export GNOME_KEYRING_CONTROL
+            echo -n probe | secret-tool store --label=probe service probe account probe
+            dotnet test tests/AbRdfSuite.AppCore.Tests -c Release --filter "FullyQualifiedName~CredentialStore" --logger "console;verbosity=normal"
+          '
