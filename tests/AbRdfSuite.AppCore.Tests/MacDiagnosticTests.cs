@@ -3,7 +3,7 @@ using Xunit;
 
 namespace AbRdfSuite.AppCore.Tests;
 
-public sealed class MacDiagnosticTests
+public sealed class MacCredentialStoreDiagnosticTests
 {
     [RealCredentialStoreTests.RealStoreFact(RealCredentialStoreTests.Platform.MacOS)]
     public void Diagnose()
