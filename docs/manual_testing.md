@@ -720,14 +720,11 @@ Use the archives from a Client builds run (or a release). Unsigned builds, so ex
 | Clear the model settings and press **Draft EQL** | The status says no model is set up |
 | Point the server setting at a port nothing listens on | The status says the server could not be reached; the editor and results are untouched |
 
-### MCP server over HTTP (#191)
+### MCP server over HTTP: add it to Claude Code (#191)
 
 | Step | Expected |
 | --- | --- |
-| Run `abrdf-mcp --file samples/demo.nq --http 8765`, then `curl -s localhost:8765/mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` | A JSON list of tools |
-| Run with `--bind 0.0.0.0` and no `ABRDF_MCP_TOKEN` | It refuses to start and says a token is needed |
-| Run with the token set and `--bind 0.0.0.0`; call without the header, then with `Authorization: Bearer <token>` | 401 without it, the tool list with it |
-| Add the server to Claude Code with `claude mcp add --transport http abrdf http://127.0.0.1:8765/mcp` | The tools appear and `describe_schema` works |
+| Run `abrdf-mcp --file samples/demo.nq --http 8765`, then add the server to Claude Code with `claude mcp add --transport http abrdf http://127.0.0.1:8765/mcp` | The tools appear and `describe_schema` works |
 
 ### Morse: EQL highlighting stays readable after switching theme (#199)
 
@@ -736,13 +733,6 @@ Use the archives from a Client builds run (or a release). Unsigned builds, so ex
 | Open Morse in the dark theme, go to the EQL tab and type `SELECT name FROM Person WHERE age > 40;` | Keywords are light blue on the dark editor |
 | Open Settings and switch to the light theme with the EQL tab open | Keywords (`SELECT`, `FROM`, `WHERE`) turn dark blue and are easy to read on the pale background |
 | Switch back to dark, then to light again | The colours follow the theme each time |
-
-### Morse: errors while dropping or linking are shown, not fatal (#206)
-
-| Step | Expected |
-| --- | --- |
-| Open a canvas, stop the store, drag a type onto the canvas and fill in the dialog | The status line shows an error and Morse stays open |
-| With the store still stopped, drag from one entity to another and pick a link type | The status line shows an error and Morse stays open |
 
 ### macOS Keychain: password stored through standard input (#207)
 
@@ -758,21 +748,6 @@ Use the archives from a Client builds run (or a release). Unsigned builds, so ex
 | --- | --- |
 | Import a Turtle file containing `<http://example.org> <http://example.org/p> "x" .` | The import message ends with a warning that `<http://example.org>` is stored as `<http://example.org/>` |
 | Import a file whose IRIs are all in stored form | No warning |
-
-### Store timeouts are reported as timeouts (#218)
-
-| Step | Expected |
-| --- | --- |
-| In the connection dialog, enter a query endpoint on an address that drops packets (for example a firewalled port) and press Test | After the HTTP timeout the message says the endpoint did not answer in time, not "Cancelled." |
-| Run a SPARQL query against a store that has been paused (`docker pause`) | The result says the store did not answer in time |
-| Start a long query and press Cancel | The result still says "Cancelled." |
-
-### Approving on a slow store (#232)
-
-| Step | Expected |
-| --- | --- |
-| Open the Changes tab with a pending change set, pause the store (`docker pause`), press Approve | After the timeout the status says the store did not answer in time and the change set is still pending; Morse keeps running |
-| Unpause the store, press Approve again | The change is applied |
 
 ### Canvas delete asks first (#238)
 
@@ -831,3 +806,18 @@ Use the archives from a Client builds run (or a release). Unsigned builds, so ex
 | --- | --- |
 | Download the `vscode-eql-vsix` artefact from a CI run and run `code --install-extension vscode-eql-0.1.0.vsix`. | VS Code reports the extension is installed. |
 | Open a `.eql` file, for example `editors/vscode-eql/samples/golden.eql`. | The language shows as EQL; keywords, data types, strings, IRIs and numbers are coloured. |
+
+## Covered by automated tests
+
+These checks used to be done by hand. A test now runs every step that is not listed as still manual. The Morse and
+RobinSPARQL tests run headless; the store tests use the real HTTP connector against a local port that is closed (a
+stopped store) or accepts connections and never answers (a paused or firewalled store), with a short real HTTP timeout.
+
+| Check | Test |
+| --- | --- |
+| Morse: errors while dropping or linking are shown, not fatal (#206) | `StoreFailureViewTests` in `AbRdfSuite.Morse.Tests`: drop a type and drag a link while the store is stopped, then hung, then back |
+| Store timeouts are reported as timeouts (#218): query on a paused store, and Cancel | `RealStoreTimeoutTests` in `AbRdfSuite.AppCore.Tests` |
+| Store timeouts are reported as timeouts (#218): Test in the connection dialog | `ConnectionFailureViewTests` in `AbRdfSuite.Morse.Tests`. The timeout is the exception `HttpClient` throws, because the app fixes that timeout at 100 s; a real firewalled port is not exercised |
+| Approving on a slow store (#232) | `RealStoreTimeoutTests.Approving_a_change_on_a_hung_store_...`: times out, stays pending, approves once the store is back |
+| Test on a damaged or locked local file (#228) | `ConnectionFailureViewTests.Test_on_a_damaged_local_file_...` (Morse) and `ViewAndFileStoreTests` (the query workbench behind a RobinSPARQL tab; the window itself is not driven) |
+| MCP server over HTTP (#191): tool list, refusing `--bind 0.0.0.0` without a token, 401 without and tools with the bearer header | `CommandLineTests` in `AbRdfSuite.Mcp.Tests`, which starts the real `abrdf-mcp` program. Adding it to Claude Code stays manual (above) |
