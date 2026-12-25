@@ -52,6 +52,9 @@ jobs:
           dbus-run-session -- bash -c '
             eval "$(echo -n "" | gnome-keyring-daemon --daemonize --login --components=secrets)"
             export GNOME_KEYRING_CONTROL
-            echo -n probe | secret-tool store --label=probe service probe account probe
+            for attempt in $(seq 1 20); do
+              echo -n probe | secret-tool store --label=probe service probe account probe && break
+              sleep 1
+            done
             dotnet test tests/AbRdfSuite.AppCore.Tests -c Release --filter "FullyQualifiedName~CredentialStore" --logger "console;verbosity=normal"
           '
