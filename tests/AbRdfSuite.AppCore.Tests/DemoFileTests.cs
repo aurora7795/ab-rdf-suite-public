@@ -102,6 +102,26 @@ public sealed class DemoFileTests
     }
 
     [Fact]
+    public async Task A_plain_query_on_a_file_connection_to_the_demo_answers_with_rows()
+    {
+        var folder = Copy();
+        try
+        {
+            var profile = ConnectionProfile.ForFile("Demo", IoPath.Combine(folder, DemoDataset.FileName), DemoDataset.Namespace);
+            using var session = new ConnectionFactory(new InMemoryCredentialStore(), null, fileQueriesSeeNamedGraphs: true).Open(profile);
+
+            var result = await new QueryWorkbench(session.Connector).RunAsync("SELECT * WHERE { ?s ?p ?o } LIMIT 3");
+
+            Assert.Equal(WorkbenchResultKind.Table, result.Kind);
+            Assert.Equal(3, result.Rows.Count);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void The_demo_button_copies_the_files_once_and_keeps_edits()
     {
         var folder = IoPath.Combine(IoPath.GetTempPath(), "abrdf-demo2-" + Guid.NewGuid().ToString("N"));

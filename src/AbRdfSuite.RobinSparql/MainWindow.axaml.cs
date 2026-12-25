@@ -580,9 +580,17 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        await SaveExportAsync(file.OpenWriteAsync);
+    }
+
+    /// <summary>Writes the current result to the stream that <paramref name="openWrite"/> opens, and reports a file that cannot be written in the status line.</summary>
+    /// <param name="openWrite">Opens the destination for writing.</param>
+    /// <returns>A task that completes when the export has finished or been reported as failed.</returns>
+    internal async Task SaveExportAsync(Func<Task<Stream>> openWrite)
+    {
         try
         {
-            var stream = await file.OpenWriteAsync();
+            var stream = await openWrite();
             await using (stream.ConfigureAwait(true))
             {
                 stream.SetLength(0);
