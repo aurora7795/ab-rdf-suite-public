@@ -47,13 +47,15 @@ jobs:
           global-json-file: global.json
       - name: Install a keyring
         run: sudo apt-get update && sudo apt-get install -y gnome-keyring libsecret-tools dbus-x11
-      - name: Test with an unlocked keyring on a private session bus
+      - name: Test with an unencrypted login keyring on a private session bus
         run: |
+          # No display means no password prompt, so the keyring is created ahead as an unencrypted one.
+          mkdir -p ~/.local/share/keyrings
+          printf '[keyring]\ndisplay-name=login\nctime=0\nmtime=0\nlock-on-idle=false\nlock-after=false\n' > ~/.local/share/keyrings/login.keyring
+          printf 'login' > ~/.local/share/keyrings/default
           dbus-run-session -- bash -c '
-            eval "$(echo -n "" | gnome-keyring-daemon --daemonize --login --components=secrets)"
             eval "$(gnome-keyring-daemon --start --components=secrets)"
             export GNOME_KEYRING_CONTROL
-            sleep 2
             for attempt in $(seq 1 20); do
               echo -n probe | secret-tool store --label=probe service probe account probe && break
               sleep 1
