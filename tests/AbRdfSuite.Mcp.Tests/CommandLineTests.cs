@@ -102,7 +102,17 @@ public sealed class CommandLineTests
             }
         }
 
-        public bool WaitForExit(TimeSpan time) => process.WaitForExit(time);
+        public bool WaitForExit(TimeSpan time)
+        {
+            if (!process.WaitForExit(time))
+            {
+                return false;
+            }
+
+            // Waiting without a limit as well lets the asynchronous error reader finish what the program printed.
+            process.WaitForExit();
+            return true;
+        }
 
         public int ExitCode => process.ExitCode;
 
