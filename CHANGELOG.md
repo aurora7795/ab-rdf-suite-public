@@ -59,6 +59,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A store that does not answer while a Morse entity type picture is set, cleared or synchronised is reported in the status line instead of ending the client (#248).
 - A run history file that cannot be written is reported instead of failing the run, delete or clear action (#250).
 - `CREATE DIRECTIONAL_LINK_TYPE` and `CREATE NON_DIRECTIONAL_LINK_TYPE` stored the direction the wrong way round: a directional link type was saved as symmetric (holding in both directions) and a non-directional one as one-way, the opposite of the Types tab and ALTER ... MODIFY_DIRECTIONALITY. New link types now match them (#252). Link types already created through EQL before this change may be stored the wrong way round and are not changed. To check one, open it in the Types tab (or run `DESCRIBE LINK_TYPE name;`) and compare its directionality with what you meant; to correct it, run `ALTER LINK_TYPE name MODIFY_DIRECTIONALITY DIRECTIONAL;` or `NON_DIRECTIONAL;`.
+- macOS Keychain: a saved password that contains a character outside plain ASCII, such as an accented letter, is no longer refused with "the macOS Keychain did not accept the password" (#207). The `security` tool prints such a password as hexadecimal text, so these passwords are stored with a `utf8hex:` marker and decoded when read; plain ASCII passwords, including those saved by earlier versions, are stored and read as before.
+- Linux: a password saved to the Secret Service (GNOME Keyring, KWallet) is read back after saving and stored again if the keyring kept it empty, which happened for the first secret of a fresh keyring session; if it still does not stay, saving reports the failure (#265).
 
 ### Added
 
@@ -192,6 +194,8 @@ Shared inspector and empty states (Morse): a styled properties inspector on the 
 - The Docker test stores (Fuseki, Oxigraph) now listen on `127.0.0.1` by default; set `BIND_ADDRESS=0.0.0.0` to expose them on a trusted network (#205).
 - Importing an RDF file warns when the parser stores an IRI in another form than the file wrote it (a bare host gains a slash, non-ASCII letters are escaped); the behaviour is documented in `docs/api-outline.md` (#215).
 - Morse asks before it deletes an entity or a link from the canvas (button, Delete or Backspace key, context menu), because the delete cannot be undone (#238).
+- The evaluation harness has results for a second, larger local model (qwen3:8b: EQL 89.7%, raw SPARQL 48.3%), published in `docs/eval-results/` and summarised in `docs/eval.md` (#197).
+- The client builds workflow now installs each packaged Morse and RobinSPARQL download on a Windows, Linux or macOS runner, opens it and checks that it keeps running (#257).
 
 ### Removed
 
