@@ -56,14 +56,12 @@ jobs:
           dbus-run-session -- bash -c '
             eval "$(gnome-keyring-daemon --start --components=secrets)"
             export GNOME_KEYRING_CONTROL
+            # The first secret stored in a fresh keyring is sometimes saved empty (gnome-keyring, not this program),
+            # so store a probe until it reads back before the real test starts.
             for attempt in $(seq 1 20); do
-              echo -n probe | secret-tool store --label=probe service probe account probe && break
+              echo -n probe | secret-tool store --label=probe service probe account probe
+              [ "$(secret-tool lookup service probe account probe)" = probe ] && break
               sleep 1
-            done
-            echo "locale: $LANG $LC_ALL"
-            for pw in plain "with space" "q\"uote" "é"; do
-              printf '%s' "$pw" | secret-tool store --label=t service AbRdfSuite account "diag:$pw"; echo "store=$?"
-              printf 'lookup[%s]=' "$pw"; secret-tool lookup service AbRdfSuite account "diag:$pw"; echo " exit=$?"
             done
             dotnet test tests/AbRdfSuite.AppCore.Tests -c Release --filter "FullyQualifiedName~CredentialStore" --logger "console;verbosity=normal"
           '
