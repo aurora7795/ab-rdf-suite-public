@@ -1,0 +1,940 @@
+{
+  "writer": "qwen3:8b",
+  "command": "ollama run qwen3:8b --hidethinking",
+  "date": "2026-12-24T22:07:50.512232+00:00",
+  "dataset": "samples/demo.nq",
+  "promptSha256": {
+    "Eql": "431ab156f3c6540bb931770266ba5ef19d58cd976a9e3d6c2ba96ef470b2c670",
+    "Sparql": "6ccc419a6aa2d8fb9f59ec6700a6558446e9e4d67adc45e1886bce5630542529"
+  },
+  "attempts": [
+    {
+      "questionId": "q01",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Engineer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q02",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Designer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q03",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Analyst\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q04",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Manager\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q05",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Director\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q06",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q07",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q08",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 50;",
+      "detail": ""
+    },
+    {
+      "questionId": "q09",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003C 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q10",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003C 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q11",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age BETWEEN 30 AND 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q12",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age BETWEEN 40 AND 50;",
+      "detail": ""
+    },
+    {
+      "questionId": "q13",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE role IN (\u0027Director\u0027, \u0027Manager\u0027);",
+      "detail": ""
+    },
+    {
+      "questionId": "q14",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE role IN (\u0027Analyst\u0027, \u0027Designer\u0027);",
+      "detail": ""
+    },
+    {
+      "questionId": "q15",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE role NOT IN (\u0027Engineer\u0027);",
+      "detail": ""
+    },
+    {
+      "questionId": "q16",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE role = \u0027Engineer\u0027, age \u003E 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q17",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE role = \u0027Engineer\u0027, age \u003C 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q18",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE age \u003E 35, role NOT IN (\u0027Engineer\u0027);",
+      "detail": ""
+    },
+    {
+      "questionId": "q19",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT role FROM Person WHERE name = \u0027Mary Shaw\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q20",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT age FROM Person WHERE name = \u0027Alan Reed\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q21",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE age BETWEEN 25 AND 35;",
+      "detail": ""
+    },
+    {
+      "questionId": "q22",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company WHERE sector = \u0027Energy\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q23",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT * FROM Company WHERE sector = \u0027Manufacturing\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q24",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company WHERE sector = \u0027Software\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q25",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded \u003E 2000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q26",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded \u003C 2010;",
+      "detail": ""
+    },
+    {
+      "questionId": "q27",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded BETWEEN 2000 AND 2012;",
+      "detail": ""
+    },
+    {
+      "questionId": "q28",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT founded FROM Company WHERE name = \u0027Nova Energy\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q29",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, sector FROM Company WHERE sector NOT = \u0027Software\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q30",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE sector = \u0027Software\u0027, founded \u003E 2010;",
+      "detail": ""
+    },
+    {
+      "questionId": "q31",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE status = \u0027Active\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q32",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT * FROM Project WHERE status = \u0027Planning\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q33",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget \u003E 200000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q34",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget \u003C 200000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q35",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget BETWEEN 100000 AND 300000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q36",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE status = \u0027Active\u0027, budget \u003E 200000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q37",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT budget FROM Project WHERE name = \u0027Robot arm project\u0027;",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q38",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027United Kingdom\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q39",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027Germany\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q40",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027Portugal\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q41",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, country FROM City WHERE country NOT = \u0027Germany\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q42",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT country FROM City WHERE name = \u0027Lisbon\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q43",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person;",
+      "detail": ""
+    },
+    {
+      "questionId": "q44",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company;",
+      "detail": ""
+    },
+    {
+      "questionId": "q45",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Project;",
+      "detail": ""
+    },
+    {
+      "questionId": "q46",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City;",
+      "detail": ""
+    },
+    {
+      "questionId": "q47",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age, role FROM Person;",
+      "detail": ""
+    },
+    {
+      "questionId": "q48",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Wrong",
+      "candidate": "SELECT sector, founded FROM Company;",
+      "detail": "3 row(s) returned, 3 expected; 3 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q49",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksFor;",
+      "detail": ""
+    },
+    {
+      "questionId": "q50",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Project j WHERE * LINKFROM DIRECTIONAL_LINK p TO j = manages;",
+      "detail": ""
+    },
+    {
+      "questionId": "q51",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Person q WHERE * LINKFROM NON_DIRECTIONAL_LINK p TO q = knows;",
+      "detail": ""
+    },
+    {
+      "questionId": "q52",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company, City WHERE LINKFROM DIRECTIONAL_LINK Company TO City = locatedIn;",
+      "detail": "syntax: Syntax error, unexpected LINKFROM, expecting ID or URL at \u0027LINKFROM\u0027, line 1, column 69"
+    },
+    {
+      "questionId": "q53",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company c, Project j WHERE * LINKFROM NON_DIRECTIONAL_LINK c TO j = funds;",
+      "detail": ""
+    },
+    {
+      "questionId": "q54",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE p.role = \u0027Engineer\u0027, * LINKFROM DIRECTIONAL_LINK p TO c = worksFor;",
+      "detail": "syntax: Syntax error, unexpected *, expecting ID or URL at \u0027*\u0027, line 1, column 96"
+    },
+    {
+      "questionId": "q55",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksFor AND c.name = \u0027Nova Energy\u0027;",
+      "detail": "syntax: Syntax error, unexpected ID, expecting ; at \u0027c\u0027, line 1, column 125"
+    },
+    {
+      "questionId": "q56",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Project j WHERE p.age \u003E 40 LINKFROM DIRECTIONAL_LINK p TO j = manages;",
+      "detail": ""
+    },
+    {
+      "questionId": "q57",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company, Project WHERE * LINKFROM DIRECTIONAL_LINK Company TO Project = funds, status = \u0027Active\u0027;",
+      "detail": "syntax: Syntax error, unexpected ,, expecting ; at \u0027,\u0027, line 1, column 126"
+    },
+    {
+      "questionId": "q58",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Project p, Company c, City t WHERE * LINKFROM DIRECTIONAL_LINK c TO p = funds AND LINKFROM DIRECTIONAL_LINK c TO t = locatedIn;",
+      "detail": ""
+    },
+    {
+      "questionId": "q01",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name WHERE {\n  ?person a \u003Chttp://example.org/demo#Person\u003E ;\n          \u003Chttp://example.org/demo#role\u003E \u0022Engineer\u0022 ;\n          \u003Chttp://example.org/demo#name\u003E ?name .\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q02",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person \u003Chttp://example.org/demo#role\u003E \u0022Designer\u0022 ;\n            \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q03",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E ;\n            \u003Chttp://example.org/demo#role\u003E \u0022Analyst\u0022 ;\n            \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q04",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person \u003Chttp://example.org/demo#role\u003E \u0022Manager\u0022 .\n    ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q05",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person \u003Chttp://example.org/demo#role\u003E \u0022Director\u0022 .\n    ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q06",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?age WHERE {\n  ?person a \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  FILTER(?age \u003E 30)\n}",
+      "detail": "0 row(s) returned, 5 expected; 0 unexpected, 5 missing."
+    },
+    {
+      "questionId": "q07",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?age\nWHERE {\n  ?person a \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  FILTER ( ?age \u003E 40 )\n}",
+      "detail": "0 row(s) returned, 3 expected; 0 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q08",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?age\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n    ?person \u003Chttp://example.org/demo#name\u003E ?name .\n    ?person \u003Chttp://example.org/demo#age\u003E ?age .\n    FILTER (?age \u003E 50)\n  }\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q09",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name ?age\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E .\n    ?person \u003Chttp://example.org/demo#name\u003E ?name .\n    ?person \u003Chttp://example.org/demo#age\u003E ?age .\n    FILTER (?age \u003C 30)\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q10",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name ?age WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E ;\n            \u003Chttp://example.org/demo#age\u003E ?age ;\n            \u003Chttp://example.org/demo#name\u003E ?name .\n    FILTER ( ?age \u003C 40 )\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q11",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name ?age WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E ;\n            \u003Chttp://example.org/demo#age\u003E ?age ;\n            \u003Chttp://example.org/demo#name\u003E ?name .\n    FILTER ( ?age \u003E= 30 \u0026\u0026 ?age \u003C= 40 )\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q12",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?age WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E ;\n            \u003Chttp://example.org/demo#name\u003E ?name ;\n            \u003Chttp://example.org/demo#age\u003E ?age .\n    FILTER (xsd:integer(?age) \u003E= 40 \u0026\u0026 xsd:integer(?age) \u003C= 50)\n  }\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027xsd\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q13",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  ?person rdf:type \u003Chttp://example.org/demo#Person\u003E .\n  ?person \u003Chttp://example.org/demo#name\u003E ?name .\n  ?person \u003Chttp://example.org/demo#role\u003E ?role .\n  FILTER(?role = \u0022director\u0022 || ?role = \u0022manager\u0022)\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q14",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E ;\n            \u003Chttp://example.org/demo#role\u003E ?role ;\n            \u003Chttp://example.org/demo#name\u003E ?name .\n    FILTER ( ?role = \u0022analyst\u0022 || ?role = \u0022designer\u0022 )\n  }\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q15",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E .\n    ?person \u003Chttp://example.org/demo#name\u003E ?name .\n    ?person \u003Chttp://example.org/demo#role\u003E ?role .\n    FILTER (?role != \u0022engineer\u0022)\n  }\n}",
+      "detail": "6 row(s) returned, 4 expected; 2 unexpected, 0 missing."
+    },
+    {
+      "questionId": "q16",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?age WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E ;\n            \u003Chttp://example.org/demo#role\u003E \u0022engineer\u0022 ;\n            \u003Chttp://example.org/demo#age\u003E ?age ;\n            \u003Chttp://example.org/demo#name\u003E ?name .\n    FILTER(?age \u003E 30)\n  }\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q17",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?age WHERE {\n  ?person a \u003Chttp://example.org/demo#Person\u003E ;\n          \u003Chttp://example.org/demo#role\u003E \u0022engineer\u0022 ;\n          \u003Chttp://example.org/demo#age\u003E ?age .\n  FILTER(?age \u003C 30)\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q18",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E .\n    ?person \u003Chttp://example.org/demo#name\u003E ?name .\n    ?person \u003Chttp://example.org/demo#age\u003E ?age .\n    ?person \u003Chttp://example.org/demo#role\u003E ?role .\n    FILTER(?age \u003E 35 \u0026\u0026 ?role != \u0022engineer\u0022)\n  }\n}",
+      "detail": "4 row(s) returned, 3 expected; 1 unexpected, 0 missing."
+    },
+    {
+      "questionId": "q19",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?role\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person \u003Chttp://example.org/demo#name\u003E \u0022Mary Shaw\u0022 ;\n            \u003Chttp://example.org/demo#role\u003E ?role .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q20",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?age WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person \u003Chttp://example.org/demo#name\u003E \u0022Alan Reed\u0022 .\n    ?person \u003Chttp://example.org/demo#age\u003E ?age .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q21",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name ?role\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person \u003Chttp://example.org/demo#age\u003E ?age .\n    ?person \u003Chttp://example.org/demo#name\u003E ?name .\n    ?person \u003Chttp://example.org/demo#role\u003E ?role .\n    FILTER (25 \u003C= ?age \u0026\u0026 ?age \u003C= 35)\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q22",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company a \u003Chttp://example.org/demo#Company\u003E ;\n             \u003Chttp://example.org/demo#sector\u003E \u0022Energy\u0022 .\n    ?company \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q23",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company a \u003Chttp://example.org/demo#Company\u003E ;\n             \u003Chttp://example.org/demo#sector\u003E \u0022Manufacturing\u0022 .\n    ?company \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q24",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?company WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company rdf:type \u003Chttp://example.org/demo#Company\u003E .\n    ?company \u003Chttp://example.org/demo#sector\u003E \u0022Software\u0022 .\n  }\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q25",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?founded WHERE {\n  ?company a \u003Chttp://example.org/demo#Company\u003E .\n  ?company \u003Chttp://example.org/demo#name\u003E ?name .\n  ?company \u003Chttp://example.org/demo#founded\u003E ?founded .\n  FILTER(?founded \u003E 2000)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q26",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?founded WHERE {\n  ?company a \u003Chttp://example.org/demo#Company\u003E ;\n           \u003Chttp://example.org/demo#founded\u003E ?founded ;\n           \u003Chttp://example.org/demo#name\u003E ?name .\n  FILTER (?founded \u003C 2010)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q27",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name ?founded WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company a \u003Chttp://example.org/demo#Company\u003E ;\n             \u003Chttp://example.org/demo#name\u003E ?name ;\n             \u003Chttp://example.org/demo#founded\u003E ?founded .\n    FILTER ( ?founded \u003E= 2000 \u0026\u0026 ?founded \u003C= 2012 )\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q28",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?founded WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company rdf:type \u003Chttp://example.org/demo#Company\u003E .\n    ?company \u003Chttp://example.org/demo#name\u003E \u0022Nova Energy\u0022 .\n    ?company \u003Chttp://example.org/demo#founded\u003E ?founded .\n  }\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q29",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?sector\nWHERE {\n  ?company a \u003Chttp://example.org/demo#Company\u003E .\n  ?company \u003Chttp://example.org/demo#sector\u003E ?sector .\n  ?company \u003Chttp://example.org/demo#name\u003E ?name .\n  FILTER(?sector != \u0022Software\u0022)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q30",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?company WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company a \u003Chttp://example.org/demo#Company\u003E ;\n             \u003Chttp://example.org/demo#founded\u003E ?year .\n    FILTER (?year \u003E 2010)\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q31",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?project WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?project a \u003Chttp://example.org/demo#Project\u003E ;\n             \u003Chttp://example.org/demo#status\u003E \u0022Active\u0022 .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q32",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?project WHERE {\n  ?project a \u003Chttp://example.org/demo#Project\u003E ;\n           \u003Chttp://example.org/demo#status\u003E \u0022Planning\u0022 .\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q33",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?budget WHERE {\n  ?project a \u003Chttp://example.org/demo#Project\u003E .\n  ?project \u003Chttp://example.org/demo#name\u003E ?name .\n  ?project \u003Chttp://example.org/demo#budget\u003E ?budget .\n  FILTER(?budget \u003E 200000)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q34",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?budget WHERE {\n  ?project a \u003Chttp://example.org/demo#Project\u003E ;\n           \u003Chttp://example.org/demo#name\u003E ?name ;\n           \u003Chttp://example.org/demo#budget\u003E ?budget .\n  FILTER ( ?budget \u003C 200000 )\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q35",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name ?budget\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?project \u003Chttp://example.org/demo#budget\u003E ?budget .\n    ?project \u003Chttp://example.org/demo#name\u003E ?name .\n    FILTER ( ?budget \u003E= 100000 \u0026\u0026 ?budget \u003C= 300000 )\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q36",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?project WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?project a \u003Chttp://example.org/demo#Project\u003E .\n    ?project \u003Chttp://example.org/demo#status\u003E \u0022active\u0022 .\n    ?project \u003Chttp://example.org/demo#budget\u003E ?budget .\n    FILTER(?budget \u003E 200000)\n  }\n}",
+      "detail": "0 row(s) returned, 1 expected; 0 unexpected, 1 missing."
+    },
+    {
+      "questionId": "q37",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?budget WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?project \u003Chttp://example.org/demo#name\u003E \u0022Robot arm\u0022 .\n    ?project \u003Chttp://example.org/demo#budget\u003E ?budget .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q38",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?city a \u003Chttp://example.org/demo#City\u003E .\n    ?city \u003Chttp://example.org/demo#country\u003E \u0022United Kingdom\u0022 .\n    ?city \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q39",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?cityName WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?city rdf:type \u003Chttp://example.org/demo#City\u003E .\n    ?city \u003Chttp://example.org/demo#country\u003E \u0022Germany\u0022 .\n    ?city \u003Chttp://example.org/demo#name\u003E ?cityName .\n  }\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q40",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?cityName\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?city a \u003Chttp://example.org/demo#City\u003E ;\n          \u003Chttp://example.org/demo#country\u003E \u0022Portugal\u0022 ;\n          \u003Chttp://example.org/demo#name\u003E ?cityName .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q41",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name ?country WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?city a \u003Chttp://example.org/demo#City\u003E ;\n          \u003Chttp://example.org/demo#name\u003E ?name ;\n          \u003Chttp://example.org/demo#country\u003E ?country .\n    FILTER (?country != \u0022Germany\u0022)\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q42",
+      "category": "filter",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?country WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?city a \u003Chttp://example.org/demo#City\u003E ;\n           \u003Chttp://example.org/demo#name\u003E \u0022Lisbon\u0022 ;\n           \u003Chttp://example.org/demo#country\u003E ?country .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q43",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E ;\n            \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q44",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company a \u003Chttp://example.org/demo#Company\u003E .\n    ?company \u003Chttp://example.org/demo#name\u003E ?name\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q45",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?project rdf:type \u003Chttp://example.org/demo#Project\u003E .\n    ?project \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027rdf\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q46",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?name WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?city a \u003Chttp://example.org/demo#City\u003E ;\n          \u003Chttp://example.org/demo#name\u003E ?name .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q47",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?person ?age ?role\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E .\n    ?person \u003Chttp://example.org/demo#age\u003E ?age .\n    ?person \u003Chttp://example.org/demo#role\u003E ?role .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q48",
+      "category": "projection",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?name ?sector ?founded WHERE {\n  ?company a \u003Chttp://example.org/demo#Company\u003E .\n  ?company \u003Chttp://example.org/demo#name\u003E ?name .\n  ?company \u003Chttp://example.org/demo#sector\u003E ?sector .\n  ?company \u003Chttp://example.org/demo#founded\u003E ?founded .\n}",
+      "detail": "0 row(s) returned, 3 expected; 0 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q49",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?personName ?companyName\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person \u003Chttp://example.org/demo#worksFor\u003E ?company .\n    ?person \u003Chttp://example.org/demo#name\u003E ?personName .\n    ?company \u003Chttp://example.org/demo#name\u003E ?companyName .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q50",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?managerName ?projectName\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?manager \u003Chttp://example.org/demo#manages\u003E ?project .\n    ?manager \u003Chttp://example.org/demo#name\u003E ?managerName .\n    ?project \u003Chttp://example.org/demo#name\u003E ?projectName .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q51",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT DISTINCT ?nameA ?nameB\nWHERE {\n  ?personA \u003Chttp://example.org/demo#knows\u003E ?personB .\n  ?personA \u003Chttp://example.org/demo#name\u003E ?nameA .\n  ?personB \u003Chttp://example.org/demo#name\u003E ?nameB .\n  FILTER (?nameA \u003C ?nameB)\n}",
+      "detail": "0 row(s) returned, 5 expected; 0 unexpected, 5 missing."
+    },
+    {
+      "questionId": "q52",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Correct",
+      "candidate": "SELECT ?companyName ?cityName\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company \u003Chttp://example.org/demo#locatedIn\u003E ?city .\n    ?company \u003Chttp://example.org/demo#name\u003E ?companyName .\n    ?city \u003Chttp://example.org/demo#name\u003E ?cityName .\n  }\n}",
+      "detail": ""
+    },
+    {
+      "questionId": "q53",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Invalid",
+      "candidate": "SELECT ?companyName ?projectName WHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company a demo:Company ;\n             demo:funds ?project .\n    ?project a demo:Project .\n    ?company demo:name ?companyName .\n    ?project demo:name ?projectName .\n  }\n}",
+      "detail": "store_error: The Namespace URI for the given Prefix \u0027demo\u0027 is not known by the in-scope NamespaceMapper.  Did you forget to define a namespace for this prefix?"
+    },
+    {
+      "questionId": "q54",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?personName ?companyName\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?person a \u003Chttp://example.org/demo#Person\u003E ;\n            \u003Chttp://example.org/demo#name\u003E ?personName ;\n            \u003Chttp://example.org/demo#role\u003E \u0022engineer\u0022 ;\n            \u003Chttp://example.org/demo#worksFor\u003E ?company .\n    ?company a \u003Chttp://example.org/demo#Company\u003E ;\n             \u003Chttp://example.org/demo#name\u003E ?companyName .\n  }\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q55",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?personName ?companyName\nWHERE {\n  ?company \u003Chttp://example.org/demo#name\u003E \u0022Nova Energy\u0022 .\n  ?person \u003Chttp://example.org/demo#worksFor\u003E ?company .\n  ?person \u003Chttp://example.org/demo#name\u003E ?personName .\n  BIND(\u0022Nova Energy\u0022 AS ?companyName)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q56",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?person ?project\nWHERE {\n  ?person a \u003Chttp://example.org/demo#Person\u003E ;\n          \u003Chttp://example.org/demo#age\u003E ?age .\n  ?person \u003Chttp://example.org/demo#manages\u003E ?project .\n  ?project a \u003Chttp://example.org/demo#Project\u003E .\n  FILTER (?age \u003E 40)\n}",
+      "detail": "0 row(s) returned, 2 expected; 0 unexpected, 2 missing."
+    },
+    {
+      "questionId": "q57",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?companyName ?projectName\nWHERE {\n  GRAPH \u003Chttp://example.org/\u003E {\n    ?company \u003Chttp://example.org/demo#funds\u003E ?project .\n    ?project \u003Chttp://example.org/demo#name\u003E ?projectName .\n    ?company \u003Chttp://example.org/demo#name\u003E ?companyName .\n    ?project \u003Chttp://example.org/demo#status\u003E \u0022active\u0022 .\n  }\n}",
+      "detail": "0 row(s) returned, 3 expected; 0 unexpected, 3 missing."
+    },
+    {
+      "questionId": "q58",
+      "category": "network",
+      "track": "Sparql",
+      "outcome": "Wrong",
+      "candidate": "SELECT ?projectName ?companyName ?cityName\nWHERE {\n  ?company \u003Chttp://example.org/demo#funds\u003E ?project.\n  ?project \u003Chttp://example.org/demo#name\u003E ?projectName.\n  ?company \u003Chttp://example.org/demo#name\u003E ?companyName.\n  ?company \u003Chttp://example.org/demo#locatedIn\u003E ?city.\n  ?city \u003Chttp://example.org/demo#name\u003E ?cityName.\n}",
+      "detail": "0 row(s) returned, 4 expected; 0 unexpected, 4 missing."
+    }
+  ]
+}
