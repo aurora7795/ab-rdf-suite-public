@@ -204,11 +204,23 @@ public sealed class LinuxSecretServiceCredentialStore(ToolRunner runner) : ICred
     /// <inheritdoc/>
     public void SetSecret(string key, string secret)
     {
-        var (code, _) = runner(Tool, ["store", "--label=AB RDF Suite: " + key, "service", OsCredentialStores.ServiceName, "account", key], secret);
-        if (code != 0)
+        // The first secret stored in a fresh keyring session is sometimes kept empty although the tool reports success (265),
+        // so the value is read back, and stored once more when it did not stay.
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            throw new InvalidOperationException("The Secret Service did not accept the password (exit code " + code + "). Is a keyring unlocked?");
+            var (code, _) = runner(Tool, ["store", "--label=AB RDF Suite: " + key, "service", OsCredentialStores.ServiceName, "account", key], secret);
+            if (code != 0)
+            {
+                throw new InvalidOperationException("The Secret Service did not accept the password (exit code " + code + "). Is a keyring unlocked?");
+            }
+
+            if (secret.Length == 0 || GetSecret(key) == secret)
+            {
+                return;
+            }
         }
+
+        throw new InvalidOperationException("The Secret Service did not keep the password. Is a keyring unlocked?");
     }
 
     /// <inheritdoc/>
