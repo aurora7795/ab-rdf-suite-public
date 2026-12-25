@@ -99,18 +99,43 @@ public sealed class OsCredentialStoreTests
     {
         var tool = new FakeTool();
         var store = new LinuxSecretServiceCredentialStore(tool.Run);
+        tool.Result = (0, "s3cret");
         store.SetSecret("robinsparql:Fuseki", "s3cret");
         var (_, args, input) = tool.Calls[0];
         Assert.Equal("s3cret", input);
         Assert.DoesNotContain("s3cret", args);
         Assert.Contains("robinsparql:Fuseki", args);
 
-        tool.Result = (0, "s3cret");
         Assert.Equal("s3cret", store.GetSecret("robinsparql:Fuseki"));
         tool.Result = (1, string.Empty);
         Assert.Null(store.GetSecret("none"));
         store.RemoveSecret("robinsparql:Fuseki");
         Assert.Equal("clear", tool.Calls[^1].Args[0]);
+    }
+
+    [Fact]
+    public void The_secret_service_store_stores_again_when_the_first_value_was_kept_empty_and_fails_when_it_never_stays()
+    {
+        var stores = 0;
+        var empty = true;
+        (int, string) Flaky(string file, IReadOnlyList<string> args, string? input)
+        {
+            if (args[0] == "store")
+            {
+                stores++;
+                empty = stores == 1;
+                return (0, string.Empty);
+            }
+
+            return empty ? (0, string.Empty) : (0, "kept");
+        }
+
+        new LinuxSecretServiceCredentialStore(Flaky).SetSecret("k", "kept");
+        Assert.Equal(2, stores);
+
+        var never = new FakeTool();
+        Assert.Throws<InvalidOperationException>(() => new LinuxSecretServiceCredentialStore(never.Run).SetSecret("k", "v"));
+        Assert.Equal(2, never.Calls.Count(c => c.Args[0] == "store"));
     }
 
     [Fact]

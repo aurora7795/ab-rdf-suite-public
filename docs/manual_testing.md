@@ -734,14 +734,6 @@ Use the archives from a Client builds run (or a release). Unsigned builds, so ex
 | Open Settings and switch to the light theme with the EQL tab open | Keywords (`SELECT`, `FROM`, `WHERE`) turn dark blue and are easy to read on the pale background |
 | Switch back to dark, then to light again | The colours follow the theme each time |
 
-### macOS Keychain: password stored through standard input (#207)
-
-| Step | Expected |
-| --- | --- |
-| On a Mac, save a connection with the password `p"w\1 é` in Morse, then restart Morse | The connection still works without asking for the password again |
-| While saving, run `ps -ww -A \| grep add-generic` in a terminal | No process shows the password in its arguments |
-| Open Keychain Access and find the item named `AbRdfSuite` | The item exists with the saved account name |
-
 ### Import warns about rewritten IRIs (#215)
 
 | Step | Expected |
@@ -821,3 +813,6 @@ stopped store) or accepts connections and never answers (a paused or firewalled 
 | Approving on a slow store (#232) | `RealStoreTimeoutTests.Approving_a_change_on_a_hung_store_...`: times out, stays pending, approves once the store is back |
 | Test on a damaged or locked local file (#228) | `ConnectionFailureViewTests.Test_on_a_damaged_local_file_...` (Morse) and `ViewAndFileStoreTests` (the query workbench behind a RobinSPARQL tab; the window itself is not driven) |
 | MCP server over HTTP (#191): tool list, refusing `--bind 0.0.0.0` without a token, 401 without and tools with the bearer header | `CommandLineTests` in `AbRdfSuite.Mcp.Tests`, which starts the real `abrdf-mcp` program. Adding it to Claude Code stays manual (above) |
+| macOS Keychain: password stored through standard input (#207): save `p"w\1 é`, read it back with a new store object, no password in the process list, item filed under `AbRdfSuite` | `RealCredentialStoreTests.The_macos_keychain_stores_and_reads_back_...` in `AbRdfSuite.AppCore.Tests`, run by the `OS checks` workflow on a macOS runner. It uses the store class, not the Morse form; the form's use of the credential store is covered by `WindowTests` in `AbRdfSuite.RobinSparql.Tests` |
+| Windows: `credentials.dat` is backed up when damaged (#204) | `RealCredentialStoreTests` on the Windows runner |
+| Linux Secret Service stores and reads back a password through `secret-tool` (#33, Linux row) | `RealCredentialStoreTests` in the `OS checks` workflow with an unlocked keyring on a private session bus |

@@ -71,10 +71,10 @@ public sealed class RealCredentialStoreTests
         try
         {
             store.SetSecret(key, Awkward);
-            Assert.Equal(Awkward, new LinuxSecretServiceCredentialStore(OsCredentialStores.DefaultRunner).GetSecret(key));
             var (code, output) = OsCredentialStores.Run("secret-tool", ["lookup", "service", OsCredentialStores.ServiceName, "account", key], null);
-            Assert.Equal(0, code);
+            Assert.True(code == 0, "lookup exit code " + code);
             Assert.Equal(Awkward, output);
+            Assert.Equal(Awkward, new LinuxSecretServiceCredentialStore(OsCredentialStores.DefaultRunner).GetSecret(key));
         }
         finally
         {
