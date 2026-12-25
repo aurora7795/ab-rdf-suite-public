@@ -91,12 +91,13 @@ case "$rid" in
     [ ${#setup[@]} = 1 ] || fail "expected one installer, found ${#setup[@]}"
     [ ${#zips[@]} = 1 ] || fail "expected one zip, found ${#zips[@]}"
     if [ ${#setup[@]} = 1 ]; then
-      "${setup[0]}" /S || fail "the installer returned an error"
+      # git bash would turn /S into a path, so argument conversion is switched off for this call.
+      MSYS2_ARG_CONV_EXCL='*' timeout 180 "${setup[0]}" /S || fail "the installer returned an error"
       inst="$LOCALAPPDATA/Programs/AbRdfSuite/$icon"
       [ -f "$inst/$exe.exe" ] || fail "the installer did not put $exe.exe in $inst"
       [ -f "$inst/Uninstall.exe" ] || fail "no uninstaller"
       launch_and_check installer "$inst/$exe.exe"
-      "$inst/Uninstall.exe" /S; sleep 5
+      MSYS2_ARG_CONV_EXCL='*' timeout 60 "$inst/Uninstall.exe" /S; sleep 8
       [ -f "$inst/$exe.exe" ] && fail "the uninstaller left the app behind"
     fi
     if [ ${#zips[@]} = 1 ]; then

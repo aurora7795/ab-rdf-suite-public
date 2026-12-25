@@ -124,6 +124,7 @@ jobs:
         if: startsWith(matrix.os, 'ubuntu')
         run: xvfb-run -a -s '-screen 0 1280x800x24' scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
       - name: Install, open and check
+        timeout-minutes: 8
         if: ${{ !startsWith(matrix.os, 'ubuntu') }}
         shell: bash
         run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
@@ -163,6 +164,7 @@ jobs:
         if: startsWith(matrix.os, 'ubuntu')
         run: xvfb-run -a -s '-screen 0 1280x800x24' scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
       - name: Install, open and check
+        timeout-minutes: 8
         if: ${{ !startsWith(matrix.os, 'ubuntu') }}
         shell: bash
         run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
