@@ -39,7 +39,7 @@ screenshot() { # $1 = output png
 window_count() { # $1 = pid, $2 = process name
   case "$rid" in
     win-*)
-      powershell -NoProfile -Command "(Get-Process -Id $1).MainWindowHandle -ne 0" | tr -d '\r' | grep -qi true && echo 1 || echo 0 ;;
+      powershell -NoProfile -Command "@(Get-Process -Name '$exe' -ErrorAction SilentlyContinue | Where-Object { \$_.MainWindowHandle -ne 0 }).Count" | tr -d '\r' ;;
     linux-*)
       # The AppImage runtime starts the app as a child, so look at every process whose command is the app.
       local n=0 p
@@ -63,9 +63,7 @@ launch_and_check() {
     fail "$label: the app exited within $wait_seconds s"
     cat "$log"
   else
-    # On Windows and under git bash $pid is not the Windows process id.
     local realpid="$pid"
-    [[ "$rid" == win-* ]] && realpid="$(ps -W | awk -v n="$exe.exe" 'index($0,n){print $4; exit}')"
     local windows
     windows="$(window_count "$realpid")"
     echo "Windows owned by the app: $windows"
@@ -101,7 +99,7 @@ case "$rid" in
       [ -f "$inst/$exe.exe" ] && fail "the uninstaller left the app behind"
     fi
     if [ ${#zips[@]} = 1 ]; then
-      unzip -q "${zips[0]}" -d "$work/zip"
+      powershell -NoProfile -Command "Expand-Archive -LiteralPath '$(cygpath -w "${zips[0]}")' -DestinationPath '$(cygpath -w "$work/zip")'"
       launch_and_check zip "$work/zip"/*/"$exe.exe"
     fi
     ;;
