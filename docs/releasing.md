@@ -82,6 +82,12 @@ A pull request that changes `clients.yml` or `scripts/package-client.sh`, and a 
 
 Code signing and notarisation are not done ([#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)); the `.dmg`, the AppImage and the Windows installer are unsigned until then. The Windows installer is built with NSIS from [installer.nsi.in](../packaging/windows/installer.nsi.in) (`INSTALLER=1 scripts/package-client.sh ...` needs `makensis`), the AppImage with `appimagetool` (pinned and checksummed in `clients.yml`), and the disk image by `scripts/make-dmg.sh` on a macOS runner (`hdiutil`).
 
+### Opening the downloads on real machines
+
+After the packages are built, the `smoke` jobs of `clients.yml` install each one the way a user would on a runner of the same system, start the app, wait 15 seconds and check that the process still runs and owns a window, and upload a screenshot (`smoke-<app>-<rid>`). Windows runs the setup program silently and also the unzipped exe, Linux runs the AppImage and the tarball's `install.sh`, macOS opens the app from the mounted disk image and from the zip. They run on pull requests that touch the packaging, on tags and by hand (Actions, Client builds, Run workflow), and are not required checks.
+
+They cannot show a Windows SmartScreen warning or a macOS Gatekeeper dialog, because files that come from a workflow have not been downloaded by a browser. Runners also have a virtual or empty desktop, so they say nothing about how the window looks on a real display or on Wayland. The first check on a real machine in [manual testing](manual_testing.md) still covers those.
+
 ## The VS Code extension
 
 The extension in [editors/vscode-eql](../editors/vscode-eql) is built by `.github/workflows/vscode-eql.yml`. Every pull request that touches it tokenises `samples/*.eql` with `vscode-tmgrammar-test` against the stored snapshot (`npm test` in the folder; `npm run test:update` after a deliberate grammar change), packages it with `vsce` and uploads the `.vsix` as a workflow artefact.

@@ -3,6 +3,7 @@ name: Client builds
 # Self-contained downloads of Morse and RobinSPARQL for Windows, macOS and Linux (#14, #7).
 # Pull requests that touch this file and manual runs build the archives and upload them as workflow artefacts.
 # Pushing a tag vMAJOR.MINOR.PATCH[-preview.N] also attaches them to the GitHub Release of that tag.
+# A smoke job then installs each package on a runner of its own OS and opens it (#257); it is not a required check.
 # See docs/releasing.md.
 on:
   push:
@@ -93,6 +94,79 @@ jobs:
           name: dmg-${{ matrix.app }}-${{ matrix.rid }}
           path: dist/*.dmg
           if-no-files-found: error
+
+  smoke:
+    name: Open ${{ matrix.app }} ${{ matrix.rid }} on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: Morse, os: windows-latest, rid: win-x64 }
+          - { app: Morse, os: ubuntu-latest, rid: linux-x64 }
+          - { app: RobinSparql, os: windows-latest, rid: win-x64 }
+          - { app: RobinSparql, os: ubuntu-latest, rid: linux-x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{client,dmg}-${{ matrix.app }}-${{ matrix.rid }}'
+          path: dist
+          merge-multiple: true
+      - name: Install what the app needs to show a window
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb xdotool imagemagick libfuse2t64 || sudo apt-get install -y -q xvfb xdotool imagemagick
+      - name: Install, open and check (Linux, under a virtual display)
+        if: startsWith(matrix.os, 'ubuntu')
+        run: xvfb-run -a -s '-screen 0 1280x800x24' scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
+      - name: Install, open and check
+        timeout-minutes: 8
+        if: ${{ !startsWith(matrix.os, 'ubuntu') }}
+        shell: bash
+        run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.app }}-${{ matrix.rid }}
+          path: shots/*
+          if-no-files-found: warn
+
+  smoke-macos:
+    name: Open ${{ matrix.app }} ${{ matrix.rid }} on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: Morse, os: macos-latest, rid: osx-arm64 }
+          - { app: Morse, os: macos-15-intel, rid: osx-x64 }
+          - { app: RobinSparql, os: macos-latest, rid: osx-arm64 }
+          - { app: RobinSparql, os: macos-15-intel, rid: osx-x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-${{ matrix.app }}-${{ matrix.rid }}
+          path: dist
+      - name: Build the disk image (the same script as the dmg job, so this job does not wait for it)
+        timeout-minutes: 5
+        run: scripts/make-dmg.sh dist/AbRdfSuite-*-${{ matrix.rid }}.zip dist
+      - name: Install, open and check
+        timeout-minutes: 8
+        shell: bash
+        run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.app }}-${{ matrix.rid }}
+          path: shots/*
+          if-no-files-found: warn
 
   attach:
     name: Attach to the GitHub Release
