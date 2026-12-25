@@ -41,7 +41,10 @@ window_count() { # $1 = pid, $2 = process name
     win-*)
       powershell -NoProfile -Command "(Get-Process -Id $1).MainWindowHandle -ne 0" | tr -d '\r' | grep -qi true && echo 1 || echo 0 ;;
     linux-*)
-      xdotool search --onlyvisible --pid "$1" 2>/dev/null | wc -l ;;
+      # The AppImage runtime starts the app as a child, so look at every process whose command is the app.
+      local n=0 p
+      for p in $(pgrep -f "$exe"); do n=$((n + $(xdotool search --onlyvisible --pid "$p" 2>/dev/null | wc -l))); done
+      echo "$n" ;;
     osx-*)
       osascript -e "tell application \"System Events\" to count windows of (first process whose unix id is $1)" 2>/dev/null || echo "unknown" ;;
   esac
@@ -75,7 +78,7 @@ launch_and_check() {
   [ -s "$log" ] && { echo "--- app output"; head -n 40 "$log"; }
   kill "$pid" 2>/dev/null || true
   [[ "$rid" == win-* ]] && taskkill //F //IM "$exe.exe" >/dev/null 2>&1
-  [[ "$rid" == osx-* ]] && pkill -f "$exe" 2>/dev/null
+  [[ "$rid" == osx-* || "$rid" == linux-* ]] && pkill -f "$exe" 2>/dev/null
   sleep 2
   echo "::endgroup::"
 }
