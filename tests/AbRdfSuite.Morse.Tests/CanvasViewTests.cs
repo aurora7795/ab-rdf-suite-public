@@ -21,11 +21,11 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
     private static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
 
     /// <summary>Finds a control by name in a dialog that is built in code and never shown (so it has no name scope).</summary>
-    private static T Named<T>(Window dialog, string name)
+    internal static T Named<T>(Window dialog, string name)
         where T : Control =>
         dialog.GetLogicalDescendants().OfType<T>().Single(c => c.Name == name);
 
-    private static Func<Window, Task<bool>> Fill(params (string Field, string Value)[] values) => dialog =>
+    internal static Func<Window, Task<bool>> Fill(params (string Field, string Value)[] values) => dialog =>
     {
         var entity = (EntityDialog)dialog;
         foreach (var (field, value) in values)
@@ -37,13 +37,13 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
         return Task.FromResult(true);
     };
 
-    private static Func<Window, Task<bool>> ChooseFirst() => dialog =>
+    internal static Func<Window, Task<bool>> ChooseFirst() => dialog =>
     {
         Named<Button>(dialog, "OkButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         return Task.FromResult(true);
     };
 
-    private static async Task<(CanvasView View, EntityCanvasViewModel Model, Window Window)> OpenAsync(InMemoryStoreConnector store, TypeImageStore? images = null)
+    internal static async Task<(CanvasView View, EntityCanvasViewModel Model, Window Window)> OpenAsync(AbRdfSuite.Ariadne.Connectors.IStoreConnector store, TypeImageStore? images = null)
     {
         var editor = new SchemaEditor(store, Ns);
         await editor.CreateEntityTypeAsync("Person", string.Empty, [new AttributeDraft(string.Empty, "name", "string"), new AttributeDraft(string.Empty, "age", "integer")]);
