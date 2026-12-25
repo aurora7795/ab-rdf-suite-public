@@ -34,6 +34,37 @@ public sealed class OsCredentialStoreTests
     }
 
     [Fact]
+    public void The_keychain_store_files_a_password_that_is_not_plain_ascii_as_marked_hex_and_reads_it_back()
+    {
+        var tool = new FakeTool();
+        var store = new MacKeychainCredentialStore(tool.Run);
+        const string Secret = "p\"w\\1 é";
+        var stored = "utf8hex:" + Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(Secret));
+        tool.Result = (0, stored + "\n");
+
+        store.SetSecret("k", Secret);
+
+        Assert.EndsWith(" -X " + Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(stored)) + "\n", tool.Calls[0].Input, StringComparison.Ordinal);
+        Assert.Equal(Secret, store.GetSecret("k"));
+
+        // A password that happens to start with the marker is marked too, and one saved by an earlier version is read as it is.
+        Assert.Equal(["utf8hex:" + Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes("utf8hex:41"))], new[] { Marked(tool, store, "utf8hex:41") });
+        tool.Result = (0, "legacy-ascii\n");
+        Assert.Equal("legacy-ascii", store.GetSecret("k"));
+        tool.Result = (0, "utf8hex:zz\n");
+        Assert.Null(store.GetSecret("k"));
+    }
+
+    private static string Marked(FakeTool tool, MacKeychainCredentialStore store, string secret)
+    {
+        tool.Result = (0, "utf8hex:" + Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(secret)) + "\n");
+        store.SetSecret("k2", secret);
+        var input = tool.Calls.Last(c => c.Input is not null).Input!;
+        var hex = input[(input.LastIndexOf(" -X ", StringComparison.Ordinal) + 4)..].Trim();
+        return System.Text.Encoding.UTF8.GetString(Convert.FromHexString(hex));
+    }
+
+    [Fact]
     public void The_keychain_store_fails_when_the_stored_password_cannot_be_read_back()
     {
         var tool = new FakeTool { Result = (0, "something else\n") };
