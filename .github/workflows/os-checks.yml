@@ -50,6 +50,8 @@ jobs:
       - name: Test with an unlocked keyring on a private session bus
         run: |
           dbus-run-session -- bash -c '
-            echo -n "" | gnome-keyring-daemon --unlock --components=secrets >/dev/null
+            eval "$(echo -n "" | gnome-keyring-daemon --daemonize --login --components=secrets)"
+            export GNOME_KEYRING_CONTROL
+            echo -n probe | secret-tool store --label=probe service probe account probe
             dotnet test tests/AbRdfSuite.AppCore.Tests -c Release --filter "FullyQualifiedName~CredentialStore" --logger "console;verbosity=normal"
           '
