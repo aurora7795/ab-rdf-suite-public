@@ -20,7 +20,7 @@ public sealed class StoreFailureViewTests(HeadlessFixture ui)
         var store = new SwitchableStore(memory);
         var (view, model, _) = await CanvasViewTests.OpenAsync(store);
 
-        store.SwitchTo(StoreFailures.Connector(StoreFailures.StoppedEndpoint));
+        store.SwitchTo(StoreFailures.Connector(StoreFailures.StoppedEndpoint, TimeSpan.FromSeconds(20)));
         await view.DropTypeAsync("Person", 300, 200, CanvasViewTests.Fill(("name", "Dropped")));
         Assert.StartsWith("Error:", Status(view), StringComparison.Ordinal);
         Assert.Empty(model.Nodes);
@@ -66,7 +66,7 @@ public sealed class StoreFailureViewTests(HeadlessFixture ui)
             }
         }
 
-        store.SwitchTo(StoreFailures.Connector(StoreFailures.StoppedEndpoint));
+        store.SwitchTo(StoreFailures.Connector(StoreFailures.StoppedEndpoint, TimeSpan.FromSeconds(20)));
         await DragAnnToAcmeAsync(text => text.StartsWith("Error:", StringComparison.Ordinal));
         Assert.StartsWith("Error:", Status(view), StringComparison.Ordinal);
         Assert.Empty(model.Edges);

@@ -35,7 +35,7 @@ public sealed class RealStoreTimeoutTests
     [Fact]
     public async Task A_stopped_store_is_a_connection_error_not_a_timeout()
     {
-        var result = await new QueryWorkbench(StoreFailures.Connector(StoreFailures.StoppedEndpoint)).RunAsync("SELECT * WHERE { ?s ?p ?o }");
+        var result = await new QueryWorkbench(StoreFailures.Connector(StoreFailures.StoppedEndpoint, TimeSpan.FromSeconds(20))).RunAsync("SELECT * WHERE { ?s ?p ?o }");
 
         Assert.Equal(WorkbenchResultKind.Error, result.Kind);
         Assert.NotEqual("The store did not answer in time.", result.Message);
