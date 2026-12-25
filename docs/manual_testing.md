@@ -586,21 +586,11 @@ Use a store you can lose data in (a scratch dataset), and keep a Turtle, an N-Qu
 
 Checks added by change fragments since the last release; fold them into the sections above when you run them.
 
-### Morse: the last tab of a kind stays (#131)
+### UI: form column width on the connection screen (#134)
 
 | Step | Expected |
 | --- | --- |
-| Connect and look at the six tabs | None has a × button; the right-click menu's Close is greyed out; middle-click does nothing |
-| New tab, Canvas | Both Canvas tabs show a ×; the other tabs still do not |
-| Close one Canvas tab | The other Canvas tab loses its × again |
-
-### UI: form column width (#134)
-
-| Step | Expected |
-| --- | --- |
-| Maximise the window and open the Types tab, entity types then link types | The form fields are about 600 px wide and sit at the left; the type list stays on the left of them |
-| Open the connection screen at full width | The same width limit and left alignment |
-| Narrow the window below 600 px | The fields shrink with the window |
+| Open the connection screen at full width | The same width limit and left alignment as the Types forms |
 
 ### Morse: link type pickers (#136)
 
@@ -609,20 +599,6 @@ Checks added by change fragments since the last release; fold them into the sect
 | Types, Link types, New link type; open From types | A list with a tick box per entity type; the button says Any type until one is ticked |
 | Tick Person and Company under From types, one type under To types, name the link and Save | The link type is saved; select it again and the same boxes are ticked |
 | Delete an entity type that a link type uses, then select that link type | The deleted type is listed ticked as "(no longer exists)"; untick it and Save |
-
-### Morse: connection screen buttons (#140)
-
-| Step | Expected |
-| --- | --- |
-| Open the connection screen in a wide, then a narrow window, in light and dark | Connect, Test and Save are on one row; Open file, New file, Demo, the graph box and Import RDF are on the next and wrap in a narrow window; nothing overlaps |
-
-### Morse: fixed connection window (#142)
-
-| Step | Expected |
-| --- | --- |
-| Start Morse | The connection screen is in a 1000 by 640 window that cannot be dragged larger and whose maximise button does nothing |
-| Connect | The window can be resized and maximised |
-| Disconnect | The window returns to 1000 by 640 and is fixed again |
 
 ### Morse: Search canvas height (#144)
 
@@ -648,45 +624,6 @@ Checks added by change fragments since the last release; fold them into the sect
 | Hover "# +" and "# −" | Tooltips say comment and uncomment |
 | Morse Search at the smallest size, drag the splitter both ways | Columns never draw over each other |
 | Type a query in EQL and RobinSPARQL, both themes | Keywords are blue and readable |
-
-### RobinSPARQL: the demo file answers plain queries (#160)
-
-| Step | Expected |
-| --- | --- |
-| Point a connection at `samples/demo.nq` (a copy) and run `SELECT * WHERE { ?s ?p ?o } LIMIT 3` | Three rows |
-
-### Morse: deleting a type asks first (#161)
-
-| Step | Expected |
-| --- | --- |
-| Open the demo, Types tab, select Person, press Delete type | A dialog names the number of entities and links that will go |
-| Press Cancel, or press Escape or Enter | Nothing is deleted |
-| Press Delete type again, then Delete | The type, its entities and their links are gone |
-| Select a link type and press Delete | A dialog names the number of links |
-
-### Morse and RobinSPARQL: deleting a connection asks first (#164)
-
-| Step | Expected |
-| --- | --- |
-| Save a second connection with a password, press Delete | A dialog names the connection and says its saved password goes too |
-| Press Cancel, or Escape or Enter | The connection and password are kept |
-| Press Delete again, then Delete | The connection is gone |
-| With one connection left, press Delete | No dialog; the connection stays |
-
-### Morse: type preview beside the Types form (#133)
-
-| Step | Expected |
-| --- | --- |
-| Open the Types tab in a wide window and select an entity type. | A Preview panel to the right of the form shows the type name in its Canvas colour and its attributes. |
-| Edit the name, add an attribute, or pick another colour. | The preview updates at once. |
-| Narrow the window below about 1000 px. | The preview hides and the form keeps its width. |
-
-### Morse: toolbar scrollbar does not cover buttons (#168)
-
-| Step | Expected |
-| --- | --- |
-| Open the Canvas tab and shrink the window to its smallest size (900 x 560). | A scrollbar appears under the toolbar. |
-| Look at the Add entity, Link mode and Open view buttons. | No button is covered by the scrollbar, and scrolling the toolbar reaches every button. |
 
 ### Client downloads: icons, .app bundle and installers (#173)
 
@@ -734,26 +671,12 @@ Use the archives from a Client builds run (or a release). Unsigned builds, so ex
 | Open Settings and switch to the light theme with the EQL tab open | Keywords (`SELECT`, `FROM`, `WHERE`) turn dark blue and are easy to read on the pale background |
 | Switch back to dark, then to light again | The colours follow the theme each time |
 
-### Import warns about rewritten IRIs (#215)
+### Canvas delete asks first: right-click and links (#238)
 
 | Step | Expected |
 | --- | --- |
-| Import a Turtle file containing `<http://example.org> <http://example.org/p> "x" .` | The import message ends with a warning that `<http://example.org>` is stored as `<http://example.org/>` |
-| Import a file whose IRIs are all in stored form | No warning |
-
-### Canvas delete asks first (#238)
-
-| Step | Expected |
-| --- | --- |
-| Select an entity on the canvas and press Delete (button, then the Delete key, then Backspace, then right-click Delete) | Each time a question names the entity and says it cannot be undone |
-| Press Cancel | The entity and its links stay on the canvas and in the store |
+| Select an entity and use right-click Delete | A question names the entity and says it cannot be undone |
 | Select a link and press Delete, then confirm | The link is deleted; the entities stay |
-
-### RobinSPARQL export to an unwritable file (#246)
-
-| Step | Expected |
-| --- | --- |
-| Run a query, choose Export, and save over a read-only file (or into a read-only folder) | The status line says "Could not export: ..." and RobinSPARQL keeps running |
 
 ### Saved passwords survive a restart on each system (#33)
 
@@ -816,3 +739,15 @@ stopped store) or accepts connections and never answers (a paused or firewalled 
 | macOS Keychain: password stored through standard input (#207): save `p"w\1 é`, read it back with a new store object, no password in the process list, item filed under `AbRdfSuite` | `RealCredentialStoreTests.The_macos_keychain_stores_and_reads_back_...` in `AbRdfSuite.AppCore.Tests`, run by the `OS checks` workflow on a macOS runner. It uses the store class, not the Morse form; the form's use of the credential store is covered by `WindowTests` in `AbRdfSuite.RobinSparql.Tests` |
 | Windows: `credentials.dat` is backed up when damaged (#204) | `RealCredentialStoreTests` on the Windows runner |
 | Linux Secret Service stores and reads back a password through `secret-tool` (#33, Linux row) | `RealCredentialStoreTests` in the `OS checks` workflow with an unlocked keyring on a private session bus |
+| Morse: the last tab of a kind stays (#131) | `Only_a_tab_with_a_twin_shows_a_close_button` and `The_last_tab_of_a_kind_cannot_be_closed_by_any_route...` in `AbRdfSuite.Morse.Tests`. The right-click menu and middle click are checked through the shared `CloseDocument` rule, not by clicking them |
+| Morse: connection screen buttons (#140) | `No_two_buttons_on_the_connection_screen_overlap` at several widths; the light and dark themes are not compared |
+| Morse: fixed connection window (#142) | `The_connection_screen_has_a_fixed_window_and_the_shell_can_be_resized` |
+| Morse: type preview beside the Types form (#133) | `The_preview_follows_the_form_and_hides_in_a_narrow_window`; picking another colour is not exercised |
+| UI: form column width (#134), Types tab | `The_forms_stop_at_a_readable_width_in_a_wide_window` and `The_type_forms_shrink_with_a_window_narrower_than_the_readable_width` |
+| Morse: toolbar scrollbar does not cover buttons (#168) | `The_canvas_toolbar_stays_one_row_at_the_smallest_window_size` |
+| Morse: deleting a type asks first (#161) | `Deleting_a_type_asks_first_says_what_goes_and_Cancel_keeps_the_data` (Morse) and `Pressing_Enter_or_Escape_on_a_confirmation_cancels_it` |
+| Morse and RobinSPARQL: deleting a connection asks first (#164) | `Deleting_a_connection_asks_first_and_Cancel_keeps_it` (Morse; the saved-password sentence is not checked) and the Enter and Escape test above |
+| Morse: Canvas delete asks first (#238), the toolbar button and the Delete and Backspace keys | `Delete_and_Backspace_on_the_canvas_ask_first_and_Cancel_keeps_the_entity` |
+| RobinSPARQL: the demo file answers plain queries (#160) | `A_plain_query_on_a_file_connection_to_the_demo_answers_with_rows` in `AbRdfSuite.AppCore.Tests`, using the file connection setting RobinSPARQL uses |
+| Import warns about rewritten IRIs (#215) | `An_import_warns_when_the_parser_rewrites_an_iri_and_stays_quiet_otherwise` |
+| RobinSPARQL export to an unwritable file (#246) | `Exporting_a_result_to_a_file_that_cannot_be_written_says_so_...` in `AbRdfSuite.RobinSparql.Tests`; the save dialog itself is not driven |

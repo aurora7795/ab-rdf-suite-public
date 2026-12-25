@@ -279,6 +279,28 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
     });
 
     [Fact]
+    public Task Exporting_a_result_to_a_file_that_cannot_be_written_says_so_and_RobinSPARQL_keeps_running() => ui.Run(async () =>
+    {
+        using var local = new LocalStoreConnector();
+        await local.UpdateAsync("INSERT DATA { <http://example.org/a> <http://example.org/knows> <http://example.org/b> }");
+        var window = new MainWindow(_ => new QueryWorkbench(local));
+        window.Show();
+        window.FindControl<AvaloniaEdit.TextEditor>("Editor")!.Text = "SELECT * WHERE { ?s ?p ?o }";
+        await window.RunAsync();
+        var status = window.FindControl<TextBlock>("StatusText")!;
+
+        await window.SaveExportAsync(() => throw new UnauthorizedAccessException("Access to the path is denied."));
+        Assert.Equal("Could not export: Access to the path is denied.", status.Text);
+
+        var missing = Path.Combine(Path.GetTempPath(), "abrdf-missing-" + Guid.NewGuid().ToString("N"), "out.csv");
+        await window.SaveExportAsync(() => Task.FromResult<Stream>(new FileStream(missing, FileMode.Create)));
+        Assert.StartsWith("Could not export: ", status.Text, StringComparison.Ordinal);
+
+        await window.RunAsync();
+        Assert.StartsWith("1 row", status.Text, StringComparison.Ordinal);
+    });
+
+    [Fact]
     public Task A_construct_result_can_be_viewed_as_turtle_rdf_xml_and_rdf_json_and_exported() => ui.Run(async () =>
     {
         using var local = new LocalStoreConnector();
