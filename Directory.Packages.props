@@ -4,7 +4,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <!-- Pinned transitive dependency of dotNetRdf; 1.4.0 has an advisory (GHSA-pgww-w46g-26qg). -->
     <PackageVersion Include="AngleSharp" Version="1.11.3" />
     <PackageVersion Include="Avalonia" Version="12.2.2" />
