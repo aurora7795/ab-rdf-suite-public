@@ -97,7 +97,7 @@ jobs:
 
   smoke:
     name: Open ${{ matrix.app }} ${{ matrix.rid }} on ${{ matrix.os }}
-    needs: [build, dmg]
+    needs: build
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -107,6 +107,42 @@ jobs:
         include:
           - { os: windows-latest, rid: win-x64 }
           - { os: ubuntu-latest, rid: linux-x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{client,dmg}-${{ matrix.app }}-${{ matrix.rid }}'
+          path: dist
+          merge-multiple: true
+      - name: Install what the app needs to show a window
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb xdotool imagemagick libfuse2t64 || sudo apt-get install -y -q xvfb xdotool imagemagick
+      - name: Install, open and check (Linux, under a virtual display)
+        if: startsWith(matrix.os, 'ubuntu')
+        run: xvfb-run -a -s '-screen 0 1280x800x24' scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
+      - name: Install, open and check
+        if: ${{ !startsWith(matrix.os, 'ubuntu') }}
+        shell: bash
+        run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.app }}-${{ matrix.rid }}
+          path: shots/*
+          if-no-files-found: warn
+
+  smoke-macos:
+    name: Open ${{ matrix.app }} ${{ matrix.rid }} on ${{ matrix.os }}
+    needs: [build, dmg]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [Morse, RobinSparql]
+        include:
           - { os: macos-latest, rid: osx-arm64 }
           - { os: macos-15-intel, rid: osx-x64 }
     steps:
