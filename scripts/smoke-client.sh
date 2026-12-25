@@ -43,7 +43,7 @@ window_count() { # $1 = pid, $2 = process name
     linux-*)
       # The AppImage runtime starts the app as a child, so look at every process whose command is the app.
       local n=0 p
-      for p in $(pgrep -f "$exe"); do n=$((n + $(xdotool search --onlyvisible --pid "$p" 2>/dev/null | wc -l))); done
+      for p in "$1" $(pgrep -f "$exe"); do n=$((n + $(xdotool search --onlyvisible --pid "$p" 2>/dev/null | wc -l))); done
       echo "$n" ;;
     osx-*)
       osascript -e "tell application \"System Events\" to count windows of (first process whose unix id is $1)" 2>/dev/null || echo "unknown" ;;
