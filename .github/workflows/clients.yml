@@ -103,10 +103,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [Morse, RobinSparql]
         include:
-          - { os: windows-latest, rid: win-x64 }
-          - { os: ubuntu-latest, rid: linux-x64 }
+          - { app: Morse, os: windows-latest, rid: win-x64 }
+          - { app: Morse, os: ubuntu-latest, rid: linux-x64 }
+          - { app: RobinSparql, os: windows-latest, rid: win-x64 }
+          - { app: RobinSparql, os: ubuntu-latest, rid: linux-x64 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -141,10 +142,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [Morse, RobinSparql]
         include:
-          - { os: macos-latest, rid: osx-arm64 }
-          - { os: macos-15-intel, rid: osx-x64 }
+          - { app: Morse, os: macos-latest, rid: osx-arm64 }
+          - { app: Morse, os: macos-15-intel, rid: osx-x64 }
+          - { app: RobinSparql, os: macos-latest, rid: osx-arm64 }
+          - { app: RobinSparql, os: macos-15-intel, rid: osx-x64 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
