@@ -8,7 +8,8 @@ The sample is a small company network: 3 cities, 3 companies, 3 projects and 6 p
 `samples/demo.morseview.json` (a saved layout). [demo.md](demo.md) describes them.
 
 Prefer to watch first? The [45-second screencast](images/morse-demo.gif) follows one question through the data: which
-engineer at Acme Robotics is under 30? It is rebuilt by `scripts/make-screencast.sh`.
+engineer at Acme Robotics is under 30? Every frame is rendered by Morse itself from `samples/demo.nq`, so no desktop or private data is in it;
+`scripts/make-screencast.sh` rebuilds it, and the RobinSPARQL clip too.
 
 ## 1. Connect to the demo
 

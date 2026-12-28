@@ -14,13 +14,14 @@ AB RDF Suite is a modern, tested, cross-platform rewrite of an older .NET suite 
 
 ![Morse showing a small company network on the canvas (dark theme)](docs/images/dark-morse-canvas.png)
 
-A 45-second tour with the sample data: connect to Demo, open the canvas, search for engineers by pattern, then ask in EQL
-which of them is under 30.
+## See it in action
+
+Morse, a 45-second tour with the sample data: connect to Demo, open the canvas, search for engineers by pattern, then
+ask in EQL which of them is under 30.
 
 ![Screencast of Morse: the canvas, a pattern search and an EQL query on the demo data](docs/images/morse-demo.gif)
 
-[Watch it as an MP4](docs/images/morse-demo.mp4). Every frame is rendered by Morse itself from `samples/demo.nq`, so no
-desktop or private data is in it; `scripts/make-screencast.sh` rebuilds it.
+[Watch it as an MP4](docs/images/morse-demo.mp4).
 
 RobinSPARQL, a 25-second clip: run a SPARQL query against a local copy of the same data, then narrow it down.
 
@@ -76,11 +77,25 @@ Tests need no server. Notes on each platform and on publishing a zip are in [doc
 ## Status
 
 Early, usable and moving. The core library, EQL and both desktop clients work and are tested on Windows, Linux and
-macOS in CI. The first preview release (`v0.1.0-preview.1`) is on the [Releases page](https://github.com/aurora7795/ab-rdf-suite-public/releases) once it is published: installers and archives for Windows, macOS and Linux, and the `AbRdfSuite.Ariadne` NuGet package. The apps are not code-signed yet, so Windows and macOS warn on the first launch; [docs/releasing.md](docs/releasing.md) says how to open them. You can also run from source. Work in progress and planned:
+macOS in CI. The first preview release, `v0.1.0-preview.1`, was published on 26 December 2026. The
+[Releases page](https://github.com/aurora7795/ab-rdf-suite-public/releases) has installers and archives for Windows,
+macOS and Linux, and the [`AbRdfSuite.Ariadne`](https://www.nuget.org/packages/AbRdfSuite.Ariadne) NuGet package is on
+nuget.org. The apps are not code-signed yet, so Windows and macOS warn on the first launch;
+[docs/releasing.md](docs/releasing.md) says how to open them. You can also run from source.
+
+Done since the first plans: the read-only MCP server with guardrails and schema resources, staged change sets with a
+review view in Morse, the EQL assistant ([docs/assistant.md](docs/assistant.md)) and the evaluation harness
+([docs/eval.md](docs/eval.md)).
+
+Planned:
 
 - Code signing for the apps ([#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)).
-- More MCP work and an assistant that drafts EQL with confirm-before-run (#44 to #47, #19; the read-only server is in).
-- RDF 1.2 support ([#114](https://github.com/aurora7795/ab-rdf-suite-public/issues/114)).
+- Easier MCP install: a NuGet tool and MCP Registry listing
+  ([#270](https://github.com/aurora7795/ab-rdf-suite-public/issues/270)), a one-click Claude Desktop bundle
+  ([#271](https://github.com/aurora7795/ab-rdf-suite-public/issues/271)) and a client setup guide
+  ([#272](https://github.com/aurora7795/ab-rdf-suite-public/issues/272)).
+- RDF 1.2 support is waiting for the specification to be final and for dotNetRdf; see
+  [ADR 0012](docs/adr/0012-rdf-1-2-readiness.md).
 
 See the [open issues](https://github.com/aurora7795/ab-rdf-suite-public/issues) and the [changelog](CHANGELOG.md).
 
