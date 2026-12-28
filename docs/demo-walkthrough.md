@@ -68,7 +68,7 @@ a PNG, SVG, N-Triples or CSV.
 ## RobinSPARQL
 
 For plain SPARQL, run `dotnet run --project src/AbRdfSuite.RobinSparql`, add a connection to your store and write
-queries in the editor. Results show as a grid, text, CSV or HTML, and you can export them.
+queries in the editor. A [25-second screencast](images/robinsparql-demo.gif) shows a query and its results. Results show as a grid, text, CSV or HTML, and you can export them.
 
 ![RobinSPARQL with a query and its results, light theme](images/light-robinsparql.png)
 

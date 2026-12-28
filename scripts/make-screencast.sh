@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# Builds the README screencast from frames that Morse renders itself (no screen recording, no desktop in the picture).
-# Needs ffmpeg and the .NET SDK. Usage: scripts/make-screencast.sh [output-folder]   (default: docs/images)
+# Builds a README screencast from frames that Morse renders itself (no screen recording, no desktop in the picture).
+# Needs ffmpeg and the .NET SDK. Usage: scripts/make-screencast.sh [morse|robinsparql] [output-folder]   (defaults: morse, docs/images)
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-out="${1:-docs/images}"
+app="${1:-morse}"
+out="${2:-docs/images}"
+case "$app" in
+  morse) tests=tests/AbRdfSuite.Morse.Tests; name=morse-demo ;;
+  robinsparql) tests=tests/AbRdfSuite.RobinSparql.Tests; name=robinsparql-demo ;;
+  *) echo "Unknown app '$app': use morse or robinsparql." >&2; exit 2 ;;
+esac
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 font="${CAST_FONT:-/System/Library/Fonts/Supplemental/Arial.ttf}"
 [ -f "$font" ] || font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
-ABRDF_SCREENCAST="$work" dotnet test tests/AbRdfSuite.Morse.Tests --filter "FullyQualifiedName~ScreencastTests" >/dev/null
+ABRDF_SCREENCAST="$work" dotnet test "$tests" --filter "FullyQualifiedName~The_demo_screencast_frames_are_rendered_on_request" >/dev/null
 
 # Burn each frame's caption (the "# " line after it in frames.txt) into a copy of the frame, then rebuild the list.
 python3 - "$work" "$font" <<'PY'
@@ -33,7 +39,7 @@ open(os.path.join(work, "captioned.txt"), "w").write("\n".join(out) + "\n")
 PY
 
 mkdir -p "$out"
-ffmpeg -loglevel error -y -f concat -i "$work/captioned.txt" -vf "fps=15,format=yuv420p" -c:v libx264 -crf 24 -movflags +faststart "$out/morse-demo.mp4"
+ffmpeg -loglevel error -y -f concat -i "$work/captioned.txt" -vf "fps=15,format=yuv420p" -c:v libx264 -crf 24 -movflags +faststart "$out/$name.mp4"
 ffmpeg -loglevel error -y -f concat -i "$work/captioned.txt" \
-  -vf "fps=8,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none" "$out/morse-demo.gif"
-ls -l "$out"/morse-demo.*
+  -vf "fps=8,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none" "$out/$name.gif"
+ls -l "$out"/"$name".*
