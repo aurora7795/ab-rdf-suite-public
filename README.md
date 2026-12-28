@@ -14,6 +14,14 @@ AB RDF Suite is a modern, tested, cross-platform rewrite of an older .NET suite 
 
 ![Morse showing a small company network on the canvas (dark theme)](docs/images/dark-morse-canvas.png)
 
+A 45-second tour with the sample data: connect to Demo, open the canvas, search for engineers by pattern, then ask in EQL
+which of them is under 30.
+
+![Screencast of Morse: the canvas, a pattern search and an EQL query on the demo data](docs/images/morse-demo.gif)
+
+[Watch it as an MP4](docs/images/morse-demo.mp4). Every frame is rendered by Morse itself from `samples/demo.nq`, so no
+desktop or private data is in it; `scripts/make-screencast.sh` rebuilds it.
+
 ## What you get
 
 - **Ariadne**, a .NET library that maps entity and link DDL and DML, search and network search onto RDF and SPARQL.
