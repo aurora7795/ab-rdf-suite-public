@@ -15,7 +15,7 @@ trap 'rm -rf "$work"' EXIT
 font="${CAST_FONT:-/System/Library/Fonts/Supplemental/Arial.ttf}"
 [ -f "$font" ] || font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
-ABRDF_SCREENCAST="$work" dotnet test "$tests" --filter "FullyQualifiedName~ScreencastTests" >/dev/null
+ABRDF_SCREENCAST="$work" dotnet test "$tests" --filter "FullyQualifiedName~The_demo_screencast_frames_are_rendered_on_request" >/dev/null
 
 # Burn each frame's caption (the "# " line after it in frames.txt) into a copy of the frame, then rebuild the list.
 python3 - "$work" "$font" <<'PY'

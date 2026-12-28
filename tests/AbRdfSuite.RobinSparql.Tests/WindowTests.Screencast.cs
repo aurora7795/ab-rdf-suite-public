@@ -14,7 +14,7 @@ namespace AbRdfSuite.RobinSparql.Tests;
 /// when <c>ABRDF_SCREENCAST</c> names a folder, in the same format as the Morse one: numbered PNG files and <c>frames.txt</c>.
 /// <c>scripts/make-screencast.sh robinsparql</c> turns them into the video. The store is a local file copy of <c>samples/demo.nq</c>.
 /// </summary>
-public sealed class ScreencastTests(HeadlessFixture ui) : IClassFixture<HeadlessFixture>
+public sealed partial class WindowTests
 {
     [Fact]
     public Task The_demo_screencast_frames_are_rendered_on_request() => ui.Run(async () =>

@@ -35,7 +35,7 @@ public sealed class HeadlessFixture : IDisposable
     public void Dispose() => session.Dispose();
 }
 
-public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixture>
+public sealed partial class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixture>
 {
     [Fact]
     public Task Running_a_query_fills_the_grid_and_the_status_line() => ui.Run(async () =>
