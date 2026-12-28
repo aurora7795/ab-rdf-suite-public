@@ -22,6 +22,12 @@ which of them is under 30.
 [Watch it as an MP4](docs/images/morse-demo.mp4). Every frame is rendered by Morse itself from `samples/demo.nq`, so no
 desktop or private data is in it; `scripts/make-screencast.sh` rebuilds it.
 
+RobinSPARQL, a 25-second clip: run a SPARQL query against a local copy of the same data, then narrow it down.
+
+![Screencast of RobinSPARQL: a SPARQL query and its results on the demo data](docs/images/robinsparql-demo.gif)
+
+[Watch it as an MP4](docs/images/robinsparql-demo.mp4).
+
 ## What you get
 
 - **Ariadne**, a .NET library that maps entity and link DDL and DML, search and network search onto RDF and SPARQL.
