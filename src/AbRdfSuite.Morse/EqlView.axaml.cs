@@ -38,6 +38,22 @@ public sealed partial class EqlView : UserControl
             }
         };
         CancelButton.Click += (_, _) => model?.Cancel();
+        DraftButton.Click += async (_, _) =>
+        {
+            if (model?.Assistant is { } assistant)
+            {
+                await assistant.DraftAsync();
+            }
+        };
+        CancelDraftButton.Click += (_, _) => model?.Assistant?.Cancel();
+        RunDraftButton.Click += async (_, _) =>
+        {
+            if (model?.Assistant is { } assistant)
+            {
+                await assistant.RunAsync();
+            }
+        };
+        CopyDraftButton.Click += (_, _) => model?.Assistant?.CopyToEditor();
         ProblemList.SelectionChanged += (_, _) =>
         {
             if (ProblemList.SelectedItem is EqlDiagnostic { Line: > 0 } problem && problem.Line <= Editor.Document.LineCount)
@@ -90,6 +106,10 @@ public sealed partial class EqlView : UserControl
         {
             ShowSelected();
         }
+        else if (e.PropertyName == nameof(EqlConsoleViewModel.Script) && model is not null && Editor.Text != model.Script)
+        {
+            Editor.Text = model.Script;
+        }
     }
 
     private void ShowSelected()
@@ -98,8 +118,9 @@ public sealed partial class EqlView : UserControl
         ResultsGrid.ItemsSource = null;
         var outcome = model?.Selected;
         var isTable = outcome is { Kind: EqlOutcomeKind.Table };
-        ResultsGrid.IsVisible = isTable || outcome is null;
-        MessageScroll.IsVisible = !ResultsGrid.IsVisible;
+        ResultsEmpty.IsVisible = outcome is null;
+        ResultsGrid.IsVisible = isTable;
+        MessageScroll.IsVisible = outcome is not null && !isTable;
         MessageText.Text = outcome is null || isTable ? string.Empty : outcome.Message;
         if (outcome is null || !isTable)
         {

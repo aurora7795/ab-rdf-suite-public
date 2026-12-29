@@ -6,8 +6,8 @@ namespace AbRdfSuite.AppCore.Tests;
 
 public sealed class EditorTabsTests : IDisposable
 {
-    private static readonly ConnectionProfile Fuseki = new("Fuseki", new Uri("http://192.168.1.30:3030/ds/sparql"));
-    private static readonly ConnectionProfile Oxigraph = new("Oxigraph", new Uri("http://192.168.1.30:7879/query"));
+    private static readonly ConnectionProfile Fuseki = new("Fuseki", new Uri("http://fuseki.example:3030/ds/sparql"));
+    private static readonly ConnectionProfile Oxigraph = new("Oxigraph", new Uri("http://oxigraph.example:7879/query"));
 
     private readonly string directory = Path.Combine(Path.GetTempPath(), "abrdf-tabs-" + Guid.NewGuid().ToString("N"));
 
@@ -100,6 +100,33 @@ public sealed class EditorTabsTests : IDisposable
         Assert.Same(restarted.Tabs[1], restarted.ActiveTab);
         Assert.Equal("SparqlUpdate11", restarted.ActiveTab.Syntax);
         Assert.Equal("Query 3", restarted.NewTab().Title);
+    }
+
+    [Fact]
+    public void A_tabs_file_that_cannot_be_written_is_reported_and_does_not_throw()
+    {
+        Directory.CreateDirectory(directory);
+        var blocker = Path.Combine(directory, "blocker");
+        File.WriteAllText(blocker, "a file where a folder is needed");
+        var model = new WorkbenchViewModel(_ => new QueryWorkbench(new FakeStore("x")), Fuseki, tabsStore: new TabsStore(Path.Combine(blocker, "tabs.json")));
+
+        model.SaveTabs();
+        model.NewTab();
+
+        Assert.StartsWith("Could not save", model.LastSaveError, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_run_history_file_that_cannot_be_written_is_reported_and_does_not_throw()
+    {
+        Directory.CreateDirectory(directory);
+        var blocker = Path.Combine(directory, "runs-blocker");
+        File.WriteAllText(blocker, "a file where a folder is needed");
+        var model = new WorkbenchViewModel(_ => new QueryWorkbench(new FakeStore("x")), Fuseki, runStore: new RunHistoryStore(Path.Combine(blocker, "runs.json")));
+
+        model.ClearHistory();
+
+        Assert.StartsWith("Could not save", model.LastSaveError, StringComparison.Ordinal);
     }
 
     [Fact]

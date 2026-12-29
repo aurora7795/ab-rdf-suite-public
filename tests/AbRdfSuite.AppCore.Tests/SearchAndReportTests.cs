@@ -50,6 +50,35 @@ public sealed class SearchAndReportTests : IDisposable
     private SearchBuilderViewModel Builder(Func<IReadOnlyList<Ariadne.NetworkSearch.NetworkSearchResult>, Task<string>>? add = null) => new(store, Ns, add);
 
     [Fact]
+    public async Task A_store_timeout_in_the_search_tab_is_reported_not_thrown()
+    {
+        var builder = new SearchBuilderViewModel(new TimingOutQueries(), Ns);
+
+        await builder.RefreshAsync();
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+
+        builder.AddEntity().EntityType = "Person";
+        builder.IsTable = true;
+        Assert.False(await builder.SearchAsync());
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+
+        builder.IsTable = false;
+        Assert.False(await builder.SearchAsync());
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+    }
+
+    private sealed class TimingOutQueries : AbRdfSuite.Ariadne.Connectors.IStoreConnector
+    {
+        public Uri? DefaultGraph => null;
+
+        public Task<AbRdfSuite.Ariadne.Connectors.QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default) =>
+            Task.FromException<AbRdfSuite.Ariadne.Connectors.QueryResult>(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) =>
+            Task.FromException(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+    }
+
+    [Fact]
     public async Task A_form_search_finds_the_networks_and_says_the_same_in_eql()
     {
         await SeedAsync();
@@ -274,5 +303,91 @@ public sealed class SearchAndReportTests : IDisposable
         Assert.True(builder.RemoveSelected());
         Assert.Empty(builder.Links);
         Assert.False(builder.RemoveSelected());
+    }
+
+    [Fact]
+    public async Task A_table_search_returns_the_rows_the_eql_console_returns_for_the_same_statement()
+    {
+        await SeedAsync();
+        var builder = Builder();
+        await builder.RefreshAsync();
+        builder.IsTable = true;
+        var person = builder.AddEntity();
+        person.EntityType = "Person";
+        person.AddCondition().Attribute = "age";
+        person.Conditions[0].Comparison = ">";
+        person.Conditions[0].Value = "18";
+
+        Assert.True(await builder.SearchAsync(), builder.Status);
+
+        Assert.Equal("SELECT * FROM Person WHERE age > 18;", builder.Eql);
+        Assert.Equal("1 row(s) found.", builder.Status);
+        var expected = (await new EqlConsole(store, Ns).RunAsync(builder.Eql)).Single();
+        Assert.Equal(expected.Columns, builder.Table!.Columns);
+        Assert.Equal(expected.Rows.Select(r => string.Join('|', r)), builder.Table.Rows.Select(r => string.Join('|', r)));
+        Assert.Contains("Ann", builder.Table.Rows.Single());
+    }
+
+    [Theory]
+    [InlineData("5", "5")]
+    [InlineData("-5", "-5")]
+    [InlineData("5.25", "5.25")]
+    [InlineData("1,000", "'1,000'")]
+    [InlineData("1,5", "'1,5'")]
+    [InlineData(".5", "'.5'")]
+    [InlineData("5.", "'5.'")]
+    [InlineData("1e5", "'1e5'")]
+    [InlineData("+5", "'+5'")]
+    public void Only_a_plain_number_is_written_without_quotes_in_eql(string value, string written)
+    {
+        var builder = Builder();
+        var person = builder.AddEntity();
+        person.EntityType = "Person";
+        person.AddCondition().Attribute = "age";
+        person.Conditions[0].Value = value;
+
+        Assert.Equal($"SELECT * FROM Person WHERE age = {written};", builder.ToTableEql());
+        Assert.Contains($"{person.Alias}.age = {written}", builder.ToEql(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_table_search_needs_one_named_entity_and_no_links_and_reports_what_is_wrong()
+    {
+        await SeedAsync();
+        var builder = Builder();
+        builder.IsTable = true;
+        Assert.False(await builder.SearchAsync());
+        Assert.StartsWith("Error: ", builder.Status, StringComparison.Ordinal);
+
+        var person = builder.AddEntity();
+        person.EntityType = "*";
+        Assert.Null(builder.ToTableEql());
+        person.EntityType = "Person";
+        person.AddCondition().Attribute = "name";
+        person.Conditions[0].Value = "O'Neil";
+        Assert.Null(builder.ToTableEql());
+        person.Conditions[0].Value = "Ann";
+        Assert.Equal("SELECT * FROM Person WHERE name = 'Ann';", builder.ToTableEql());
+        builder.AddEntity().EntityType = "Company";
+        Assert.Null(builder.ToTableEql());
+    }
+
+    [Fact]
+    public async Task Chosen_table_rows_go_onto_the_canvas()
+    {
+        var canvas = await SeedAsync();
+        canvas.Clear();
+        var builder = Builder(canvas.AddNetworksAsync);
+        builder.IsTable = true;
+        builder.AddEntity().EntityType = "Person";
+        Assert.False(await builder.AddRowsToCanvasAsync([]));
+        Assert.True(await builder.SearchAsync(), builder.Status);
+        Assert.Equal(2, builder.Table!.Rows.Count);
+
+        Assert.False(await builder.AddRowsToCanvasAsync([]));
+        var ann = builder.Table.Rows.Single(r => r.Contains("Ann"));
+        Assert.True(await builder.AddRowsToCanvasAsync([ann]), builder.Status);
+
+        Assert.Equal(["Ann"], canvas.Nodes.Select(n => n.Label));
     }
 }

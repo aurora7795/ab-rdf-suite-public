@@ -5,6 +5,7 @@
     <Description>Morse on Avalonia: connection manager and application shell for Ariadne (#39).</Description>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <IsPackable>false</IsPackable>
+    <ApplicationIcon>..\..\assets\icons\morse.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -14,10 +15,14 @@
     <PackageReference Include="Avalonia.Controls.DataGrid" />
   </ItemGroup>
   <ItemGroup>
+    <AvaloniaResource Include="..\..\assets\icons\morse.png" Link="Assets\icon.png" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="AbRdfSuite.Morse.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AbRdfSuite.AppCore\AbRdfSuite.AppCore.csproj" />
+    <ProjectReference Include="..\AbRdfSuite.Ui\AbRdfSuite.Ui.csproj" />
     <EmbeddedResource Include="Highlighting\*.xshd" />
     <Content Include="..\..\samples\demo.*" Link="samples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

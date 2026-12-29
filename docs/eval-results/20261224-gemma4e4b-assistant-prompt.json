@@ -1,0 +1,475 @@
+{
+  "writer": "gemma4:e4b",
+  "command": "ollama run gemma4:e4b --hidethinking",
+  "date": "2026-12-24T01:14:25.108813+00:00",
+  "dataset": "samples/demo.nq",
+  "promptSha256": {
+    "Eql": "835dbbe0037dd1c13fdf4c17b0b6ea224c27aeca0cfab138c032f45c8e51b6be"
+  },
+  "attempts": [
+    {
+      "questionId": "q01",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Engineer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q02",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Designer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q03",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Analyst\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q04",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Manager\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q05",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person WHERE role = \u0027Director\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q06",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q07",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q08",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003E 50;",
+      "detail": ""
+    },
+    {
+      "questionId": "q09",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003C 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q10",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age \u003C 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q11",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age BETWEEN 30 AND 40;",
+      "detail": ""
+    },
+    {
+      "questionId": "q12",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE age BETWEEN 40 AND 50;",
+      "detail": ""
+    },
+    {
+      "questionId": "q13",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE role IN (\u0027Director\u0027, \u0027Manager\u0027);",
+      "detail": ""
+    },
+    {
+      "questionId": "q14",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE role IN (\u0027Analyst\u0027, \u0027Designer\u0027);",
+      "detail": ""
+    },
+    {
+      "questionId": "q15",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE role NOT = \u0027Engineer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q16",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE role = \u0027Engineer\u0027, age \u003E 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q17",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age FROM Person WHERE role = \u0027Engineer\u0027, age \u003C 30;",
+      "detail": ""
+    },
+    {
+      "questionId": "q18",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE age \u003E 35, role NOT = \u0027Engineer\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q19",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT role FROM Person WHERE name = \u0027Mary Shaw\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q20",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT age FROM Person WHERE name = \u0027Alan Reed\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q21",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, role FROM Person WHERE age BETWEEN 25 AND 35;",
+      "detail": ""
+    },
+    {
+      "questionId": "q22",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company WHERE sector = \u0027Energy\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q23",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company WHERE sector = \u0027Manufacturing\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q24",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT * FROM Company WHERE sector = \u0027Software\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q25",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded \u003E 2000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q26",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded \u003C 2010;",
+      "detail": ""
+    },
+    {
+      "questionId": "q27",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, founded FROM Company WHERE founded BETWEEN 2000 AND 2012;",
+      "detail": ""
+    },
+    {
+      "questionId": "q28",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT founded FROM Company WHERE name = \u0027Nova Energy\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q29",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, sector FROM Company WHERE sector NOT = \u0027Software\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q30",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company WHERE sector = \u0027Software\u0027, founded \u003E 2010;",
+      "detail": ""
+    },
+    {
+      "questionId": "q31",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Project WHERE status = \u0027Active\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q32",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, status FROM Project WHERE status = \u0027Planning\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q33",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget \u003E 200000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q34",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget \u003C 200000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q35",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget FROM Project WHERE budget BETWEEN 100000 AND 300000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q36",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, budget, status FROM Project WHERE status = \u0027Active\u0027, budget \u003E 200000;",
+      "detail": ""
+    },
+    {
+      "questionId": "q37",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT budget FROM Project WHERE name = \u0027Robot arm\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q38",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027United Kingdom\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q39",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027Germany\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q40",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City WHERE country = \u0027Portugal\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q41",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, country FROM City WHERE country NOT = \u0027Germany\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q42",
+      "category": "filter",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT country FROM City WHERE name = \u0027Lisbon\u0027;",
+      "detail": ""
+    },
+    {
+      "questionId": "q43",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Person;",
+      "detail": ""
+    },
+    {
+      "questionId": "q44",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Company;",
+      "detail": ""
+    },
+    {
+      "questionId": "q45",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM Project;",
+      "detail": ""
+    },
+    {
+      "questionId": "q46",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name FROM City;",
+      "detail": ""
+    },
+    {
+      "questionId": "q47",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, age, role FROM Person;",
+      "detail": ""
+    },
+    {
+      "questionId": "q48",
+      "category": "projection",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT name, sector, founded FROM Company;",
+      "detail": ""
+    },
+    {
+      "questionId": "q49",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE * LINKFROM DIRECTIONAL_LINK p TO c = worksFor;",
+      "detail": ""
+    },
+    {
+      "questionId": "q50",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Project j WHERE * LINKFROM DIRECTIONAL_LINK p TO j = manages;",
+      "detail": ""
+    },
+    {
+      "questionId": "q51",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT p1.name, p2.name FROM Person p1, Person p2 WHERE * LINKFROM NON_DIRECTIONAL_LINK p1 TO p2 = knows;",
+      "detail": "syntax: Syntax error, unexpected ID, expecting ; at \u0027p1\u0027, line 1, column 37"
+    },
+    {
+      "questionId": "q52",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company c, City t WHERE * LINKFROM DIRECTIONAL_LINK c TO t = locatedIn;",
+      "detail": ""
+    },
+    {
+      "questionId": "q53",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company c, Project p WHERE * LINKFROM DIRECTIONAL_LINK c TO p = funds;",
+      "detail": ""
+    },
+    {
+      "questionId": "q54",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE p.role = \u0027Engineer\u0027 LINKFROM DIRECTIONAL_LINK p TO c = worksFor;",
+      "detail": ""
+    },
+    {
+      "questionId": "q55",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT p.name, c.name FROM Person p, Company c WHERE c.name = \u0027Nova Energy\u0027 AND p LINKFROM worksFor p TO c = worksFor;",
+      "detail": "syntax: Syntax error, unexpected ID, expecting ; at \u0027p\u0027, line 1, column 35"
+    },
+    {
+      "questionId": "q56",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Correct",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Project j WHERE p.age \u003E 40 LINKFROM DIRECTIONAL_LINK p TO j = manages;",
+      "detail": ""
+    },
+    {
+      "questionId": "q57",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT NETWORK IN http://example.org/demo# FROM Company c, Project p WHERE * LINKFROM DIRECTIONAL_LINK c TO p = funds AND p.status = \u0027Active\u0027;",
+      "detail": "syntax: Syntax error, unexpected ID, expecting ; at \u0027p\u0027, line 1, column 123"
+    },
+    {
+      "questionId": "q58",
+      "category": "network",
+      "track": "Eql",
+      "outcome": "Invalid",
+      "candidate": "SELECT * FROM Company c, Project p, City d WHERE * LINKFROM NON_DIRECTIONAL_LINK c TO p = funds AND LINKFROM NON_DIRECTIONAL_LINK c TO d = locatedIn;",
+      "detail": "syntax: Syntax error, unexpected ID, expecting ; at \u0027c\u0027, line 1, column 23"
+    }
+  ]
+}

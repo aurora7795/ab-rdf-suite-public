@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using AbRdfSuite.AppCore;
+using AbRdfSuite.Ui;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -9,6 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using IoPath = System.IO.Path;
 
@@ -29,6 +31,13 @@ public sealed partial class CanvasView : UserControl
     private CanvasNode? linkFrom;
     private Line? rubber;
     private bool refreshingRecent;
+    private readonly Dictionary<int, GridLength> paneWidths = [];
+    private double zoom = 1;
+    private Point? panFrom;
+    private bool draggingGroup;
+    private Point lastDrag;
+    private Point bandStart;
+    private Avalonia.Controls.Shapes.Rectangle? band;
     private PointerPressedEventArgs? dragStart;
     private Point dragOrigin;
 
@@ -43,14 +52,29 @@ public sealed partial class CanvasView : UserControl
         AddButton.Click += async (_, _) => await AddEntityAsync();
         EditButton.Click += async (_, _) => await EditSelectedAsync();
         ExpandButton.Click += async (_, _) => await ExpandSelectedAsync();
-        DeleteButton.Click += async (_, _) => await Run(m => m.DeleteSelectedAsync());
-        LayoutButton.Click += (_, _) => model?.Layout();
-        ClearButton.Click += (_, _) => model?.Clear();
+        DeleteButton.Click += async (_, _) => await DeleteSelectedWithConfirmationAsync();
+        LayoutButton.Click += (_, _) => StartLayoutAnimation();
+        ClearButton.Click += (_, _) => { StopLayoutAnimation(); model?.Clear(); };
         var layoutItem = new MenuItem { Name = "LayoutMenuItem", Header = "Layout" };
-        layoutItem.Click += (_, _) => model?.Layout();
+        layoutItem.Click += (_, _) => StartLayoutAnimation();
         Scroller.ContextMenu = new ContextMenu { ItemsSource = new[] { layoutItem } };
+        var hidden = PaneStore?.LoadHidden() ?? new HashSet<string>();
+        TypesPaneButton.IsChecked = !hidden.Contains("Types");
+        PropertiesPaneButton.IsChecked = !hidden.Contains("Properties");
+        ShowPane(0, TypesPane, TypesSplitter, TypesPaneButton.IsChecked == true);
+        ShowPane(4, PropertiesPane, PropertiesSplitter, PropertiesPaneButton.IsChecked == true);
+        TypesPaneButton.IsCheckedChanged += (_, _) => { ShowPane(0, TypesPane, TypesSplitter, TypesPaneButton.IsChecked == true); RememberPanes(); };
+        PropertiesPaneButton.IsCheckedChanged += (_, _) => { ShowPane(4, PropertiesPane, PropertiesSplitter, PropertiesPaneButton.IsChecked == true); RememberPanes(); };
+        Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
+        Scroller.AddHandler(PointerPressedEvent, OnPanPressed, RoutingStrategies.Tunnel);
+        Scroller.AddHandler(PointerMovedEvent, OnPanMoved, RoutingStrategies.Tunnel);
+        Scroller.AddHandler(PointerReleasedEvent, (_, _) => panFrom = null, RoutingStrategies.Tunnel);
+        ZoomResetButton.Click += (_, _) => SetZoom(1);
+        BuildColourRow();
+        ActualThemeVariantChanged += (_, _) => PaintColourRow();
+        ResetColourButton.Click += (_, _) => ChooseColour(null);
         SetImageButton.Click += async (_, _) => await ChooseImageAsync();
-        ClearImageButton.Click += (_, _) => ClearImage();
+        ClearImageButton.Click += async (_, _) => await ClearImageAsync();
         OpenViewButton.Click += async (_, _) => await ChooseViewToOpenAsync();
         SaveViewButton.Click += async (_, _) => await SaveViewAsync(askForFile: false);
         SaveViewAsButton.Click += async (_, _) => await SaveViewAsync(askForFile: true);
@@ -76,6 +100,24 @@ public sealed partial class CanvasView : UserControl
             if (e.Source == Surface)
             {
                 model?.Select((CanvasNode?)null);
+                if (model is not null && LinkModeButton.IsChecked != true && e.GetCurrentPoint(Surface).Properties.IsLeftButtonPressed)
+                {
+                    bandStart = e.GetPosition(Surface);
+                    band = new Avalonia.Controls.Shapes.Rectangle
+                    {
+                        Stroke = Brushes.DodgerBlue,
+                        StrokeThickness = 1,
+                        StrokeDashArray = [4, 3],
+                        Fill = new SolidColorBrush(Color.FromArgb(30, 30, 144, 255)),
+                        IsHitTestVisible = false,
+                        Width = 0,
+                        Height = 0,
+                    };
+                    Canvas.SetLeft(band, bandStart.X);
+                    Canvas.SetTop(band, bandStart.Y);
+                    Surface.Children.Add(band);
+                    e.Pointer.Capture(Surface);
+                }
             }
 
             Surface.Focus();
@@ -86,11 +128,13 @@ public sealed partial class CanvasView : UserControl
         {
             if (e.Key is Key.Delete or Key.Back)
             {
-                await Run(m => m.DeleteSelectedAsync());
+                await DeleteSelectedWithConfirmationAsync();
             }
         };
+        DetachedFromVisualTree += (_, _) => StopLayoutAnimation();
         DataContextChanged += async (_, _) =>
         {
+            StopLayoutAnimation();
             Attach(DataContext as EntityCanvasViewModel);
             if (model is not null && model.Palette.Count == 0)
             {
@@ -101,8 +145,114 @@ public sealed partial class CanvasView : UserControl
 
     internal Canvas Drawing => Surface;
 
+    /// <summary>Gets the zoom, where 1 is full size.</summary>
+    internal double Zoom => zoom;
+
+    /// <summary>Sets the zoom, keeping it between a quarter and four times full size.</summary>
+    /// <param name="value">The zoom, where 1 is full size.</param>
+    internal void SetZoom(double value)
+    {
+        zoom = Math.Clamp(value, 0.25, 4);
+        ZoomHost.LayoutTransform = new ScaleTransform(zoom, zoom);
+        ZoomResetButton.Content = Math.Round(zoom * 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
+    }
+
+    private void OnWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) == 0)
+        {
+            return;
+        }
+
+        SetZoom(zoom * (e.Delta.Y > 0 ? 1.1 : 1 / 1.1));
+        e.Handled = true;
+    }
+
+    private void OnPanPressed(object? sender, PointerPressedEventArgs e)
+    {
+        StopLayoutAnimation();
+        if (e.GetCurrentPoint(Scroller).Properties.IsMiddleButtonPressed)
+        {
+            panFrom = e.GetPosition(Scroller);
+            e.Handled = true;
+        }
+    }
+
+    private void OnPanMoved(object? sender, PointerEventArgs e)
+    {
+        if (panFrom is not { } from)
+        {
+            return;
+        }
+
+        var now = e.GetPosition(Scroller);
+        Scroller.Offset = new Vector(Math.Max(0, Scroller.Offset.X - (now.X - from.X)), Math.Max(0, Scroller.Offset.Y - (now.Y - from.Y)));
+        panFrom = now;
+    }
+
+    /// <summary>Gets or sets where the hidden panes are remembered; the app sets it, and tests set their own.</summary>
+    internal static PaneStateStore? PaneStore { get; set; }
+
+    private void RememberPanes()
+    {
+        var hidden = new List<string>();
+        if (!TypesPane.IsVisible)
+        {
+            hidden.Add("Types");
+        }
+
+        if (!PropertiesPane.IsVisible)
+        {
+            hidden.Add("Properties");
+        }
+
+        try
+        {
+            PaneStore?.SaveHidden(hidden);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A pane preference that cannot be saved is not worth interrupting the work.
+        }
+    }
+
+    internal bool IsPaneShown(string name) => name switch
+    {
+        "Types" => TypesPane.IsVisible,
+        "Properties" => PropertiesPane.IsVisible,
+        _ => throw new ArgumentOutOfRangeException(nameof(name)),
+    };
+
+    private void ShowPane(int column, Control pane, Control splitter, bool show)
+    {
+        var definition = Panes.ColumnDefinitions[column];
+        var splitterDefinition = Panes.ColumnDefinitions[column == 0 ? 1 : 3];
+        if (!show)
+        {
+            paneWidths[column] = definition.Width;
+            definition.Width = new GridLength(0);
+            splitterDefinition.Width = new GridLength(0);
+        }
+        else
+        {
+            definition.Width = paneWidths.TryGetValue(column, out var width) && width.Value > 0 ? width : new GridLength(column == 0 ? 200 : 230);
+            splitterDefinition.Width = new GridLength(6);
+        }
+
+        pane.IsVisible = show;
+        splitter.IsVisible = show;
+    }
+
+    /// <summary>Gets or sets what shows the dialogs opened from the canvas; tests set it, because a real modal dialog blocks the test host.</summary>
+    internal Func<Window, Task<bool>>? DialogRunner { get; set; }
+
     private async Task<bool> ShowAsync(Window dialog)
     {
+        if (DialogRunner is { } runner)
+        {
+            return await runner(dialog);
+        }
+
         if (TopLevel.GetTopLevel(this) is Window owner)
         {
             return await dialog.ShowDialog<bool>(owner);
@@ -143,7 +293,7 @@ public sealed partial class CanvasView : UserControl
         model!.SelectedType = type;
         var data = new DataTransfer();
         data.Add(DataTransferItem.Create(TypeFormat, type.Name));
-        await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+        await GuardedAsync(() => DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy));
     }
 
     private static void OnDragOver(object? sender, DragEventArgs e) =>
@@ -154,7 +304,22 @@ public sealed partial class CanvasView : UserControl
         if (e.DataTransfer.TryGetValue(TypeFormat) is { } name)
         {
             var at = e.GetPosition(Surface);
-            await DropTypeAsync(name, Math.Max(40, at.X), Math.Max(30, at.Y));
+            await GuardedAsync(() => DropTypeAsync(name, Math.Max(40, at.X), Math.Max(30, at.Y)));
+        }
+    }
+
+    /// <summary>Runs work started from an <c>async void</c> event handler so that a failure is shown in the status line instead of ending the app.</summary>
+    /// <param name="work">The work.</param>
+    /// <returns>A task that completes when the work has finished or failed.</returns>
+    private async Task GuardedAsync(Func<Task> work)
+    {
+        try
+        {
+            await work();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            model?.Tell("Error: " + ex.Message);
         }
     }
 
@@ -199,6 +364,35 @@ public sealed partial class CanvasView : UserControl
 
     /// <summary>Asks for new values of the selected entity and saves them.</summary>
     /// <returns>A task that completes when the dialog is closed and the store has answered.</returns>
+    /// <summary>Asks before deleting the selected entity or link from the store, because there is no undo.</summary>
+    /// <param name="runner">Shows the question; tests pass their own, because a real modal dialog blocks the test host.</param>
+    /// <returns>A task that completes when the question is answered and, when confirmed, the delete has finished.</returns>
+    internal async Task DeleteSelectedWithConfirmationAsync(Func<Window, Task<bool>>? runner = null)
+    {
+        if (model is null)
+        {
+            return;
+        }
+
+        string? question = null;
+        if (model.SelectedNode is { } node)
+        {
+            question = $"Delete {node.Label} ({node.TypeName}) and every link to or from it from the store? This cannot be undone.";
+        }
+        else if (model.SelectedEdge is { } edge)
+        {
+            var from = model.Nodes.FirstOrDefault(n => n.Id == edge.FromId)?.Label ?? edge.FromId;
+            var to = model.Nodes.FirstOrDefault(n => n.Id == edge.ToId)?.Label ?? edge.ToId;
+            question = $"Delete the {edge.LinkName} link from {from} to {to} from the store? This cannot be undone.";
+        }
+
+        // With nothing selected the view model explains what to do; there is nothing to ask about.
+        if (question is null || await (runner ?? ShowAsync)(new ConfirmDialog(question, "Delete")))
+        {
+            await model.DeleteSelectedAsync();
+        }
+    }
+
     internal async Task EditSelectedAsync(Func<Window, Task<bool>>? runner = null)
     {
         if (model?.SelectedNode is not { } node || model.TypeOf(node) is not { } type)
@@ -262,7 +456,7 @@ public sealed partial class CanvasView : UserControl
         {
             Title = "Open view",
             AllowMultiple = false,
-            FileTypeFilter = [ViewFileType],
+            FileTypeFilter = [OpenViewFileType, ViewFileType],
         });
         if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
         {
@@ -368,6 +562,8 @@ public sealed partial class CanvasView : UserControl
 
     private static FilePickerFileType ViewFileType { get; } = new("Morse views") { Patterns = ["*.json"] };
 
+    private static FilePickerFileType OpenViewFileType { get; } = new("Morse views, including the first Morse's XML") { Patterns = ["*.json", "*.xml"] };
+
     private void ShowViewState()
     {
         refreshingRecent = true;
@@ -407,24 +603,64 @@ public sealed partial class CanvasView : UserControl
         });
         if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
         {
-            store.Set(type.Namespace + type.Name, path);
+            if (await model.SetTypeImageAsync(type, path))
+            {
+                RefreshPictures();
+            }
+        }
+    }
+
+    private async Task ClearImageAsync()
+    {
+        if (model?.Images is not null && model.SelectedType is { } type)
+        {
+            await model.ClearTypeImageAsync(type);
             RefreshPictures();
         }
     }
 
-    private void ClearImage()
+    private void BuildColourRow()
     {
-        if (model?.Images is { } store && model.SelectedType is { } type)
+        for (var i = 0; i < EntityPalette.Count; i++)
         {
-            store.Remove(type.Namespace + type.Name);
+            var hue = i;
+            var swatch = new Button { Name = "Colour" + hue, Width = 22, Height = 22, MinHeight = 22, Padding = new Avalonia.Thickness(0), Margin = new Avalonia.Thickness(0, 0, 4, 4) };
+            ToolTip.SetTip(swatch, "Use this colour for the selected type");
+            swatch.Click += (_, _) => ChooseColour(hue);
+            ColourRow.Children.Add(swatch);
+        }
+
+        PaintColourRow();
+    }
+
+    private void PaintColourRow()
+    {
+        for (var i = 0; i < ColourRow.Children.Count; i++)
+        {
+            ((Button)ColourRow.Children[i]).Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(EntityPalette.Hue(i, CanvasConverters.IsDark)));
+        }
+    }
+
+    private void ChooseColour(int? hue)
+    {
+        if (model?.SelectedType is { } type)
+        {
+            EntityPalette.Choose(type.Name, hue);
+            PaintColourRow();
             RefreshPictures();
         }
     }
 
     private void RefreshPictures()
     {
+        var keep = model?.SelectedType;
         PaletteList.ItemsSource = null;
         PaletteList.ItemsSource = model?.Palette;
+        if (model is not null && keep is not null)
+        {
+            model.SelectedType = keep;
+        }
+
         Redraw();
     }
 
@@ -435,6 +671,7 @@ public sealed partial class CanvasView : UserControl
             model.Nodes.CollectionChanged -= OnNodesChanged;
             model.Edges.CollectionChanged -= OnEdgesChanged;
             model.PropertyChanged -= OnModelChanged;
+            model.PicturesChanged -= OnPicturesChanged;
         }
 
         model = next;
@@ -444,6 +681,7 @@ public sealed partial class CanvasView : UserControl
             model.Nodes.CollectionChanged += OnNodesChanged;
             model.Edges.CollectionChanged += OnEdgesChanged;
             model.PropertyChanged += OnModelChanged;
+            model.PicturesChanged += OnPicturesChanged;
         }
 
         Watch();
@@ -451,9 +689,11 @@ public sealed partial class CanvasView : UserControl
         ShowViewState();
     }
 
+    private void OnPicturesChanged(object? sender, EventArgs e) => RefreshPictures();
+
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(EntityCanvasViewModel.SelectedNode) or nameof(EntityCanvasViewModel.SelectedEdge))
+        if (e.PropertyName is nameof(EntityCanvasViewModel.SelectedNode) or nameof(EntityCanvasViewModel.SelectedEdge) or nameof(EntityCanvasViewModel.Marked))
         {
             Redraw();
         }
@@ -491,22 +731,93 @@ public sealed partial class CanvasView : UserControl
         }
     }
 
-    private void OnNodeChanged(object? sender, PropertyChangedEventArgs e) => Redraw();
-
-    private static double WidthOf(CanvasNode node) => Math.Max(96, (node.Label.Length * 7.5) + 30);
-
-    private static Point EdgePoint(Point centre, Point other, double width, double height)
+    private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
     {
-        var dx = other.X - centre.X;
-        var dy = other.Y - centre.Y;
-        if (dx == 0 && dy == 0)
+        if (!redrawSuspended)
         {
-            return centre;
+            Redraw();
+        }
+    }
+
+    private LayoutAnimation? layoutAnimation;
+    private DispatcherTimer? layoutTimer;
+    private System.Diagnostics.Stopwatch? layoutClock;
+    private bool redrawSuspended;
+
+    /// <summary>Gets a value indicating whether the boxes are moving to a new layout.</summary>
+    internal bool IsAnimatingLayout => layoutAnimation is not null;
+
+    /// <summary>Lays the boxes out, moving them to their new places over a moment instead of at once.</summary>
+    internal void StartLayoutAnimation()
+    {
+        if (model is null)
+        {
+            return;
         }
 
-        var scale = Math.Min(dx == 0 ? double.MaxValue : (width / 2) / Math.Abs(dx), dy == 0 ? double.MaxValue : (height / 2) / Math.Abs(dy));
-        return new Point(centre.X + (dx * scale), centre.Y + (dy * scale));
+        StopLayoutAnimation();
+        var plan = model.PlanLayout();
+        if (plan.Count == 0)
+        {
+            return;
+        }
+
+        if (plan.Count > MaxAnimatedBoxes)
+        {
+            foreach (var (node, x, y) in plan)
+            {
+                node.X = x;
+                node.Y = y;
+            }
+
+            return;
+        }
+
+        layoutAnimation = new LayoutAnimation(plan);
+        layoutClock = System.Diagnostics.Stopwatch.StartNew();
+        layoutTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        layoutTimer.Tick += (_, _) => StepLayoutAnimation(layoutClock.Elapsed);
+        layoutTimer.Start();
     }
+
+    /// <summary>Moves the animation on to a time, as the timer does on every tick; tests call it with chosen times.</summary>
+    /// <param name="elapsed">The time since the animation began.</param>
+    internal void StepLayoutAnimation(TimeSpan elapsed)
+    {
+        if (layoutAnimation is not { } animation)
+        {
+            return;
+        }
+
+        redrawSuspended = true;
+        try
+        {
+            animation.Advance(elapsed);
+        }
+        finally
+        {
+            redrawSuspended = false;
+        }
+
+        Redraw();
+        if (animation.IsFinished)
+        {
+            StopLayoutAnimation();
+        }
+    }
+
+    /// <summary>Stops an animation where it is, as when a person grabs a box or clears the canvas; nothing jumps.</summary>
+    internal void StopLayoutAnimation()
+    {
+        layoutTimer?.Stop();
+        layoutTimer = null;
+        layoutAnimation = null;
+        layoutClock = null;
+    }
+
+    private const int MaxAnimatedBoxes = 300;
+
+    private static double WidthOf(CanvasNode node) => EdgeGeometry.WidthOf(node);
 
     private void Redraw()
     {
@@ -529,9 +840,10 @@ public sealed partial class CanvasView : UserControl
 
         Surface.Width = right;
         Surface.Height = bottom;
-        foreach (var edge in model.Edges)
+        var offsets = EdgeGeometry.Offsets(model.Edges);
+        for (var i = 0; i < model.Edges.Count; i++)
         {
-            DrawEdge(edge);
+            DrawEdge(model.Edges[i], offsets[i]);
         }
 
         foreach (var node in model.Nodes)
@@ -542,7 +854,7 @@ public sealed partial class CanvasView : UserControl
         ShowProperties();
     }
 
-    private void DrawEdge(CanvasEdge edge)
+    private void DrawEdge(CanvasEdge edge, double offset)
     {
         var from = model!.Nodes.FirstOrDefault(n => n.Id == edge.FromId);
         var to = model.Nodes.FirstOrDefault(n => n.Id == edge.ToId);
@@ -551,10 +863,9 @@ public sealed partial class CanvasView : UserControl
             return;
         }
 
-        var a = new Point(from.X, from.Y);
-        var b = new Point(to.X, to.Y);
-        var start = EdgePoint(a, b, WidthOf(from), NodeHeight);
-        var end = EdgePoint(b, a, WidthOf(to), NodeHeight);
+        var segment = EdgeGeometry.Segment(from, to, offset);
+        var start = new Point(segment.X1, segment.Y1);
+        var end = new Point(segment.X2, segment.Y2);
         var selected = edge == model.SelectedEdge;
         var brush = selected ? Brushes.DodgerBlue : Brushes.Gray;
         var line = new Line { StartPoint = start, EndPoint = end, Stroke = brush, StrokeThickness = selected ? 3 : 1.5 };
@@ -588,8 +899,8 @@ public sealed partial class CanvasView : UserControl
     private void DrawNode(CanvasNode node)
     {
         var width = WidthOf(node);
-        var selected = node == model!.SelectedNode;
-        var colour = Color.Parse(TypeImageStore.ColourFor(node.TypeName));
+        var selected = node == model!.SelectedNode || model.Marked.Contains(node);
+        var colour = CanvasConverters.TypeColour(node.TypeName);
         var picture = CanvasConverters.LoadPicture(NodeTypeIri(node));
         var text = new StackPanel
         {
@@ -617,7 +928,7 @@ public sealed partial class CanvasView : UserControl
             Padding = new Thickness(8, 2),
             BorderThickness = new Thickness(selected ? 3 : 1),
             BorderBrush = selected ? Brushes.DodgerBlue : new SolidColorBrush(colour),
-            Background = new SolidColorBrush(Color.FromArgb(70, colour.R, colour.G, colour.B)),
+            Background = CanvasConverters.Fill(colour),
             Tag = node,
             Child = inner,
             Cursor = new Cursor(StandardCursorType.Hand),
@@ -646,7 +957,7 @@ public sealed partial class CanvasView : UserControl
         delete.Click += async (_, _) =>
         {
             model!.Select(node);
-            await model.DeleteSelectedAsync();
+            await DeleteSelectedWithConfirmationAsync();
         };
         return new ContextMenu { ItemsSource = new[] { edit, expand, delete } };
     }
@@ -659,7 +970,12 @@ public sealed partial class CanvasView : UserControl
             return;
         }
 
-        model!.Select(node);
+        var inGroup = model!.Marked.Contains(node) && model.Marked.Count > 1;
+        if (!inGroup)
+        {
+            model.Select(node);
+        }
+
         Surface.Focus();
         if (e.ClickCount == 2)
         {
@@ -675,6 +991,11 @@ public sealed partial class CanvasView : UserControl
             rubber = new Line { StartPoint = new Point(node.X, node.Y), EndPoint = position, Stroke = Brushes.DodgerBlue, StrokeThickness = 2, StrokeDashArray = [4, 3] };
             Surface.Children.Add(rubber);
         }
+        else if (inGroup)
+        {
+            draggingGroup = true;
+            lastDrag = position;
+        }
         else
         {
             dragging = node;
@@ -688,7 +1009,19 @@ public sealed partial class CanvasView : UserControl
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
         var position = e.GetPosition(Surface);
-        if (dragging is { } node)
+        if (draggingGroup)
+        {
+            model?.MoveMarked(position.X - lastDrag.X, position.Y - lastDrag.Y);
+            lastDrag = position;
+        }
+        else if (band is not null)
+        {
+            Canvas.SetLeft(band, Math.Min(bandStart.X, position.X));
+            Canvas.SetTop(band, Math.Min(bandStart.Y, position.Y));
+            band.Width = Math.Abs(position.X - bandStart.X);
+            band.Height = Math.Abs(position.Y - bandStart.Y);
+        }
+        else if (dragging is { } node)
         {
             node.X = Math.Max(WidthOf(node) / 2, position.X - dragOffset.X);
             node.Y = Math.Max(NodeHeight / 2, position.Y - dragOffset.Y);
@@ -704,8 +1037,22 @@ public sealed partial class CanvasView : UserControl
         var position = e.GetPosition(Surface);
         var from = linkFrom;
         dragging = null;
+        draggingGroup = false;
         linkFrom = null;
         e.Pointer.Capture(null);
+        if (band is not null)
+        {
+            var finished = band;
+            band = null;
+            Surface.Children.Remove(finished);
+            if (model is not null && (finished.Width > 3 || finished.Height > 3))
+            {
+                model.Mark(model.NodesIn(bandStart.X, bandStart.Y, position.X, position.Y));
+            }
+
+            return;
+        }
+
         if (from is null || model is null)
         {
             return;
@@ -715,36 +1062,46 @@ public sealed partial class CanvasView : UserControl
         var target = model.Nodes.FirstOrDefault(n => n != from && Math.Abs(position.X - n.X) <= WidthOf(n) / 2 && Math.Abs(position.Y - n.Y) <= NodeHeight / 2);
         if (target is not null)
         {
-            await LinkWithDialogAsync(from, target);
+            await GuardedAsync(() => LinkWithDialogAsync(from, target));
         }
     }
 
     private void ShowProperties()
     {
-        PropertiesList.Items.Clear();
         if (model?.SelectedNode is { } node)
         {
-            PropertiesTitle.Text = node.Label;
-            PropertiesType.Text = node.TypeName;
-            foreach (var (name, value) in node.Attributes)
-            {
-                PropertiesList.Items.Add(new TextBlock { Text = $"{name}: {value}", TextWrapping = TextWrapping.Wrap });
-            }
-
-            PropertiesList.Items.Add(new TextBlock { Text = node.Id, Opacity = 0.6, FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+            var colour = CanvasConverters.TypeColour(node.TypeName);
+            Inspector.Title = node.Label;
+            Inspector.TypeText = node.TypeName;
+            Inspector.TypeBrush = new SolidColorBrush(colour);
+            Inspector.Attributes = node.Attributes.Select(a => new InspectorRow(a.Name, a.Value)).ToList();
+            Inspector.Links = LinksOf(node.Id);
+            Inspector.Identifier = node.Id;
         }
         else if (model?.SelectedEdge is { } edge)
         {
-            PropertiesTitle.Text = edge.LinkName;
-            PropertiesType.Text = "link";
-            PropertiesList.Items.Add(new TextBlock { Text = "from " + (model.Nodes.FirstOrDefault(n => n.Id == edge.FromId)?.Label ?? edge.FromId), TextWrapping = TextWrapping.Wrap });
-            PropertiesList.Items.Add(new TextBlock { Text = "to " + (model.Nodes.FirstOrDefault(n => n.Id == edge.ToId)?.Label ?? edge.ToId), TextWrapping = TextWrapping.Wrap });
+            Inspector.Title = edge.LinkName;
+            Inspector.TypeText = "link";
+            Inspector.TypeBrush = null;
+            Inspector.Attributes = new List<InspectorRow>
+            {
+                new("from", model.Nodes.FirstOrDefault(n => n.Id == edge.FromId)?.Label ?? edge.FromId),
+                new("to", model.Nodes.FirstOrDefault(n => n.Id == edge.ToId)?.Label ?? edge.ToId),
+            };
+            Inspector.Links = null;
+            Inspector.Identifier = null;
         }
         else
         {
-            PropertiesTitle.Text = "Nothing selected";
-            PropertiesType.Text = string.Empty;
+            Inspector.Clear();
         }
+    }
+
+    private List<InspectorRow> LinksOf(string id)
+    {
+        string LabelOf(string other) => model!.Nodes.FirstOrDefault(n => n.Id == other)?.Label ?? other;
+        return [.. model!.Edges.Where(e => e.FromId == id).Select(e => new InspectorRow("→ " + e.LinkName, LabelOf(e.ToId)))
+            .Concat(model.Edges.Where(e => e.ToId == id).Select(e => new InspectorRow("← " + e.LinkName, LabelOf(e.FromId))))];
     }
 }
 

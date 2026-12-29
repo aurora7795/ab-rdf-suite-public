@@ -1,0 +1,6 @@
+# the store rejected this statement
+QUERY ASK { { <http://example.org/ns#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } UNION { GRAPH ?g { <http://example.org/ns#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } } }
+
+QUERY SELECT DISTINCT ?x WHERE { { ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/ns#Person> . } UNION { GRAPH ?g { ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/ns#Person> . } } }
+
+QUERY SELECT DISTINCT ?x WHERE { { ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } UNION { GRAPH ?g { ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } } }

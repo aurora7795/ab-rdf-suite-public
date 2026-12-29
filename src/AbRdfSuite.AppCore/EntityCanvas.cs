@@ -81,6 +81,7 @@ public sealed record CanvasEdge(string FromId, string ToId, string LinkNamespace
 /// </summary>
 public sealed class EntityCanvasViewModel : ObservableObject
 {
+    private readonly HashSet<CanvasNode> marked = [];
     private readonly IStoreConnector connector;
     private readonly DmlService dml;
     private readonly SchemaEditor schema;
@@ -149,6 +150,9 @@ public sealed class EntityCanvasViewModel : ObservableObject
         private set => SetProperty(ref selectedNode, value);
     }
 
+    /// <summary>Gets the entities marked together, for example with a rectangle, which move as a group.</summary>
+    public IReadOnlyCollection<CanvasNode> Marked => marked;
+
     /// <summary>Gets the selected link.</summary>
     public CanvasEdge? SelectedEdge
     {
@@ -181,7 +185,16 @@ public sealed class EntityCanvasViewModel : ObservableObject
 
     /// <summary>Reads the entity types and link types from the store.</summary>
     /// <returns>A task that completes when the palette is filled.</returns>
-    public Task RefreshAsync() => RunAsync(async () =>
+    public async Task RefreshAsync()
+    {
+        await LoadSchemaAsync().ConfigureAwait(true);
+        await SyncPicturesAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>Raised when pictures fetched from the store changed what is on this computer, so the client can draw them.</summary>
+    public event EventHandler? PicturesChanged;
+
+    private Task<bool> LoadSchemaAsync() => RunAsync(async () =>
     {
         snapshot = await schema.LoadAsync().ConfigureAwait(true);
         var keep = SelectedType?.Name;
@@ -195,6 +208,76 @@ public sealed class EntityCanvasViewModel : ObservableObject
         OnPropertyChanged(nameof(LinkTypes));
         return string.Create(CultureInfo.InvariantCulture, $"{Palette.Count} entity type(s), {snapshot.LinkTypes.Count} link type(s).");
     });
+
+    /// <summary>Gives an entity type a picture, on this computer and in the store.</summary>
+    /// <param name="type">The entity type.</param>
+    /// <param name="picturePath">The picture file.</param>
+    /// <returns><see langword="true"/> when the picture was set; the store may refuse a large one, in which case the picture is not set anywhere.</returns>
+    public async Task<bool> SetTypeImageAsync(EntityTypeInfo type, string picturePath)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        if (Images is not { } images)
+        {
+            return false;
+        }
+
+        try
+        {
+            await TypeImageSync.PushAsync(connector, type.Namespace + type.Name, picturePath).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException or StoreException or HttpRequestException or OperationCanceledException)
+        {
+            Status = "Error: " + (ex is OperationCanceledException ? "the store did not answer in time." : ex.Message);
+            return false;
+        }
+
+        images.Set(type.Namespace + type.Name, picturePath);
+        Status = $"Picture set for {type.Name}, and kept in the store.";
+        return true;
+    }
+
+    /// <summary>Removes the picture of an entity type, on this computer and in the store.</summary>
+    /// <param name="type">The entity type.</param>
+    /// <returns>A task that completes when the picture is gone.</returns>
+    public async Task ClearTypeImageAsync(EntityTypeInfo type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        Images?.Remove(type.Namespace + type.Name);
+        try
+        {
+            await TypeImageSync.RemoveAsync(connector, type.Namespace + type.Name).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or OperationCanceledException)
+        {
+            Status = "The picture was removed here, but the store did not answer: " + (ex is OperationCanceledException ? "timed out." : ex.Message);
+        }
+    }
+
+    private async Task SyncPicturesAsync()
+    {
+        if (Images is not { } images)
+        {
+            return;
+        }
+
+        try
+        {
+            var (fetched, sent) = await TypeImageSync.SyncAsync(connector, images, Palette.Select(t => t.Namespace + t.Name)).ConfigureAwait(true);
+            if (fetched + sent > 0)
+            {
+                Status += string.Create(CultureInfo.InvariantCulture, $" Pictures: {fetched} fetched from the store, {sent} sent to it.");
+            }
+
+            if (fetched > 0)
+            {
+                PicturesChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            Status += " Pictures were not synchronised: " + (ex is OperationCanceledException ? "the store did not answer in time." : ex.Message);
+        }
+    }
 
     /// <summary>Creates an entity in the store and puts it on the canvas.</summary>
     /// <param name="form">The filled-in form.</param>
@@ -434,6 +517,12 @@ public sealed class EntityCanvasViewModel : ObservableObject
             Status = "Error: " + ex.Message;
             return false;
         }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
+            return false;
+        }
     }
 
     /// <summary>Puts the entities of network search results on the canvas, with the links between them.</summary>
@@ -533,8 +622,10 @@ public sealed class EntityCanvasViewModel : ObservableObject
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         SavedView view;
+        bool legacy;
         try
         {
+            legacy = ViewFile.IsLegacy(path);
             view = ViewFile.Load(path);
         }
         catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
@@ -557,7 +648,7 @@ public sealed class EntityCanvasViewModel : ObservableObject
                     node.Y = entry.Y;
                     Nodes.Add(node);
                 }
-                catch (AriadneRecordMissingException)
+                catch (Exception ex) when (ex is AriadneRecordMissingException or ArgumentException)
                 {
                     missing++;
                 }
@@ -575,9 +666,10 @@ public sealed class EntityCanvasViewModel : ObservableObject
                 }
             }
 
-            CurrentViewPath = path;
+            CurrentViewPath = legacy ? null : path;
             Recents?.Add(path);
             var note = missing > 0 ? string.Create(CultureInfo.InvariantCulture, $" {missing} no longer exist in the store.") : string.Empty;
+            note += legacy ? " This is a view from the first Morse; Save view asks for a new file." : string.Empty;
             return string.Create(CultureInfo.InvariantCulture, $"Opened {Path.GetFileName(path)}: {Nodes.Count} entities, {Edges.Count} links.") + note;
         }).ConfigureAwait(true);
     }
@@ -595,30 +687,97 @@ public sealed class EntityCanvasViewModel : ObservableObject
     /// <summary>Moves the nodes into a tidy layout (MSAGL).</summary>
     public void Layout()
     {
+        foreach (var (node, x, y) in PlanLayout())
+        {
+            node.X = x;
+            node.Y = y;
+        }
+    }
+
+    /// <summary>Works out a tidy layout without moving anything, so that the move can be animated.</summary>
+    /// <returns>Each node with the place the layout gives it; empty when the canvas is empty.</returns>
+    public IReadOnlyList<(CanvasNode Node, double X, double Y)> PlanLayout()
+    {
         if (Nodes.Count == 0)
         {
-            return;
+            return [];
         }
 
         var entities = Nodes.Select(n => new NetworkResultEntity(n.Id, n.Label)).ToList();
         var links = Edges.Select(e => new NetworkResultLink(e.FromId, e.ToId, e.LinkName)).ToList();
         var drawing = GraphLayout.Layout([new NetworkSearchResult(entities, links)], GraphLayout.Options.Canvas);
-        foreach (var placed in drawing.Nodes)
-        {
-            var node = Nodes.First(n => n.Id == placed.Id);
-            node.X = placed.X + 70;
-            node.Y = placed.Y + 40;
-        }
-
+        var plan = drawing.Nodes.Select(placed => (Nodes.First(n => n.Id == placed.Id), placed.X + 70, placed.Y + 40)).ToList();
         Status = "Laid out " + Nodes.Count.ToString(CultureInfo.InvariantCulture) + " entities.";
+        return plan;
     }
 
     /// <summary>Selects an entity.</summary>
     /// <param name="node">The entity, or <see langword="null"/> to clear.</param>
     public void Select(CanvasNode? node)
     {
+        ClearMarks();
         SelectedEdge = null;
         SelectedNode = node;
+    }
+
+    /// <summary>Finds the entities whose boxes touch a rectangle.</summary>
+    /// <param name="x1">One corner, horizontally.</param>
+    /// <param name="y1">One corner, vertically.</param>
+    /// <param name="x2">The opposite corner, horizontally.</param>
+    /// <param name="y2">The opposite corner, vertically.</param>
+    /// <returns>The entities inside or touched by the rectangle.</returns>
+    public IReadOnlyList<CanvasNode> NodesIn(double x1, double y1, double x2, double y2)
+    {
+        var (left, right) = (Math.Min(x1, x2), Math.Max(x1, x2));
+        var (top, bottom) = (Math.Min(y1, y2), Math.Max(y1, y2));
+        return
+        [
+            .. Nodes.Where(n => n.X + (EdgeGeometry.WidthOf(n) / 2) >= left && n.X - (EdgeGeometry.WidthOf(n) / 2) <= right
+                && n.Y + (EdgeGeometry.BoxHeight / 2) >= top && n.Y - (EdgeGeometry.BoxHeight / 2) <= bottom),
+        ];
+    }
+
+    /// <summary>Marks entities as a group, replacing any earlier marks and clearing the selection.</summary>
+    /// <param name="nodes">The entities to mark.</param>
+    public void Mark(IEnumerable<CanvasNode> nodes)
+    {
+        ArgumentNullException.ThrowIfNull(nodes);
+        var next = nodes.Where(Nodes.Contains).ToList();
+        SelectedEdge = null;
+        SelectedNode = null;
+        marked.Clear();
+        marked.UnionWith(next);
+        OnPropertyChanged(nameof(Marked));
+        Status = next.Count == 0 ? "Nothing in the rectangle." : next.Count.ToString(CultureInfo.InvariantCulture) + " marked. Drag one to move them together.";
+    }
+
+    /// <summary>Clears the marks.</summary>
+    public void ClearMarks()
+    {
+        if (marked.Count > 0)
+        {
+            marked.Clear();
+            OnPropertyChanged(nameof(Marked));
+        }
+    }
+
+    /// <summary>Moves every marked entity by the same amount, stopping at the top and left edges of the canvas.</summary>
+    /// <param name="dx">The move, horizontally.</param>
+    /// <param name="dy">The move, vertically.</param>
+    public void MoveMarked(double dx, double dy)
+    {
+        if (marked.Count == 0)
+        {
+            return;
+        }
+
+        dx = Math.Max(dx, -marked.Min(n => n.X - (EdgeGeometry.WidthOf(n) / 2)));
+        dy = Math.Max(dy, -marked.Min(n => n.Y - (EdgeGeometry.BoxHeight / 2)));
+        foreach (var node in marked)
+        {
+            node.X += dx;
+            node.Y += dy;
+        }
     }
 
     /// <summary>Selects a link.</summary>
@@ -666,11 +825,7 @@ public sealed class EntityCanvasViewModel : ObservableObject
         return new AriadneLink(fromNamespace, fromUid, toNamespace, toUid, edge.LinkNamespace, edge.LinkName);
     }
 
-    private static (string Namespace, string Uid) Split(string iri)
-    {
-        var cut = iri.LastIndexOfAny(['/', '#']) + 1;
-        return (iri[..cut], iri[cut..]);
-    }
+    private static (string Namespace, string Uid) Split(string iri) => EntityIris.Split(iri);
 
     private async Task<CanvasNode> LoadNodeAsync(string entityNamespace, string uid)
     {
@@ -714,6 +869,12 @@ public sealed class EntityCanvasViewModel : ObservableObject
         catch (Exception ex) when (ex is AriadneGeneralException or StoreException or FormatException or HttpRequestException or InvalidOperationException)
         {
             Status = "Error: " + ex.Message;
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation; say so instead of letting it escape an event handler.
+            Status = "Error: the store did not answer in time.";
             return false;
         }
         finally

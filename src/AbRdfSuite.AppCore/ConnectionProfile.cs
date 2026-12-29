@@ -24,6 +24,10 @@ public sealed record ConnectionProfile(
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsFile => QueryEndpoint.IsFile;
 
+    /// <summary>Gets a short description for lists: the file name of a local file, or the host and path of an endpoint.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Summary => IsFile ? "Local file · " + ShellViewModel.DisplayEndpoint(FilePath) : ShellViewModel.DisplayEndpoint(QueryEndpoint.ToString());
+
     /// <summary>Gets the file of a local file profile.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string FilePath => QueryEndpoint.LocalPath;

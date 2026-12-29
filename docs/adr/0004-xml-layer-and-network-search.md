@@ -42,9 +42,10 @@ generated lexer (`Scanner.cs`).
 
 1. The EQL parser stays a separate project and is ported in M3. Nothing here needs its grammar.
 2. A transaction buffers writes, so reads inside it do not see them. The legacy engine had the same effect for data
-   (it relied on query parameters, `queryAs`, to pass results between statements). Parameters are follow-up work.
-3. Delete and update by search (`Where` in `DeleteEntity` and `UpdateEntity`) is follow-up work. It needs the tabular
-   search to feed the DML services.
+   (it relied on query parameters, `queryAs`, to pass results between statements). Parameters are now supported in EQL scripts (#30): see `QueryParameters` and the `AriadneSession` remarks.
+3. Delete and update by search (`Where` in `DeleteEntity` and `UpdateEntity`) runs the tabular search for the UIDs and
+   then calls the DML services for each one (done in #31). A statement with no `Where` is refused, so one forgotten clause
+   cannot empty an entity type.
 4. Wildcard link descriptions match object properties only (instances of `owl:ObjectProperty`), where the legacy matched
    any predicate, including `rdf:type`.
 5. Elastic paths are simple: no entity appears twice in one path. The legacy produced walks.
@@ -58,3 +59,5 @@ generated lexer (`Scanner.cs`).
 - Clients can run the existing XML against any store the connectors support, and the services stay usable without XML.
 - The decisions above are reversible: each is local to one class and has a test.
 - Follow-up issues cover query parameters (`queryAs`), delete and update by search, and the EQL translator.
+
+> **Update (#54):** The XML executor and `IEqlTranslator` described here were removed in #54; see the update at the end of [ADR 0009](0009-eql-direct-compilation.md). Network search itself is unchanged.

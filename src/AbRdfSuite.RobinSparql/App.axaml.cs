@@ -1,6 +1,9 @@
+using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform;
 
 namespace AbRdfSuite.RobinSparql;
 
@@ -16,6 +19,7 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow();
+            desktop.MainWindow.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://AbRdfSuite.RobinSparql/Assets/icon.png")));
         }
 
         base.OnFrameworkInitializationCompleted();

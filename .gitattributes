@@ -9,6 +9,8 @@
 # Golden files are byte-exact parser output; never convert line endings
 tests/golden/inputs/* -text
 tests/golden/outputs/* -text
+tests/golden/sparql/* -text
+tests/golden/script/* -text
 # New solution: LF everywhere so dotnet format passes on every OS.
 src/** text eol=lf
 tests/AbRdfSuite.*/** text eol=lf

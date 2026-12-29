@@ -1,0 +1,198 @@
+name: Client builds
+
+# Self-contained downloads of Morse and RobinSPARQL for Windows, macOS and Linux (#14, #7).
+# Pull requests that touch this file and manual runs build the archives and upload them as workflow artefacts.
+# Pushing a tag vMAJOR.MINOR.PATCH[-preview.N] also attaches them to the GitHub Release of that tag.
+# A smoke job then installs each package on a runner of its own OS and opens it (#257); it is not a required check.
+# See docs/releasing.md.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  pull_request:
+    paths:
+      - '.github/workflows/clients.yml'
+      - 'scripts/package-client.sh'
+      - 'scripts/make-dmg.sh'
+      - 'packaging/**'
+      - 'assets/icons/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.app }} ${{ matrix.rid }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [Morse, RobinSparql]
+        rid: [win-x64, linux-x64, osx-arm64, osx-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install the installer tools
+        run: |
+          if [[ "${{ matrix.rid }}" == win-* ]]; then
+            sudo apt-get update -q && sudo apt-get install -y -q nsis
+          elif [[ "${{ matrix.rid }}" == linux-x64 ]]; then
+            curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+            echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum -c -
+            sudo install -m 755 appimagetool /usr/local/bin/appimagetool
+          fi
+      - name: Publish and archive
+        env:
+          INSTALLER: ${{ (startsWith(matrix.rid, 'win-') || matrix.rid == 'linux-x64') && '1' || '' }}
+        run: scripts/package-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" "${{ steps.version.outputs.version }}" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-${{ matrix.app }}-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error
+
+  dmg:
+    name: ${{ matrix.app }} ${{ matrix.rid }} dmg
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [Morse, RobinSparql]
+        rid: [osx-arm64, osx-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-${{ matrix.app }}-${{ matrix.rid }}
+          path: dist
+      - name: Build the disk image
+        timeout-minutes: 5
+        run: scripts/make-dmg.sh dist/AbRdfSuite-*-${{ matrix.rid }}.zip dist
+      - name: Check that it mounts and holds the app
+        timeout-minutes: 5
+        run: |
+          mnt="$(mktemp -d)"
+          hdiutil attach dist/*.dmg -mountpoint "$mnt" -nobrowse -readonly
+          ls "$mnt"
+          test -d "$mnt"/*.app/Contents/MacOS
+          test -L "$mnt/Applications"
+          hdiutil detach "$mnt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg-${{ matrix.app }}-${{ matrix.rid }}
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  smoke:
+    name: Open ${{ matrix.app }} ${{ matrix.rid }} on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: Morse, os: windows-latest, rid: win-x64 }
+          - { app: Morse, os: ubuntu-latest, rid: linux-x64 }
+          - { app: RobinSparql, os: windows-latest, rid: win-x64 }
+          - { app: RobinSparql, os: ubuntu-latest, rid: linux-x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{client,dmg}-${{ matrix.app }}-${{ matrix.rid }}'
+          path: dist
+          merge-multiple: true
+      - name: Install what the app needs to show a window
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb xdotool imagemagick libfuse2t64 || sudo apt-get install -y -q xvfb xdotool imagemagick
+      - name: Install, open and check (Linux, under a virtual display)
+        if: startsWith(matrix.os, 'ubuntu')
+        run: xvfb-run -a -s '-screen 0 1280x800x24' scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
+      - name: Install, open and check
+        timeout-minutes: 8
+        if: ${{ !startsWith(matrix.os, 'ubuntu') }}
+        shell: bash
+        run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.app }}-${{ matrix.rid }}
+          path: shots/*
+          if-no-files-found: warn
+
+  smoke-macos:
+    name: Open ${{ matrix.app }} ${{ matrix.rid }} on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: Morse, os: macos-latest, rid: osx-arm64 }
+          - { app: Morse, os: macos-15-intel, rid: osx-x64 }
+          - { app: RobinSparql, os: macos-latest, rid: osx-arm64 }
+          - { app: RobinSparql, os: macos-15-intel, rid: osx-x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-${{ matrix.app }}-${{ matrix.rid }}
+          path: dist
+      - name: Build the disk image (the same script as the dmg job, so this job does not wait for it)
+        timeout-minutes: 5
+        run: scripts/make-dmg.sh dist/AbRdfSuite-*-${{ matrix.rid }}.zip dist
+      - name: Install, open and check
+        timeout-minutes: 8
+        shell: bash
+        run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.app }}-${{ matrix.rid }}
+          path: shots/*
+          if-no-files-found: warn
+
+  attach:
+    name: Attach to the GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [build, dmg]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{client,dmg}-*'
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt
+      - name: Create the release if it does not exist yet, then upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            flags=()
+            [[ "$version" == *-* ]] && flags+=(--prerelease)
+            scripts/release-notes.sh "$version" > notes.md
+            gh release create "$GITHUB_REF_NAME" --title "AB RDF Suite $version" --notes-file notes.md "${flags[@]}" || true
+          fi
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber

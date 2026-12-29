@@ -1,16 +1,27 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:core="using:AbRdfSuite.AppCore"
+             xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.TypesView"
              x:DataType="core:SchemaEditorViewModel">
-  <Grid RowDefinitions="Auto,*" Margin="8">
-    <DockPanel Margin="0,0,0,6">
-      <Button x:Name="RefreshButton" DockPanel.Dock="Left" Content="Refresh" IsEnabled="{Binding !IsBusy}" />
-      <TextBlock x:Name="StatusText" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding Status}" />
-    </DockPanel>
-    <TabControl Grid.Row="1">
+  <Grid RowDefinitions="Auto,*">
+    <ui:PageToolbar>
+      <ui:PageToolbar.RightContent>
+        <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="{DynamicResource UiText2}" TextTrimming="CharacterEllipsis" MaxWidth="500" Text="{Binding Status}" />
+      </ui:PageToolbar.RightContent>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="RefreshButton" Classes="ghost" IsEnabled="{Binding !IsBusy}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconRefresh}" /><TextBlock Text="Refresh" /></StackPanel>
+        </Button>
+        <TextBox x:Name="ExportGraphBox" Width="170" PlaceholderText="Graph IRI (optional)" ToolTip.Tip="The graph to export from; blank exports from every graph" />
+        <Button x:Name="ExportTypeButton" Classes="ghost" IsEnabled="{Binding SelectedEntityType, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="Save the data of the selected entity type as Turtle, N-Quads or JSON-LD">
+          <StackPanel Orientation="Horizontal" Spacing="6"><ui:Icon Data="{DynamicResource IconExport}" /><TextBlock Text="Export type data…" /></StackPanel>
+        </Button>
+      </StackPanel>
+    </ui:PageToolbar>
+    <TabControl Grid.Row="1" Margin="12,8,12,8">
       <TabItem Header="Entity types">
-        <Grid ColumnDefinitions="220,6,*">
+        <Grid ColumnDefinitions="220,6,*,Auto" Margin="0,8,0,0">
           <DockPanel>
             <Button x:Name="NewEntityButton" DockPanel.Dock="Bottom" Content="New entity type" Margin="0,6,0,0" HorizontalAlignment="Stretch" />
             <ListBox x:Name="EntityList" ItemsSource="{Binding EntityTypes}" SelectedItem="{Binding SelectedEntityType}">
@@ -21,11 +32,16 @@
               </ListBox.ItemTemplate>
             </ListBox>
           </DockPanel>
-          <GridSplitter Grid.Column="1" />
-          <StackPanel Grid.Column="2" Spacing="6">
-            <TextBox x:Name="EntityNameBox" Text="{Binding EntityName}" PlaceholderText="Name (letters and digits)" />
-            <TextBox x:Name="EntityParentBox" Text="{Binding EntityParent}" PlaceholderText="Parent type (optional, only when creating)" />
-            <TextBlock Text="Attributes" FontWeight="SemiBold" />
+          <GridSplitter Grid.Column="1" Background="Transparent" />
+          <StackPanel Grid.Column="2" Spacing="6" Classes="form-column">
+            <TextBlock Classes="field-label" Text="Name" />
+            <TextBox x:Name="EntityNameBox" Text="{Binding EntityName}" PlaceholderText="Letters and digits" />
+            <TextBlock Classes="field-label" Text="Parent type" />
+            <TextBox x:Name="EntityParentBox" Text="{Binding EntityParent}" PlaceholderText="Optional, only when creating" />
+            <TextBlock Classes="field-label" Text="Colour" />
+            <WrapPanel x:Name="ColourRow" />
+            <Button x:Name="ResetColourButton" Classes="ghost" Content="Use the default colour" HorizontalAlignment="Left" />
+            <TextBlock Classes="field-label" Text="Attributes" />
             <ItemsControl x:Name="AttributeList" ItemsSource="{Binding Attributes}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="core:AttributeRow">
@@ -38,15 +54,33 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button x:Name="SaveEntityButton" Classes="primary" Content="Save" IsEnabled="{Binding !IsBusy}" />
               <Button x:Name="AddAttributeButton" Content="Add attribute" />
-              <Button x:Name="SaveEntityButton" Content="Save" IsEnabled="{Binding !IsBusy}" />
-              <Button x:Name="DeleteEntityButton" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
+              <Button x:Name="DeleteEntityButton" Classes="ghost danger" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
             </StackPanel>
           </StackPanel>
+          <ui:PagePanel x:Name="TypePreview" Grid.Column="3" Header="Preview" Width="240" Margin="12,0,0,0" VerticalAlignment="Top">
+            <StackPanel Spacing="8">
+              <Border x:Name="PreviewBox" CornerRadius="6" BorderThickness="2" Padding="10,8">
+                <TextBlock x:Name="PreviewName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding EntityName}" />
+              </Border>
+              <TextBlock Classes="field-label" Text="Attributes" />
+              <ItemsControl x:Name="PreviewAttributes" ItemsSource="{Binding Attributes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="core:AttributeRow">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Text="{Binding DataType}" Foreground="{DynamicResource UiText2}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ui:PagePanel>
         </Grid>
       </TabItem>
       <TabItem Header="Link types">
-        <Grid ColumnDefinitions="220,6,*">
+        <Grid ColumnDefinitions="220,6,*" Margin="0,8,0,0">
           <DockPanel>
             <Button x:Name="NewLinkButton" DockPanel.Dock="Bottom" Content="New link type" Margin="0,6,0,0" HorizontalAlignment="Stretch" />
             <ListBox x:Name="LinkList" ItemsSource="{Binding LinkTypes}" SelectedItem="{Binding SelectedLinkType}">
@@ -57,15 +91,38 @@
               </ListBox.ItemTemplate>
             </ListBox>
           </DockPanel>
-          <GridSplitter Grid.Column="1" />
-          <StackPanel Grid.Column="2" Spacing="6">
-            <TextBox x:Name="LinkNameBox" Text="{Binding LinkName}" PlaceholderText="Name (letters and digits)" />
+          <GridSplitter Grid.Column="1" Background="Transparent" />
+          <StackPanel Grid.Column="2" Spacing="6" Classes="form-column">
+            <TextBlock Classes="field-label" Text="Name" />
+            <TextBox x:Name="LinkNameBox" Text="{Binding LinkName}" PlaceholderText="Letters and digits" />
             <CheckBox x:Name="DirectionalBox" Content="Directional" IsChecked="{Binding LinkIsDirectional}" />
-            <TextBox x:Name="LinkDomainsBox" Text="{Binding LinkDomains}" PlaceholderText="From types, comma separated" />
-            <TextBox x:Name="LinkRangesBox" Text="{Binding LinkRanges}" PlaceholderText="To types, comma separated" />
+            <TextBlock Classes="field-label" Text="From types" />
+            <DropDownButton x:Name="LinkDomainsButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding DomainSummary}">
+              <DropDownButton.Flyout>
+                <Flyout>
+                  <ItemsControl x:Name="LinkDomainsList" ItemsSource="{Binding DomainChoices}" MinWidth="200" MaxHeight="300">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="core:TypeChoice"><CheckBox Content="{Binding Display}" IsChecked="{Binding IsSelected}" /></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <TextBlock Classes="field-label" Text="To types" />
+            <DropDownButton x:Name="LinkRangesButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Content="{Binding RangeSummary}">
+              <DropDownButton.Flyout>
+                <Flyout>
+                  <ItemsControl x:Name="LinkRangesList" ItemsSource="{Binding RangeChoices}" MinWidth="200" MaxHeight="300">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="core:TypeChoice"><CheckBox Content="{Binding Display}" IsChecked="{Binding IsSelected}" /></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <Button x:Name="SaveLinkButton" Content="Save" IsEnabled="{Binding !IsBusy}" />
-              <Button x:Name="DeleteLinkButton" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
+              <Button x:Name="SaveLinkButton" Classes="primary" Content="Save" IsEnabled="{Binding !IsBusy}" />
+              <Button x:Name="DeleteLinkButton" Classes="ghost danger" Content="Delete type" IsEnabled="{Binding !IsBusy}" />
             </StackPanel>
           </StackPanel>
         </Grid>

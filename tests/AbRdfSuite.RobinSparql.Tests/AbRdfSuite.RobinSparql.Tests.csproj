@@ -13,6 +13,10 @@
     <PackageReference Include="Avalonia.Themes.Fluent" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Support\GoldenImage.cs" Link="Support\GoldenImage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\AbRdfSuite.RobinSparql\AbRdfSuite.RobinSparql.csproj" />
   </ItemGroup>
 </Project>

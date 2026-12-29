@@ -1,0 +1,64 @@
+site_name: AB RDF Suite
+site_description: An entity and link layer over any RDF triple store, with EQL, Morse and RobinSPARQL.
+site_url: https://aurora7795.github.io/ab-rdf-suite-public/
+repo_url: https://github.com/aurora7795/ab-rdf-suite-public
+repo_name: aurora7795/ab-rdf-suite-public
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+hooks:
+  - docs/site-hooks/repo_links.py
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+markdown_extensions:
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: README.md
+  - Using the suite:
+      - Getting started: getting-started.md
+      - Demo walkthrough: demo-walkthrough.md
+      - Running the clients: running.md
+      - Connecting to a store: connecting-stores.md
+      - Credentials: credentials.md
+      - EQL grammar: eql-grammar.md
+      - "Ask in English: the EQL assistant": assistant.md
+      - Evaluating models: eval.md
+      - Demo files: demo.md
+  - Design:
+      - Architecture: architecture.md
+      - API outline: api-outline.md
+      - UI design: ui-design.md
+      - UI style rules: ui-style.md
+      - Port notes for the old DDL layer: ddl-port-notes.md
+      - Decision records: adr/README.md
+  - Contributing:
+      - Testing: testing.md
+      - Manual testing: manual_testing.md
+      - Backend stores: backend.md
+      - Development worktrees: dev-worktrees.md
+      - Releasing: releasing.md
+      - Dependency audit: dependency-audit.md

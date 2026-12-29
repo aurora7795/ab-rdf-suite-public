@@ -22,18 +22,58 @@ public sealed partial class SearchView : UserControl
         };
         AddToCanvasButton.Click += async (_, _) =>
         {
-            if (Model is not null)
+            if (Model is { IsTable: true } table)
+            {
+                await table.AddRowsToCanvasAsync(SelectedRows());
+            }
+            else if (Model is not null)
             {
                 await Model.AddToCanvasAsync();
             }
         };
         DataContextChanged += async (_, _) =>
         {
+            ShowTable();
+            if (Model is not null)
+            {
+                Model.PropertyChanged -= OnModelChanged;
+                Model.PropertyChanged += OnModelChanged;
+            }
+
             if (Model is not null)
             {
                 await Model.RefreshAsync();
             }
         };
+    }
+
+    internal DataGrid Grid => TableGrid;
+
+    private List<IReadOnlyList<string>> SelectedRows() => TableGrid.SelectedItems.OfType<IReadOnlyList<string>>().ToList();
+
+    private void OnModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SearchBuilderViewModel.Table))
+        {
+            ShowTable();
+        }
+    }
+
+    private void ShowTable()
+    {
+        TableGrid.Columns.Clear();
+        TableGrid.ItemsSource = null;
+        if (Model?.Table is not { } outcome)
+        {
+            return;
+        }
+
+        for (var i = 0; i < outcome.Columns.Count; i++)
+        {
+            TableGrid.Columns.Add(new DataGridTextColumn { Header = outcome.Columns[i], Binding = new Avalonia.Data.Binding($"[{i}]") });
+        }
+
+        TableGrid.ItemsSource = outcome.Rows;
     }
 
     private SearchBuilderViewModel? Model => DataContext as SearchBuilderViewModel;

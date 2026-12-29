@@ -9,7 +9,7 @@ namespace AbRdfSuite.RobinSparql;
 /// </summary>
 internal static class HighlightingTheme
 {
-    private static readonly Dictionary<HighlightingColor, Color?> Originals = [];
+    private static readonly Dictionary<HighlightingColor, Color?> Originals = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Recolours every named colour of a highlighting definition for the theme.</summary>
     /// <param name="definition">The definition (shared, so this changes it for every editor using it).</param>

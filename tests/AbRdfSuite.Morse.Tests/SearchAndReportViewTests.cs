@@ -67,6 +67,36 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task The_search_tab_in_table_mode_fills_a_grid_and_adds_the_selected_rows_to_the_canvas() => ui.Run(async () =>
+    {
+        var (store, canvas) = await SeedAsync();
+        using var _store = store;
+        canvas.Clear();
+        var model = new SearchBuilderViewModel(store, Ns, canvas.AddNetworksAsync);
+        var view = new SearchView { DataContext = model };
+        var window = new Window { Content = view, Width = 1200, Height = 700 };
+        window.Show();
+        await WaitAsync(() => model.EntityTypes.Count > 0);
+        Assert.False(view.Grid.IsVisible);
+        view.FindControl<ToggleButton>("TableModeButton")!.IsChecked = true;
+        Assert.True(model.IsTable);
+        Assert.True(view.Grid.IsVisible);
+        view.FindControl<Button>("AddEntityButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        model.Entities[0].EntityType = "Person";
+
+        view.FindControl<Button>("SearchButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitAsync(() => model.Table is not null);
+
+        Assert.Equal("1 row(s) found.", model.Status);
+        Assert.Equal("SELECT * FROM Person;", view.FindControl<TextBox>("EqlBox")!.Text);
+        Assert.Equal(model.Table!.Columns.Count, view.Grid.Columns.Count);
+        view.Grid.SelectedItems.Add(model.Table.Rows[0]);
+        view.FindControl<Button>("AddToCanvasButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        await WaitAsync(() => canvas.Nodes.Count > 0);
+        Assert.Equal(["Ann"], canvas.Nodes.Select(n => n.Label));
+    });
+
+    [Fact]
     public Task The_reports_tab_lists_what_the_selected_entity_owns() => ui.Run(async () =>
     {
         var (store, canvas) = await SeedAsync();
@@ -93,10 +123,6 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
         {
             var window = new MainWindow(new InMemoryCredentialStore(), null, null);
             window.Show();
-            var headers = window.FindControl<TabControl>("Tabs")!.Items.Cast<TabItem>().Select(t => t.Header?.ToString()).ToList();
-            Assert.Contains("Search", headers);
-            Assert.Contains("Reports", headers);
-
             window.Model.New();
             window.Model.UseFile(System.IO.Path.Combine(folder, "s.nq"));
             window.Model.AriadneNamespace = Ns;
@@ -104,6 +130,7 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
             await window.Model.ConnectAsync();
 
             Assert.True(window.Model.IsConnected, window.Model.Status);
+            Assert.Equal(["Overview", "Canvas", "Search", "Reports", "EQL", "Types"], window.FindControl<TabControl>("Tabs")!.Items.Cast<DocumentTab>().Select(t => t.Title));
             Assert.NotNull(window.Model.Search);
             Assert.NotNull(window.Model.Reports);
             window.Model.Disconnect();
@@ -154,6 +181,28 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task The_pattern_canvas_gets_most_of_the_height_and_its_hint_is_centred() => ui.Run(async () =>
+    {
+        var (store, _) = await SeedAsync();
+        using var _store = store;
+        var model = new SearchBuilderViewModel(store, Ns);
+        var view = new SearchView { DataContext = model };
+        var window = new Window { Content = view, Width = 1300, Height = 800 };
+        window.Show();
+        await WaitAsync(() => model.EntityTypes.Count > 0);
+        window.UpdateLayout();
+        var pattern = view.GetVisualDescendants().OfType<PatternView>().Single();
+        var form = view.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.GetVisualDescendants().Any(v => v is ItemsControl { Name: "EntityList" }));
+
+        Assert.True(pattern.Bounds.Height >= 3 * form.Bounds.Height, $"canvas {pattern.Bounds.Height}, form {form.Bounds.Height}");
+
+        var scroller = pattern.FindControl<ScrollViewer>("Scroller")!;
+        var hint = pattern.FindControl<TextBlock>("EmptyHint")!;
+        var hintMiddle = Avalonia.VisualExtensions.TranslatePoint(hint, new Avalonia.Point(0, hint.Bounds.Height / 2), scroller)!.Value.Y;
+        Assert.InRange(hintMiddle, scroller.Bounds.Height * 0.3, scroller.Bounds.Height * 0.7);
+    });
+
+    [Fact]
     public Task A_search_is_drawn_with_dropped_types_and_a_mouse_drawn_arrow_and_then_run() => ui.Run(async () =>
     {
         var (store, _) = await SeedAsync();
@@ -200,5 +249,42 @@ public sealed class SearchAndReportViewTests(HeadlessFixture ui)
         model.SelectedLink = link;
         Assert.True(model.RemoveSelected());
         Assert.Empty(model.Links);
+    });
+
+    [Fact]
+    public Task New_tabs_show_their_own_view_and_the_close_button_removes_them() => ui.Run(async () =>
+    {
+        var folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "abrdf-newtab-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var window = new MainWindow(new InMemoryCredentialStore(), null, null, null, new LayoutStore(System.IO.Path.Combine(folder, "layout.json")));
+            window.Show();
+            window.Model.New();
+            window.Model.UseFile(System.IO.Path.Combine(folder, "s.nq"));
+            window.Model.AriadneNamespace = Ns;
+            window.Model.ImageStore = new TypeImageStore(System.IO.Path.Combine(folder, "images"));
+            await window.Model.ConnectAsync();
+            var tabs = window.FindControl<TabControl>("Tabs")!;
+
+            var tab = window.Model.OpenDocument(DocumentKind.Search)!;
+            window.UpdateLayout();
+            Assert.Equal(7, tabs.ItemCount);
+            Assert.Same(tab, tabs.SelectedItem);
+            Assert.Equal("Search 2", tab.Title);
+            var shown = window.GetVisualDescendants().OfType<SearchView>().Single();
+            Assert.Same(tab.Content, shown.DataContext);
+
+            var close = window.GetVisualDescendants().OfType<Button>().Where(b => b.Content as string == "×").ToList();
+            Assert.Equal(7, close.Count);
+            close[^1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            window.UpdateLayout();
+            Assert.Equal(6, tabs.ItemCount);
+            Assert.DoesNotContain(tab, window.Model.Documents);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     });
 }

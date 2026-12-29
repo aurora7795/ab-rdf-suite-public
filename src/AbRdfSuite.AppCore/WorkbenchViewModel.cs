@@ -10,14 +10,29 @@ namespace AbRdfSuite.AppCore;
 /// </summary>
 public sealed class WorkbenchViewModel : ObservableObject
 {
-    private const int MaximumHistory = 100;
+    private int maximumHistory = 100;
     private const string DefaultSyntax = "SparqlQuery11";
 
     private readonly Func<ConnectionProfile, QueryWorkbench> workbenchFactory;
     private readonly WorkspaceStore? store;
     private readonly TabsStore? tabsStore;
+    private string lastSaveError = string.Empty;
+    private readonly RunHistoryStore? runStore;
     private readonly ProfileList profileList;
     private int tabCounter;
+
+    /// <summary>Gets or sets how many statements are kept in the history.</summary>
+    public int HistorySize
+    {
+        get => maximumHistory;
+        set
+        {
+            maximumHistory = Math.Max(0, value);
+            Runs.Limit = maximumHistory;
+            Runs.Trim();
+        }
+    }
+
     private EditorTabViewModel activeTab;
 
     /// <summary>Initializes a new instance of the <see cref="WorkbenchViewModel"/> class.</summary>
@@ -25,17 +40,21 @@ public sealed class WorkbenchViewModel : ObservableObject
     /// <param name="profile">The profile selected at start.</param>
     /// <param name="store">Where saved connections and history are kept; <see langword="null"/> keeps them in memory only.</param>
     /// <param name="tabsStore">Where the open tabs are kept; <see langword="null"/> starts with one tab and keeps none.</param>
+    /// <param name="runStore">Where the runs (time, connection, outcome) are kept; <see langword="null"/> keeps them in memory only.</param>
     public WorkbenchViewModel(
         Func<ConnectionProfile, QueryWorkbench> workbenchFactory,
         ConnectionProfile profile,
         WorkspaceStore? store = null,
-        TabsStore? tabsStore = null)
+        TabsStore? tabsStore = null,
+        RunHistoryStore? runStore = null)
     {
         ArgumentNullException.ThrowIfNull(workbenchFactory);
         ArgumentNullException.ThrowIfNull(profile);
         this.workbenchFactory = workbenchFactory;
         this.store = store;
         this.tabsStore = tabsStore;
+        this.runStore = runStore;
+        Runs = new RunHistory(runStore?.Load());
         var saved = store?.Load() ?? new Workspace([profile], []);
         profileList = new ProfileList(saved.Profiles);
         History = [.. saved.History];
@@ -59,8 +78,25 @@ public sealed class WorkbenchViewModel : ObservableObject
         activeTab.PropertyChanged += ActiveTabChanged;
     }
 
+    /// <summary>Reads an RDF file into the active tab's store.</summary>
+    /// <param name="path">The file (<c>.ttl</c>, <c>.nq</c> or <c>.jsonld</c>).</param>
+    /// <param name="graph">The graph IRI that receives every triple, or blank.</param>
+    /// <returns>The outcome; a file that does not parse changes nothing.</returns>
+    public Task<TransferOutcome> ImportRdfAsync(string path, string? graph) =>
+        RdfFileTransfer.ImportAsync(workbenchFactory(Profile).Connector, path, graph);
+
+    /// <summary>Writes the active tab's store, or one graph of it, to an RDF file.</summary>
+    /// <param name="path">The file to write.</param>
+    /// <param name="graph">The graph IRI to read, or blank for every graph.</param>
+    /// <returns>The outcome.</returns>
+    public Task<TransferOutcome> ExportRdfAsync(string path, string? graph) =>
+        RdfFileTransfer.ExportGraphAsync(workbenchFactory(Profile).Connector, path, graph);
+
     /// <summary>Gets the saved connections.</summary>
     public ObservableCollection<ConnectionProfile> Profiles => profileList.Items;
+
+    /// <summary>Gets the runs with their time, connection and outcome, newest first. See <see cref="RunHistory.Search"/>.</summary>
+    public RunHistory Runs { get; }
 
     /// <summary>Gets the statements run so far, newest first.</summary>
     public ObservableCollection<string> History { get; } = [];
@@ -196,7 +232,44 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void ClearHistory()
     {
         History.Clear();
+        Runs.Clear();
         Persist();
+        SaveRuns();
+    }
+
+    /// <summary>Removes one run from the history window, and its text from the statement list when no other run used it.</summary>
+    /// <param name="run">The run.</param>
+    /// <returns><see langword="true"/> when the run was in the history.</returns>
+    public bool DeleteRun(RunRecord run)
+    {
+        if (!Runs.Remove(run))
+        {
+            return false;
+        }
+
+        if (!Runs.Items.Any(r => r.Text == run.Text) && History.Remove(run.Text))
+        {
+            Persist();
+        }
+
+        SaveRuns();
+        return true;
+    }
+
+    /// <summary>Makes the connection of a run the active tab's connection, when it still exists.</summary>
+    /// <param name="run">The run.</param>
+    /// <returns><see langword="true"/> when the connection was found.</returns>
+    public bool UseConnectionOf(RunRecord run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        var found = profileList.Find(run.Connection);
+        if (found is null)
+        {
+            return false;
+        }
+
+        Profile = found;
+        return true;
     }
 
     /// <summary>Cancels the request in flight in the active tab, if any.</summary>
@@ -204,7 +277,27 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     /// <summary>Writes the open tabs, their text and the tab in front, when a tabs store was given.</summary>
     public void SaveTabs() =>
-        tabsStore?.Save(new TabsSession([.. Tabs.Select(t => new EditorTabState(t.Title, t.Profile.Name, t.QueryText, t.Syntax))], Tabs.IndexOf(activeTab)));
+        KeepOnDisk(() => tabsStore?.Save(new TabsSession([.. Tabs.Select(t => new EditorTabState(t.Title, t.Profile.Name, t.QueryText, t.Syntax))], Tabs.IndexOf(activeTab))));
+
+    /// <summary>Gets why the last save of the tabs or connections failed, or an empty string when it worked. A failed save never fails the action that caused it.</summary>
+    public string LastSaveError
+    {
+        get => lastSaveError;
+        private set => SetProperty(ref lastSaveError, value);
+    }
+
+    private void KeepOnDisk(Action save)
+    {
+        try
+        {
+            save();
+            LastSaveError = string.Empty;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LastSaveError = "Could not save: " + ex.Message;
+        }
+    }
 
     private EditorTabViewModel NewTab(ConnectionProfile profile, bool select)
     {
@@ -219,13 +312,21 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     private EditorTabViewModel MakeTab(string title, ConnectionProfile profile, string text, string syntax) =>
-        new(workbenchFactory, RecordHistory, title, profile, text, syntax);
+        new(workbenchFactory, RecordHistory, title, profile, text, syntax, RecordRun);
+
+    private void RecordRun(RunRecord run)
+    {
+        Runs.Add(run);
+        SaveRuns();
+    }
+
+    private void SaveRuns() => KeepOnDisk(() => runStore?.Save(Runs.Items));
 
     private void RecordHistory(string text)
     {
         History.Remove(text);
         History.Insert(0, text);
-        while (History.Count > MaximumHistory)
+        while (History.Count > maximumHistory)
         {
             History.RemoveAt(History.Count - 1);
         }
@@ -241,5 +342,5 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
     }
 
-    private void Persist() => store?.Save(new Workspace([.. Profiles], [.. History]));
+    private void Persist() => KeepOnDisk(() => store?.Save(new Workspace([.. Profiles], [.. History])));
 }

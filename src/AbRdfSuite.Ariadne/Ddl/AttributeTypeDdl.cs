@@ -29,7 +29,12 @@ public sealed class AttributeTypeDdl
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A task that completes when the store has applied the update.</returns>
     /// <exception cref="AriadneGeneralException">The attribute type already exists, or a domain does not exist.</exception>
-    public async Task AddAsync(AriadneAttributeType attributeType, CancellationToken cancellationToken = default)
+    public Task AddAsync(AriadneAttributeType attributeType, CancellationToken cancellationToken = default) =>
+        AddAsync(attributeType, null, cancellationToken);
+
+    /// <summary>Adds an attribute type for an entity type that is being created by the same operation, so the store may not hold it yet
+    /// (inside a transaction it is only buffered).</summary>
+    internal async Task AddAsync(AriadneAttributeType attributeType, SemanticUri? typeBeingCreated, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(attributeType);
         var (ns, name) = DdlContext.Split(attributeType.AttributeNamespace, attributeType.AttributeName);
@@ -48,7 +53,8 @@ public sealed class AttributeTypeDdl
 
         foreach (var domain in attributeType.Domains)
         {
-            if (!await _service.EntityTypes.ExistsAsync(domain.UriNamespace, domain.UriIdentifier, cancellationToken).ConfigureAwait(false))
+            if (domain.FullUri != typeBeingCreated?.FullUri
+                && !await _service.EntityTypes.ExistsAsync(domain.UriNamespace, domain.UriIdentifier, cancellationToken).ConfigureAwait(false))
             {
                 throw new AriadneGeneralException(
                     $"Insert attribute type error: Can't add domain - Entity type {domain.FullUri} doesn't exist");

@@ -1,7 +1,7 @@
 ﻿<SyntaxDefinition name="Notation3" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
 	<Color name="Comment" foreground="Green" />
-	<Color name="Keyword" foreground="Red" />
-	<Color name="String" foreground="Blue" />
+	<Color name="Keyword" foreground="#1E50C8" />
+	<Color name="String" foreground="#8B4513" />
 	<Color name="QName" foreground="DarkMagenta" />
 	<Color name="URI" foreground="DarkMagenta" />
 	<Color name="Punctuation" foreground="DarkGreen" />
