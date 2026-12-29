@@ -90,7 +90,7 @@ jobs:
         run: scripts/package-mcpb.sh "${{ matrix.rid }}" "${{ steps.version.outputs.version }}" dist
       - name: Check the manifest with the MCPB tool
         run: |
-          mkdir check && unzip -q dist/*.mcpb manifest.json -d check
+          mkdir check && unzip -q dist/*.mcpb manifest.json icon.png -d check
           npx --yes @anthropic-ai/mcpb validate check/manifest.json
       - uses: actions/upload-artifact@v4
         with:
