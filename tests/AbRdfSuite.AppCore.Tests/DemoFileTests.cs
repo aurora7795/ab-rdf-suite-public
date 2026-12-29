@@ -83,6 +83,7 @@ public sealed class DemoFileTests
             canvas.Select(canvas.Nodes.Single(n => n.Label == "Robot arm"));
             Assert.True(await reports.RunAsync(ReportKind.OwnedBy));
             Assert.Contains("Ada Byron", reports.Rows.Select(r => r.Label));
+            Assert.DoesNotContain("Robot arm", reports.Rows.Select(r => r.Label));
 
             var console = new EqlConsole(store, DemoDataset.Namespace);
             var outcome = (await console.RunAsync("SELECT name FROM Person WHERE age > 40;")).Single();
@@ -93,6 +94,26 @@ public sealed class DemoFileTests
             Assert.True(graph.TotalEntities >= 3);
             Assert.True(canvas.ExportSvg(IoPath.Combine(folder, "c.svg")), canvas.Status);
             Assert.True(await canvas.ExportTriplesAsync(IoPath.Combine(folder, "c.nt")));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task A_plain_query_on_a_file_connection_to_the_demo_answers_with_rows()
+    {
+        var folder = Copy();
+        try
+        {
+            var profile = ConnectionProfile.ForFile("Demo", IoPath.Combine(folder, DemoDataset.FileName), DemoDataset.Namespace);
+            using var session = new ConnectionFactory(new InMemoryCredentialStore(), null, fileQueriesSeeNamedGraphs: true).Open(profile);
+
+            var result = await new QueryWorkbench(session.Connector).RunAsync("SELECT * WHERE { ?s ?p ?o } LIMIT 3");
+
+            Assert.Equal(WorkbenchResultKind.Table, result.Kind);
+            Assert.Equal(3, result.Rows.Count);
         }
         finally
         {

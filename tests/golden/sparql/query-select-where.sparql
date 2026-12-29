@@ -1,0 +1,19 @@
+QUERY ASK { { <http://example.org/golden#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } UNION { GRAPH ?g { <http://example.org/golden#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } } }
+
+QUERY SELECT DISTINCT ?x WHERE { { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+QUERY SELECT DISTINCT ?z WHERE { { <http://example.org/golden#name> <http://www.w3.org/2000/01/rdf-schema#range> ?z . } UNION { GRAPH ?g { <http://example.org/golden#name> <http://www.w3.org/2000/01/rdf-schema#range> ?z . } } }
+
+QUERY SELECT DISTINCT ?x WHERE { { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+QUERY SELECT DISTINCT ?z WHERE { { <http://example.org/golden#age> <http://www.w3.org/2000/01/rdf-schema#range> ?z . } UNION { GRAPH ?g { <http://example.org/golden#age> <http://www.w3.org/2000/01/rdf-schema#range> ?z . } } }
+
+QUERY SELECT DISTINCT ?x WHERE { { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+QUERY SELECT DISTINCT ?z WHERE { { <http://example.org/golden#age> <http://www.w3.org/2000/01/rdf-schema#range> ?z . } UNION { GRAPH ?g { <http://example.org/golden#age> <http://www.w3.org/2000/01/rdf-schema#range> ?z . } } }
+
+QUERY SELECT DISTINCT ?x WHERE { { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+QUERY SELECT DISTINCT ?z WHERE { { <http://example.org/golden#name> <http://www.w3.org/2000/01/rdf-schema#range> ?z . } UNION { GRAPH ?g { <http://example.org/golden#name> <http://www.w3.org/2000/01/rdf-schema#range> ?z . } } }
+
+QUERY SELECT ?name ?age WHERE { { ?UID <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . OPTIONAL { ?UID <http://example.org/golden#name> ?name . } OPTIONAL { ?UID <http://example.org/golden#age> ?age . } FILTER (?age > "30"^^<http://www.w3.org/2001/XMLSchema#integer>) . FILTER regex(str(?name), "A", "i") .  } UNION { GRAPH ?g { ?UID <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . OPTIONAL { ?UID <http://example.org/golden#name> ?name . } OPTIONAL { ?UID <http://example.org/golden#age> ?age . } FILTER (?age > "30"^^<http://www.w3.org/2001/XMLSchema#integer>) . FILTER regex(str(?name), "A", "i") .  } } }

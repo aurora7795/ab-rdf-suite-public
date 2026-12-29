@@ -1,0 +1,37 @@
+QUERY ASK { { <http://example.org/golden#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } UNION { GRAPH ?g { <http://example.org/golden#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } } }
+
+QUERY ASK { { <http://example.org/golden#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } UNION { GRAPH ?g { <http://example.org/golden#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } } }
+
+QUERY SELECT DISTINCT ?x WHERE { { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } UNION { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> . } } }
+
+QUERY SELECT DISTINCT ?z WHERE { { <http://example.org/golden#name> <http://www.w3.org/2000/01/rdf-schema#domain> ?z . } UNION { GRAPH ?g { <http://example.org/golden#name> <http://www.w3.org/2000/01/rdf-schema#domain> ?z . } } }
+
+UPDATE DELETE { ?x <http://example.org/golden#name> ?value . } WHERE { ?x <http://example.org/golden#name> ?value . } ;
+DELETE { GRAPH ?g { ?x <http://example.org/golden#name> ?value . } } WHERE { GRAPH ?g { ?x <http://example.org/golden#name> ?value . } } ;
+DELETE { <http://example.org/golden#name> ?y ?value . } WHERE { <http://example.org/golden#name> ?y ?value . } ;
+DELETE { GRAPH ?g { <http://example.org/golden#name> ?y ?value . } } WHERE { GRAPH ?g { <http://example.org/golden#name> ?y ?value . } }
+
+QUERY SELECT DISTINCT ?z WHERE { { <http://example.org/golden#age> <http://www.w3.org/2000/01/rdf-schema#domain> ?z . } UNION { GRAPH ?g { <http://example.org/golden#age> <http://www.w3.org/2000/01/rdf-schema#domain> ?z . } } }
+
+UPDATE DELETE { ?x <http://example.org/golden#age> ?value . } WHERE { ?x <http://example.org/golden#age> ?value . } ;
+DELETE { GRAPH ?g { ?x <http://example.org/golden#age> ?value . } } WHERE { GRAPH ?g { ?x <http://example.org/golden#age> ?value . } } ;
+DELETE { <http://example.org/golden#age> ?y ?value . } WHERE { <http://example.org/golden#age> ?y ?value . } ;
+DELETE { GRAPH ?g { <http://example.org/golden#age> ?y ?value . } } WHERE { GRAPH ?g { <http://example.org/golden#age> ?y ?value . } }
+
+QUERY SELECT DISTINCT ?z WHERE { { <http://example.org/golden#born> <http://www.w3.org/2000/01/rdf-schema#domain> ?z . } UNION { GRAPH ?g { <http://example.org/golden#born> <http://www.w3.org/2000/01/rdf-schema#domain> ?z . } } }
+
+UPDATE DELETE { ?x <http://example.org/golden#born> ?value . } WHERE { ?x <http://example.org/golden#born> ?value . } ;
+DELETE { GRAPH ?g { ?x <http://example.org/golden#born> ?value . } } WHERE { GRAPH ?g { ?x <http://example.org/golden#born> ?value . } } ;
+DELETE { <http://example.org/golden#born> ?y ?value . } WHERE { <http://example.org/golden#born> ?y ?value . } ;
+DELETE { GRAPH ?g { <http://example.org/golden#born> ?y ?value . } } WHERE { GRAPH ?g { <http://example.org/golden#born> ?y ?value . } }
+
+UPDATE DELETE { ?s ?p ?e . } WHERE { { ?e <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . } UNION { GRAPH ?t { ?e <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . } } ?s ?p ?e . } ;
+DELETE { GRAPH ?g { ?s ?p ?e . } } WHERE { { ?e <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . } UNION { GRAPH ?t { ?e <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . } } GRAPH ?g { ?s ?p ?e . } } ;
+DELETE { ?e ?p ?o . } WHERE { { ?e <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . } UNION { GRAPH ?t { ?e <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . } } ?e ?p ?o . } ;
+DELETE { GRAPH ?g { ?e ?p ?o . } } WHERE { { ?e <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . } UNION { GRAPH ?t { ?e <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/golden#Person> . } } GRAPH ?g { ?e ?p ?o . } } ;
+DELETE { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . } WHERE { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . } ;
+DELETE { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . } } WHERE { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/golden#Person> . } } ;
+DELETE { ?x <http://www.w3.org/2000/01/rdf-schema#range> <http://example.org/golden#Person> . } WHERE { ?x <http://www.w3.org/2000/01/rdf-schema#range> <http://example.org/golden#Person> . } ;
+DELETE { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#range> <http://example.org/golden#Person> . } } WHERE { GRAPH ?g { ?x <http://www.w3.org/2000/01/rdf-schema#range> <http://example.org/golden#Person> . } } ;
+DELETE { <http://example.org/golden#Person> ?y ?value . } WHERE { <http://example.org/golden#Person> ?y ?value . } ;
+DELETE { GRAPH ?g { <http://example.org/golden#Person> ?y ?value . } } WHERE { GRAPH ?g { <http://example.org/golden#Person> ?y ?value . } }

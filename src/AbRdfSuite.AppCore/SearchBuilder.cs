@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using AbRdfSuite.Ariadne.Connectors;
 using AbRdfSuite.Ariadne.Exceptions;
 using AbRdfSuite.Ariadne.Model;
@@ -233,7 +234,7 @@ public sealed record NetworkItem(int Number, string Summary, NetworkSearchResult
 /// State of the search builder: entities and links entered in a form, the query they make, the EQL that says the same,
 /// and the networks found, drawn through <see cref="GraphExplorer"/>.
 /// </summary>
-public sealed class SearchBuilderViewModel : ObservableObject
+public sealed partial class SearchBuilderViewModel : ObservableObject
 {
     private const string Letters = "abcdefghijklmnopqrstuvwxyz";
 
@@ -250,6 +251,10 @@ public sealed class SearchBuilderViewModel : ObservableObject
     private string eql = string.Empty;
     private string status = "Drag entity types onto the pattern, join them with links, and press Search.";
     private bool isBusy;
+    private bool isTable;
+    private EqlOutcome? table;
+    private EqlConsole? console;
+    private readonly IStoreConnector connector;
 
     /// <summary>Initializes a new instance of the <see cref="SearchBuilderViewModel"/> class.</summary>
     /// <param name="connector">The store.</param>
@@ -259,6 +264,7 @@ public sealed class SearchBuilderViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(connector);
         ArgumentException.ThrowIfNullOrWhiteSpace(defaultNamespace);
+        this.connector = connector;
         service = new NetworkSearchService(connector);
         schema = new SchemaEditor(connector, defaultNamespace);
         this.defaultNamespace = defaultNamespace;
@@ -315,6 +321,29 @@ public sealed class SearchBuilderViewModel : ObservableObject
         private set => SetProperty(ref eql, value);
     }
 
+    /// <summary>Gets or sets a value indicating whether Search makes a table of one entity type instead of networks.</summary>
+    public bool IsTable
+    {
+        get => isTable;
+        set
+        {
+            if (SetProperty(ref isTable, value))
+            {
+                Eql = string.Empty;
+                Status = value
+                    ? "Table search: use one entity box with its conditions, then press Search."
+                    : "Drag entity types onto the pattern, join them with links, and press Search.";
+            }
+        }
+    }
+
+    /// <summary>Gets the table the last table search made, or <see langword="null"/>.</summary>
+    public EqlOutcome? Table
+    {
+        get => table;
+        private set => SetProperty(ref table, value);
+    }
+
     /// <summary>Gets the one-line status.</summary>
     public string Status
     {
@@ -342,6 +371,11 @@ public sealed class SearchBuilderViewModel : ObservableObject
         catch (Exception ex) when (ex is AriadneGeneralException or StoreException or HttpRequestException or InvalidOperationException)
         {
             Status = "Error: " + ex.Message;
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
         }
     }
 
@@ -386,6 +420,41 @@ public sealed class SearchBuilderViewModel : ObservableObject
         Links.Add(row);
         SelectedLink = row;
         return row;
+    }
+
+    /// <summary>Gets the pattern as it is kept between runs.</summary>
+    /// <returns>The boxes, arrows and conditions.</returns>
+    public SavedPattern ToPattern() => new(
+        [.. Entities.Select(e => new SavedPatternEntity(e.Alias, e.EntityType, e.X, e.Y, [.. e.Conditions.Select(c => new SavedCondition(c.Attribute, c.Comparison, c.Value))]))],
+        [.. Links.Select(l => new SavedPatternLink(l.From, l.To, l.Kind, l.LinkType, l.Hops))]);
+
+    /// <summary>Replaces the pattern with a kept one.</summary>
+    /// <param name="pattern">The pattern to draw.</param>
+    public void LoadPattern(SavedPattern pattern)
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        Links.Clear();
+        Entities.Clear();
+        SelectedEntity = null;
+        SelectedLink = null;
+        foreach (var saved in pattern.Entities)
+        {
+            var row = new SearchEntityRow(saved.Alias) { EntityType = saved.EntityType, X = saved.X, Y = saved.Y };
+            foreach (var condition in saved.Conditions)
+            {
+                var added = row.AddCondition();
+                added.Attribute = condition.Attribute;
+                added.Comparison = condition.Comparison;
+                added.Value = condition.Value;
+            }
+
+            Entities.Add(row);
+        }
+
+        foreach (var saved in pattern.Links)
+        {
+            Links.Add(new SearchLinkRow { From = saved.From, To = saved.To, Kind = saved.Kind, LinkType = saved.LinkType, Hops = saved.Hops });
+        }
     }
 
     /// <summary>Removes the selected entity (and its links) or the selected link.</summary>
@@ -553,8 +622,7 @@ public sealed class SearchBuilderViewModel : ObservableObject
                     return null;
                 }
 
-                var literal = decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out _) && !value.StartsWith('+') ? value : "'" + value + "'";
-                filters.Add($"{entity.Alias}.{condition.Attribute.Trim()} {condition.EqlOperator} {literal}");
+                filters.Add($"{entity.Alias}.{condition.Attribute.Trim()} {condition.EqlOperator} {EqlLiteral(value)}");
             }
         }
 
@@ -573,13 +641,117 @@ public sealed class SearchBuilderViewModel : ObservableObject
         return builder.Append(';').ToString();
     }
 
-    /// <summary>Runs the search and fills <see cref="Networks"/> and <see cref="Graph"/>.</summary>
+    /// <summary>Writes the form as an EQL <c>SELECT * FROM type WHERE …</c> statement for a table search.</summary>
+    /// <returns>The statement, or <see langword="null"/> when the form is not one entity of a named type with no links, or a value holds a quote.</returns>
+    public string? ToTableEql()
+    {
+        if (Entities.Count != 1 || Links.Count > 0 || Entities[0].EntityType is "*" or "" || string.IsNullOrWhiteSpace(Entities[0].EntityType))
+        {
+            return null;
+        }
+
+        var entity = Entities[0];
+        var filters = new List<string>();
+        foreach (var condition in entity.Conditions)
+        {
+            var value = condition.Value.Trim();
+            if (string.IsNullOrWhiteSpace(condition.Attribute) || value.Contains('\'', StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            filters.Add($"{condition.Attribute.Trim()} {condition.EqlOperator} {EqlLiteral(value)}");
+        }
+
+        return $"SELECT * FROM {entity.EntityType.Trim()}" + (filters.Count == 0 ? string.Empty : " WHERE " + string.Join(", ", filters)) + ";";
+    }
+
+    /// <summary>Writes a value as EQL: unquoted only when it is a plain number the EQL lexer reads as one (a comma would end the filter), quoted otherwise.</summary>
+    private static string EqlLiteral(string value) =>
+        PlainNumber().IsMatch(value) ? value : "'" + value + "'";
+
+    [GeneratedRegex(@"^-?[0-9]+(\.[0-9]+)?$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex PlainNumber();
+
+    /// <summary>Puts the entities of chosen table rows on the canvas.</summary>
+    /// <param name="rows">Rows of <see cref="Table"/>.</param>
+    /// <returns><see langword="true"/> when something was added.</returns>
+    public async Task<bool> AddRowsToCanvasAsync(IEnumerable<IReadOnlyList<string>> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        if (addToCanvas is null || Table is null)
+        {
+            Status = Table is null ? "Search first." : "There is no canvas to add to.";
+            return false;
+        }
+
+        var iriColumn = Table.Columns.ToList().FindIndex(c => string.Equals(c, "UID", StringComparison.OrdinalIgnoreCase));
+        var labelColumn = Table.Columns.ToList().FindIndex(c => !string.Equals(c, "UID", StringComparison.OrdinalIgnoreCase));
+        var entities = rows
+            .Where(r => iriColumn >= 0 && iriColumn < r.Count && r[iriColumn].Length > 0)
+            .Select(r => new NetworkResultEntity(r[iriColumn], labelColumn >= 0 && labelColumn < r.Count ? r[labelColumn] : string.Empty))
+            .DistinctBy(e => e.Iri, StringComparer.Ordinal)
+            .ToList();
+        if (entities.Count == 0)
+        {
+            Status = "Select one or more rows first.";
+            return false;
+        }
+
+        Status = await addToCanvas([new NetworkSearchResult(entities, [])]).ConfigureAwait(true);
+        return true;
+    }
+
+    private async Task<bool> SearchTableAsync()
+    {
+        IsBusy = true;
+        Status = "Searching…";
+        try
+        {
+            var statement = ToTableEql() ?? throw new FormatException("A table search needs one entity box with a named type, no links, and no quote in a value.");
+            Eql = statement;
+            console ??= new EqlConsole(connector, defaultNamespace);
+            var outcome = (await console.RunAsync(statement).ConfigureAwait(true)).Single();
+            if (outcome.Kind != EqlOutcomeKind.Table)
+            {
+                throw new FormatException(outcome.Message);
+            }
+
+            Table = outcome;
+            Networks.Clear();
+            Graph = null;
+            Status = string.Create(CultureInfo.InvariantCulture, $"{outcome.Rows.Count} row(s) found.");
+            return true;
+        }
+        catch (Exception ex) when (ex is AriadneGeneralException or StoreException or FormatException or HttpRequestException or InvalidOperationException)
+        {
+            Status = "Error: " + ex.Message;
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
+            return false;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Runs the search and fills <see cref="Networks"/> and <see cref="Graph"/>, or <see cref="Table"/> in table mode.</summary>
     /// <returns><see langword="true"/> when the search ran.</returns>
     public async Task<bool> SearchAsync()
     {
         if (IsBusy)
         {
             return false;
+        }
+
+        if (IsTable)
+        {
+            return await SearchTableAsync().ConfigureAwait(true);
         }
 
         IsBusy = true;
@@ -605,6 +777,12 @@ public sealed class SearchBuilderViewModel : ObservableObject
         catch (Exception ex) when (ex is AriadneGeneralException or StoreException or FormatException or HttpRequestException or InvalidOperationException)
         {
             Status = "Error: " + ex.Message;
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
             return false;
         }
         finally

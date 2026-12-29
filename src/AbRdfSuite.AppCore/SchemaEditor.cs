@@ -45,9 +45,13 @@ public sealed class SchemaEditor
     /// <summary>The data types the editor offers, as XSD local names.</summary>
     public static readonly IReadOnlyList<string> DataTypes = ["string", "integer", "decimal", "float", "double", "boolean", "dateTime"];
 
+    private readonly IStoreConnector connector;
     private readonly DdlService ddl;
     private readonly DescribeService describe;
     private readonly string defaultNamespace;
+
+    /// <summary>Gets the store the editor works on, for exporting type data.</summary>
+    public IStoreConnector Connector => connector;
 
     /// <summary>Initializes a new instance of the <see cref="SchemaEditor"/> class.</summary>
     /// <param name="connector">The store.</param>
@@ -56,6 +60,7 @@ public sealed class SchemaEditor
     {
         ArgumentNullException.ThrowIfNull(connector);
         ArgumentException.ThrowIfNullOrWhiteSpace(defaultNamespace);
+        this.connector = connector;
         ddl = new DdlService(connector);
         describe = new DescribeService(connector);
         this.defaultNamespace = defaultNamespace;
@@ -169,6 +174,26 @@ public sealed class SchemaEditor
     {
         ArgumentNullException.ThrowIfNull(type);
         return ddl.EntityTypes.DeleteAsync(type.Namespace, type.Name, cancellationToken);
+    }
+
+    /// <summary>Counts the entities of a type and the links from or to them.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The two counts.</returns>
+    public Task<(int Entities, int Links)> CountEntityTypeUsageAsync(EntityTypeInfo type, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return ddl.EntityTypes.CountUsageAsync(type.Namespace, type.Name, cancellationToken);
+    }
+
+    /// <summary>Counts the links of a type.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The number of links.</returns>
+    public Task<int> CountLinkTypeUsageAsync(LinkTypeInfo type, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return ddl.LinkTypes.CountLinksAsync(type.Namespace, type.Name, cancellationToken);
     }
 
     /// <summary>Creates a link type in the default namespace.</summary>

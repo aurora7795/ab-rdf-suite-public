@@ -72,6 +72,9 @@ public sealed class ReportViewModel : ObservableObject
     /// <summary>Gets a value indicating whether there is a report whose entities can be added to the canvas.</summary>
     public bool CanAdd => Graph is not null;
 
+    /// <summary>Gets the canvas whose selection this report follows.</summary>
+    public EntityCanvasViewModel Canvas => canvas;
+
     /// <summary>Gets the lines of the last report.</summary>
     public ObservableCollection<ReportRow> Rows { get; } = [];
 
@@ -141,7 +144,7 @@ public sealed class ReportViewModel : ObservableObject
             var truncated = iris.Count > RowLimit;
             var rows = new List<ReportRow>();
             var entities = new List<NetworkResultEntity>();
-            foreach (var iri in iris.Take(RowLimit))
+            foreach (var iri in iris.Where(i => kind == ReportKind.Owns || i != node.Id).Take(RowLimit))
             {
                 var (entityNamespace, uid) = Split(iri);
                 try
@@ -197,6 +200,12 @@ public sealed class ReportViewModel : ObservableObject
             Status = "Error: " + ex.Message;
             return false;
         }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
+            return false;
+        }
         finally
         {
             IsBusy = false;
@@ -227,9 +236,5 @@ public sealed class ReportViewModel : ObservableObject
         }
     }
 
-    private static (string Namespace, string Uid) Split(string iri)
-    {
-        var cut = iri.LastIndexOfAny(['/', '#']) + 1;
-        return (iri[..cut], iri[cut..]);
-    }
+    private static (string Namespace, string Uid) Split(string iri) => EntityIris.Split(iri);
 }

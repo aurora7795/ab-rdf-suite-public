@@ -20,7 +20,7 @@ internal sealed record PaletteEntry(string Name)
     public string Caption => Name == "*" ? "Any type" : Name;
 
     /// <summary>Gets the colour of the type's swatch.</summary>
-    public IBrush Colour => Name == "*" ? Brushes.Gray : new SolidColorBrush(Color.Parse(TypeImageStore.ColourFor(Name)));
+    public IBrush Colour => Name == "*" ? Brushes.Gray : new SolidColorBrush(CanvasConverters.TypeColour(Name));
 }
 
 /// <summary>
@@ -179,7 +179,14 @@ public sealed partial class PatternView : UserControl
 
         var data = new DataTransfer();
         data.Add(DataTransferItem.Create(CanvasView.TypeFormat, entry.Name));
-        await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+        try
+        {
+            await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or PlatformNotSupportedException or IOException)
+        {
+            // The platform refused to start the drag. The gesture is simply abandoned; nothing was changed.
+        }
     }
 
     private static double WidthOf(SearchEntityRow row) => Math.Max(120, (row.Lines.Max(l => l.Length) * 7) + 24);
@@ -272,7 +279,7 @@ public sealed partial class PatternView : UserControl
     private void DrawBox(SearchEntityRow entity)
     {
         var selected = entity == model!.SelectedEntity;
-        var colour = entity.EntityType is "*" or "" ? Colors.Gray : Color.Parse(TypeImageStore.ColourFor(entity.EntityType.Trim()));
+        var colour = entity.EntityType is "*" or "" ? Colors.Gray : CanvasConverters.TypeColour(entity.EntityType.Trim());
         var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         for (var i = 0; i < entity.Lines.Count; i++)
         {
@@ -293,7 +300,7 @@ public sealed partial class PatternView : UserControl
             CornerRadius = new CornerRadius(6),
             BorderThickness = new Thickness(selected ? 3 : 1),
             BorderBrush = selected ? Brushes.DodgerBlue : new SolidColorBrush(colour),
-            Background = new SolidColorBrush(Color.FromArgb(70, colour.R, colour.G, colour.B)),
+            Background = CanvasConverters.Fill(colour),
             Padding = new Thickness(8, 4),
             Child = lines,
             Tag = entity,

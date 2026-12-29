@@ -15,7 +15,7 @@ services:
     container_name: abrdf-fuseki
     restart: unless-stopped
     ports:
-      - "${FUSEKI_PORT:-3030}:3030"
+      - "${BIND_ADDRESS:-127.0.0.1}:${FUSEKI_PORT:-3030}:3030"
     environment:
       JAVA_OPTIONS: "-Xmx1g"
     volumes:
@@ -27,7 +27,7 @@ services:
     container_name: abrdf-oxigraph
     restart: unless-stopped
     ports:
-      - "${OXIGRAPH_PORT:-7879}:7878"
+      - "${BIND_ADDRESS:-127.0.0.1}:${OXIGRAPH_PORT:-7879}:7878"
     command: ["serve", "--location", "/data", "--bind", "0.0.0.0:7878"]
     volumes:
       - oxigraph-data:/data

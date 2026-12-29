@@ -39,6 +39,23 @@ public sealed class TypeImageStore
         return target;
     }
 
+    /// <summary>Writes a picture for an entity type from its bytes, replacing the old one.</summary>
+    /// <param name="typeIri">The full IRI of the entity type.</param>
+    /// <param name="extension">The file extension including the dot, for example <c>.png</c>.</param>
+    /// <param name="bytes">The picture.</param>
+    /// <returns>The path of the stored copy.</returns>
+    public string SetBytes(string typeIri, string extension, byte[] bytes)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(typeIri);
+        ArgumentException.ThrowIfNullOrWhiteSpace(extension);
+        ArgumentNullException.ThrowIfNull(bytes);
+        Directory.CreateDirectory(folder);
+        Remove(typeIri);
+        var target = PathFor(typeIri, extension.ToLowerInvariant());
+        File.WriteAllBytes(target, bytes);
+        return target;
+    }
+
     /// <summary>Finds the picture of an entity type.</summary>
     /// <param name="typeIri">The full IRI of the entity type.</param>
     /// <returns>The path of the stored picture, or <see langword="null"/> when there is none.</returns>
@@ -61,15 +78,6 @@ public sealed class TypeImageStore
         {
             File.Delete(existing);
         }
-    }
-
-    /// <summary>Gives a colour for a type that has no picture, the same each time, as <c>#RRGGBB</c>.</summary>
-    /// <param name="typeName">The entity type name.</param>
-    /// <returns>A mid-tone colour.</returns>
-    public static string ColourFor(string typeName)
-    {
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(typeName ?? string.Empty));
-        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"#{90 + (hash[0] % 110):X2}{90 + (hash[1] % 110):X2}{90 + (hash[2] % 110):X2}");
     }
 
     private static string Stem(string typeIri) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(typeIri)))[..16];

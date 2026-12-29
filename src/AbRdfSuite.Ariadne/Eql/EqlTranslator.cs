@@ -2,9 +2,9 @@ using AbRdfSuite.Ariadne.Xml;
 
 namespace AbRdfSuite.Ariadne.Eql;
 
-/// <summary>Translates EQL to Ariadne XML with <see cref="EqlParser"/>.</summary>
-public sealed class EqlTranslator : IEqlTranslator
+/// <summary>Parses EQL with <see cref="EqlParser"/> and gives <see cref="AriadneSession"/> the syntax tree to run.</summary>
+public sealed class EqlTranslator : IEqlCompiler
 {
     /// <inheritdoc/>
-    public string ToXml(string statement) => EqlParser.Parse(statement);
+    public EqlStatement Compile(string statement) => EqlParser.ParseStatement(statement);
 }

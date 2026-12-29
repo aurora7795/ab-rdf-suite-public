@@ -22,7 +22,7 @@ A separate EQL package is not created while EQL lives in the Ariadne assembly. I
 
 **Target frameworks.** Apps and tests target `net11.0`. The packed library, Ariadne, multi-targets `net10.0;net11.0`, so it can be used from .NET 10 LTS apps. `Directory.Build.props` sets `TargetFramework` to `net11.0` for every project, and the library clears it and sets `TargetFrameworks`. Apps are not multi-targeted.
 
-**Package metadata** lives in `Directory.Build.props` for what is shared (authors, licence expression `MIT`, repository and project URL, copyright, Source Link, deterministic and continuous-integration builds, symbol packages in `snupkg` format) and in the project file for what is specific (package ID, tags, readme, description). The package readme is `src/AbRdfSuite.Ariadne/README.md`. Package validation is enabled so that the `net10.0` and `net11.0` assets stay consistent; a baseline for API compatibility checks is added after the first published version.
+**Package metadata** lives in `Directory.Build.props` for what is shared (authors, licence expression `MIT` (the repository `LICENSE`, chosen in #56), repository and project URL, copyright, Source Link, deterministic and continuous-integration builds, symbol packages in `snupkg` format) and in the project file for what is specific (package ID, tags, readme, description). The package readme is `src/AbRdfSuite.Ariadne/README.md`. Package validation is enabled so that the `net10.0` and `net11.0` assets stay consistent; a baseline for API compatibility checks is added after the first published version.
 
 **No package icon yet.** There is no logo; add one with the public launch (#143).
 

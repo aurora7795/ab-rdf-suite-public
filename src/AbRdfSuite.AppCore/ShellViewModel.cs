@@ -25,28 +25,77 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
     private string status = "Choose a connection or create one.";
     private bool isBusy;
     private ConnectionSession? session;
-    private EqlConsoleViewModel? eql;
-    private SchemaEditorViewModel? types;
-    private EntityCanvasViewModel? canvas;
+    private readonly LayoutStore? layoutStore;
+    private DocumentTab? activeDocument;
+    private EntityCanvasViewModel? activeCanvas;
+    private string ns = string.Empty;
     private string? pendingView;
-    private SearchBuilderViewModel? search;
-    private ReportViewModel? reports;
+    private readonly SettingsStore? settingsStore;
+    private AppSettings settings;
 
     /// <summary>Initializes a new instance of the <see cref="ShellViewModel"/> class.</summary>
     /// <param name="credentials">Where passwords are kept.</param>
     /// <param name="factory">Opens and tests connections.</param>
     /// <param name="store">Where profiles are kept; <see langword="null"/> keeps them in memory only.</param>
-    public ShellViewModel(ICredentialStore credentials, ConnectionFactory factory, WorkspaceStore? store = null)
+    /// <param name="settingsStore">Where settings are kept; <see langword="null"/> keeps them in memory only.</param>
+    /// <param name="layoutStore">Where the open tabs of each connection are kept; <see langword="null"/> keeps none.</param>
+    public ShellViewModel(ICredentialStore credentials, ConnectionFactory factory, WorkspaceStore? store = null, SettingsStore? settingsStore = null, LayoutStore? layoutStore = null)
     {
         ArgumentNullException.ThrowIfNull(credentials);
         ArgumentNullException.ThrowIfNull(factory);
         this.credentials = credentials;
         this.factory = factory;
         this.store = store;
+        this.settingsStore = settingsStore;
+        this.layoutStore = layoutStore;
+        Documents.CollectionChanged += (_, _) =>
+        {
+            foreach (var tab in Documents)
+            {
+                tab.CanClose = Documents.Count(d => d.Kind == tab.Kind) > 1;
+            }
+
+            OnPropertyChanged(nameof(Canvas));
+            OnPropertyChanged(nameof(Search));
+            OnPropertyChanged(nameof(Reports));
+            OnPropertyChanged(nameof(Eql));
+            OnPropertyChanged(nameof(Types));
+        };
+        settings = settingsStore?.Load() ?? AppSettings.Default;
+        Recents.Limit = Math.Max(1, settings.HistorySize);
+        Log.Watch("Shell", this, () => Status);
         var saved = store?.Load() ?? Workspace.Default;
         profiles = new ProfileList(saved.Profiles);
         history = saved.History;
         Select(profiles.Items[0]);
+    }
+
+    /// <summary>Gets what the client has done and what went wrong, for the log and errors panes.</summary>
+    public ActivityLog Log { get; } = new();
+
+    /// <summary>Gets the settings in force.</summary>
+    public AppSettings Settings
+    {
+        get => settings;
+        private set => SetProperty(ref settings, value);
+    }
+
+    /// <summary>Applies new settings and keeps them for the next run.</summary>
+    /// <param name="next">The settings; out-of-range values are brought back into range.</param>
+    public void ApplySettings(AppSettings next)
+    {
+        ArgumentNullException.ThrowIfNull(next);
+        Settings = next.Normalized();
+        Recents.Limit = Math.Max(1, Settings.HistorySize);
+        try
+        {
+            settingsStore?.Save(Settings);
+            Log.Add(LogLevel.Info, "Settings", "Settings saved.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Add(LogLevel.Error, "Settings", "The settings could not be saved: " + ex.Message);
+        }
     }
 
     /// <summary>Gets the saved connections.</summary>
@@ -137,50 +186,109 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             if (SetProperty(ref session, value))
             {
                 OnPropertyChanged(nameof(IsConnected));
+                OnPropertyChanged(nameof(ConnectionName));
+                OnPropertyChanged(nameof(ConnectionDetail));
             }
         }
     }
 
-    /// <summary>Gets the Canvas tab's state while connected with a namespace, otherwise <see langword="null"/>.</summary>
-    public EntityCanvasViewModel? Canvas
+    /// <summary>Reads an RDF file into the open connection's store and shows the outcome in <see cref="Status"/>.</summary>
+    /// <param name="path">The file (<c>.ttl</c>, <c>.nq</c> or <c>.jsonld</c>).</param>
+    /// <param name="graph">The graph IRI that receives every triple, or blank.</param>
+    /// <returns>A task that completes when the import has finished.</returns>
+    public async Task ImportFileAsync(string path, string? graph)
     {
-        get => canvas;
-        private set => SetProperty(ref canvas, value);
+        if (Session is not { } open)
+        {
+            Status = "Connect first.";
+            return;
+        }
+
+        Status = "Importing…";
+        var outcome = await RdfFileTransfer.ImportAsync(open.Connector, path, graph).ConfigureAwait(true);
+        Status = outcome.Succeeded ? outcome.Message : "Error: " + outcome.Message;
     }
 
-    /// <summary>Gets the Search tab's state while connected with a namespace, otherwise <see langword="null"/>.</summary>
-    public SearchBuilderViewModel? Search
+    /// <summary>Gets the name of the open connection, or an empty string.</summary>
+    public string ConnectionName => Session?.Profile.Name ?? string.Empty;
+
+    /// <summary>Gets a short form of the open connection's endpoint (host and path, or the file name), or an empty string.</summary>
+    public string ConnectionDetail => Session is null ? string.Empty : DisplayEndpoint(Session.Profile.QueryEndpoint.IsFile ? Session.Profile.QueryEndpoint.LocalPath : Session.Profile.QueryEndpoint.ToString());
+
+    /// <summary>Shortens an endpoint or file path for display: <c>host:port/path</c> for a URL, the file name for a path.</summary>
+    /// <param name="endpoint">The endpoint or path.</param>
+    /// <returns>The short form.</returns>
+    public static string DisplayEndpoint(string? endpoint)
     {
-        get => search;
-        private set => SetProperty(ref search, value);
+        var text = (endpoint ?? string.Empty).Trim();
+        if (Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
+        {
+            return uri.Authority + uri.AbsolutePath.TrimEnd('/');
+        }
+
+        return text.Length == 0 ? text : Path.GetFileName(text.TrimEnd('/', '\\')) is { Length: > 0 } name ? name : text;
     }
 
-    /// <summary>Gets the Reports tab's state while connected with a namespace, otherwise <see langword="null"/>.</summary>
-    public ReportViewModel? Reports
+    /// <summary>Brings the first tab of a kind to the front, or opens one when there is none.</summary>
+    /// <param name="kind">What kind of tab to show.</param>
+    /// <returns>The tab, or <see langword="null"/> when no connection is open.</returns>
+    public DocumentTab? ShowDocument(DocumentKind kind)
     {
-        get => reports;
-        private set => SetProperty(ref reports, value);
+        if (Session is null)
+        {
+            return null;
+        }
+
+        if (Documents.FirstOrDefault(d => d.Kind == kind) is { } existing)
+        {
+            ActiveDocument = existing;
+            return existing;
+        }
+
+        return OpenDocument(kind);
     }
+
+    /// <summary>Gets the open tabs, in order.</summary>
+    public ObservableCollection<DocumentTab> Documents { get; } = [];
+
+    /// <summary>Gets or sets the tab in front.</summary>
+    public DocumentTab? ActiveDocument
+    {
+        get => activeDocument;
+        set
+        {
+            if (SetProperty(ref activeDocument, value))
+            {
+                if (value?.Content is EntityCanvasViewModel shown)
+                {
+                    activeCanvas = shown;
+                }
+
+                SaveLayout();
+            }
+        }
+    }
+
+    /// <summary>Gets the first Canvas tab's state while connected with a namespace, otherwise <see langword="null"/>.</summary>
+    public EntityCanvasViewModel? Canvas => First<EntityCanvasViewModel>(DocumentKind.Canvas);
+
+    /// <summary>Gets the first Search tab's state while connected with a namespace, otherwise <see langword="null"/>.</summary>
+    public SearchBuilderViewModel? Search => First<SearchBuilderViewModel>(DocumentKind.Search);
+
+    /// <summary>Gets the first Reports tab's state while connected with a namespace, otherwise <see langword="null"/>.</summary>
+    public ReportViewModel? Reports => First<ReportViewModel>(DocumentKind.Reports);
+
+    /// <summary>Gets the first Types tab's state while connected, otherwise <see langword="null"/>.</summary>
+    public SchemaEditorViewModel? Types => First<SchemaEditorViewModel>(DocumentKind.Types);
+
+    /// <summary>Gets the first EQL tab's state while connected, otherwise <see langword="null"/>.</summary>
+    public EqlConsoleViewModel? Eql => First<EqlConsoleViewModel>(DocumentKind.Eql);
 
     /// <summary>Gets or sets where entity type pictures are kept. Replaced in tests.</summary>
     public TypeImageStore ImageStore { get; set; } = TypeImageStore.Default();
 
     /// <summary>Gets or sets the list of recently used view files. Replaced in tests.</summary>
     public RecentFiles Recents { get; set; } = RecentFiles.Default();
-
-    /// <summary>Gets the Types tab's state while connected, otherwise <see langword="null"/>.</summary>
-    public SchemaEditorViewModel? Types
-    {
-        get => types;
-        private set => SetProperty(ref types, value);
-    }
-
-    /// <summary>Gets the EQL tab's state while connected, otherwise <see langword="null"/>.</summary>
-    public EqlConsoleViewModel? Eql
-    {
-        get => eql;
-        private set => SetProperty(ref eql, value);
-    }
 
     /// <summary>Gets a value indicating whether a connection is open.</summary>
     public bool IsConnected => Session is not null;
@@ -366,10 +474,29 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
 
             Session?.Dispose();
             Session = factory.Open(profile, savedPassword);
-            var ns = profile.AriadneNamespace ?? string.Empty;
-            Eql = new EqlConsoleViewModel(new EqlConsole(Session.Connector, ns));
-            Types = string.IsNullOrWhiteSpace(ns) ? null : new SchemaEditorViewModel(new SchemaEditor(Session.Connector, ns));
-            Canvas = string.IsNullOrWhiteSpace(ns) ? null : new EntityCanvasViewModel(Session.Connector, ns, ImageStore, Recents);
+            ns = string.IsNullOrWhiteSpace(profile.AriadneNamespace) ? Settings.DefaultNamespace : profile.AriadneNamespace;
+            Documents.Clear();
+            activeCanvas = null;
+            var layout = layoutStore?.Load(profile.Name);
+            if (layout is { Documents.Count: > 0 })
+            {
+                foreach (var saved in layout.Documents)
+                {
+                    await RestoreAsync(saved).ConfigureAwait(true);
+                }
+
+                ActiveDocument = Documents.Count == 0 ? null : Documents[Math.Clamp(layout.Active, 0, Documents.Count - 1)];
+            }
+            else
+            {
+                foreach (var kind in new[] { DocumentKind.Overview, DocumentKind.Canvas, DocumentKind.Search, DocumentKind.Reports, DocumentKind.Eql, DocumentKind.Types })
+                {
+                    Documents.Add(Create(kind, canvasFor: null));
+                }
+
+                ActiveDocument = Documents[0];
+            }
+
             if (Canvas is not null && pendingView is not null && profile.IsFile && string.Equals(Path.GetDirectoryName(pendingView), Path.GetDirectoryName(profile.FilePath), StringComparison.Ordinal))
             {
                 var view = pendingView;
@@ -377,8 +504,6 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
                 await Canvas.OpenViewAsync(view).ConfigureAwait(true);
             }
 
-            Search = Canvas is null ? null : new SearchBuilderViewModel(Session.Connector, ns, Canvas.AddNetworksAsync);
-            Reports = Canvas is null ? null : new ReportViewModel(Session.Connector, Canvas);
             Status = "Connected to " + profile.Name + ".";
         }
         finally
@@ -391,11 +516,12 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
     public void Disconnect()
     {
         var closing = Session;
-        Eql = null;
-        Types = null;
-        Canvas = null;
-        Search = null;
-        Reports = null;
+        SaveLayout();
+        Documents.Clear();
+        Floating.Clear();
+        activeDocument = null;
+        OnPropertyChanged(nameof(ActiveDocument));
+        activeCanvas = null;
         Session = null;
         closing?.Dispose();
         Status = "Disconnected.";
@@ -466,5 +592,266 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         return trimmed.Length == 0 || Uri.TryCreate(trimmed, UriKind.Absolute, out uri);
     }
 
-    private void Persist() => store?.Save(new Workspace([.. profiles.Items], [.. history]));
+    /// <summary>Opens a new tab of a kind, in front.</summary>
+    /// <param name="kind">What kind of tab to open.</param>
+    /// <returns>The tab, or <see langword="null"/> when no connection is open.</returns>
+    public DocumentTab? OpenDocument(DocumentKind kind)
+    {
+        if (Session is null)
+        {
+            return null;
+        }
+
+        var tab = Create(kind, canvasFor: null);
+        Documents.Add(tab);
+        ActiveDocument = tab;
+        return tab;
+    }
+
+    /// <summary>Closes a tab, unless it is the last one of its kind.</summary>
+    /// <param name="tab">The tab to close.</param>
+    public void CloseDocument(DocumentTab tab)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        if (tab.CanClose)
+        {
+            RemoveDocument(tab);
+        }
+    }
+
+    private void RemoveDocument(DocumentTab tab)
+    {
+        var index = Documents.IndexOf(tab);
+        if (index < 0)
+        {
+            return;
+        }
+
+        Documents.RemoveAt(index);
+        if (tab.Content is EntityCanvasViewModel closed && ReferenceEquals(activeCanvas, closed))
+        {
+            activeCanvas = null;
+        }
+
+        if (ReferenceEquals(ActiveDocument, tab))
+        {
+            ActiveDocument = Documents.Count == 0 ? null : Documents[Math.Min(index, Documents.Count - 1)];
+        }
+        else
+        {
+            SaveLayout();
+        }
+    }
+
+    /// <summary>Gets the tabs that have been taken out into windows of their own.</summary>
+    public ObservableCollection<DocumentTab> Floating { get; } = [];
+
+    /// <summary>Takes a tab out of the strip so that it can live in its own window; its content stays alive.</summary>
+    /// <param name="tab">The tab to take out.</param>
+    /// <returns><see langword="true"/> when the tab was in the strip.</returns>
+    public bool Detach(DocumentTab tab)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        if (!Documents.Contains(tab))
+        {
+            return false;
+        }
+
+        RemoveDocument(tab);
+        Floating.Add(tab);
+        return true;
+    }
+
+    /// <summary>Puts a tab from its own window back at the end of the strip, in front.</summary>
+    /// <param name="tab">The tab to put back.</param>
+    public void Redock(DocumentTab tab)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        if (Floating.Remove(tab) && Session is not null)
+        {
+            Documents.Add(tab);
+            ActiveDocument = tab;
+        }
+    }
+
+    /// <summary>Moves a tab one place earlier or later.</summary>
+    /// <param name="tab">The tab to move.</param>
+    /// <param name="offset">-1 to move it left, 1 to move it right.</param>
+    public void MoveDocument(DocumentTab tab, int offset)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        var from = Documents.IndexOf(tab);
+        var to = from + offset;
+        if (from < 0 || to < 0 || to >= Documents.Count)
+        {
+            return;
+        }
+
+        Documents.Move(from, to);
+        SaveLayout();
+    }
+
+    /// <summary>Puts a tab at the place another tab holds, as when it is dragged there.</summary>
+    /// <param name="tab">The tab to move.</param>
+    /// <param name="target">The tab whose place it takes.</param>
+    public void MoveDocumentTo(DocumentTab tab, DocumentTab target)
+    {
+        ArgumentNullException.ThrowIfNull(tab);
+        ArgumentNullException.ThrowIfNull(target);
+        var from = Documents.IndexOf(tab);
+        var to = Documents.IndexOf(target);
+        if (from < 0 || to < 0 || from == to)
+        {
+            return;
+        }
+
+        Documents.Move(from, to);
+        SaveLayout();
+    }
+
+    private T? First<T>(DocumentKind kind)
+        where T : class => Documents.FirstOrDefault(d => d.Kind == kind)?.Content as T;
+
+    private EntityCanvasViewModel? TargetCanvas() =>
+        activeCanvas ?? Documents.Select(d => d.Content).OfType<EntityCanvasViewModel>().FirstOrDefault();
+
+    private string TitleFor(DocumentKind kind)
+    {
+        var name = kind == DocumentKind.Eql ? "EQL" : kind.ToString();
+        var taken = Documents.Select(d => d.Title).ToHashSet(StringComparer.Ordinal);
+        if (!taken.Contains(name))
+        {
+            return name;
+        }
+
+        for (var i = 2; ; i++)
+        {
+            var candidate = name + " " + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (!taken.Contains(candidate))
+            {
+                return candidate;
+            }
+        }
+    }
+
+    private DocumentTab Create(DocumentKind kind, EntityCanvasViewModel? canvasFor)
+    {
+        var connector = Session!.Connector;
+        var hasNamespace = !string.IsNullOrWhiteSpace(ns);
+        var title = TitleFor(kind);
+        object? content = kind switch
+        {
+            DocumentKind.Overview => this,
+            DocumentKind.Canvas when hasNamespace => new EntityCanvasViewModel(connector, ns, ImageStore, Recents),
+            DocumentKind.Search when hasNamespace => new SearchBuilderViewModel(connector, ns, networks => (TargetCanvas() ?? throw new InvalidOperationException("Open a canvas to add to.")).AddNetworksAsync(networks)),
+            DocumentKind.Reports when hasNamespace && (canvasFor ?? TargetCanvas()) is { } target => new ReportViewModel(connector, target),
+            DocumentKind.Eql => NewEqlConsole(connector),
+            DocumentKind.Types when hasNamespace => new SchemaEditorViewModel(new SchemaEditor(connector, ns)),
+            DocumentKind.Changes when hasNamespace => new ChangeReviewViewModel(connector, Settings.EffectiveChangesFolder(), ns),
+            _ => null,
+        };
+        if (content is not null && !ReferenceEquals(content, this))
+        {
+            WatchContent(title, content);
+        }
+
+        if (content is EntityCanvasViewModel canvas)
+        {
+            activeCanvas ??= canvas;
+        }
+
+        return new DocumentTab(kind, title, content);
+    }
+
+    private EqlConsoleViewModel NewEqlConsole(Ariadne.Connectors.IStoreConnector connector)
+    {
+        var console = new EqlConsoleViewModel(new EqlConsole(connector, ns));
+        console.Assistant = new QueryAssistant(connector, ns, console, () => AssistantFactory.Create(Settings));
+        Log.Watch("Assistant", console.Assistant, () => console.Assistant.Status);
+        return console;
+    }
+
+    private void WatchContent(string source, object content)
+    {
+        switch (content)
+        {
+            case EntityCanvasViewModel c:
+                Log.Watch(source, c, () => c.Status);
+                break;
+            case SearchBuilderViewModel s:
+                Log.Watch(source, s, () => s.Status);
+                break;
+            case ReportViewModel r:
+                Log.Watch(source, r, () => r.Status);
+                break;
+            case SchemaEditorViewModel t:
+                Log.Watch(source, t, () => t.Status);
+                break;
+            case EqlConsoleViewModel e:
+                Log.Watch(source, e, () => e.Status);
+                break;
+            case ChangeReviewViewModel c:
+                Log.Watch(source, c, () => c.Status);
+                break;
+        }
+    }
+
+    private async Task RestoreAsync(SavedDocument saved)
+    {
+        EntityCanvasViewModel? canvasFor = null;
+        if (saved.Kind == DocumentKind.Reports)
+        {
+            canvasFor = Documents.Select(d => d.Content).OfType<EntityCanvasViewModel>().ElementAtOrDefault(saved.CanvasIndex);
+        }
+
+        var tab = Create(saved.Kind, canvasFor);
+        if (!string.IsNullOrWhiteSpace(saved.Title) && Documents.All(d => d.Title != saved.Title))
+        {
+            tab.Title = saved.Title;
+        }
+
+        Documents.Add(tab);
+        switch (tab.Content)
+        {
+            case EntityCanvasViewModel canvas when saved.ViewPath is { } path && File.Exists(path):
+                await canvas.OpenViewAsync(path).ConfigureAwait(true);
+                break;
+            case SearchBuilderViewModel search when saved.Pattern is { } pattern:
+                search.LoadPattern(pattern);
+                break;
+        }
+    }
+
+    /// <summary>Keeps the open tabs of the connection for the next run.</summary>
+    public void SaveLayout()
+    {
+        if (layoutStore is null || Session is null || Documents.Count == 0)
+        {
+            return;
+        }
+
+        var canvases = Documents.Select(d => d.Content).OfType<EntityCanvasViewModel>().ToList();
+        var saved = Documents.Select(d => new SavedDocument(
+            d.Kind,
+            d.Title,
+            (d.Content as EntityCanvasViewModel)?.CurrentViewPath,
+            (d.Content as SearchBuilderViewModel)?.ToPattern(),
+            d.Content is ReportViewModel r ? Math.Max(0, canvases.FindIndex(c => ReferenceEquals(c, r.Canvas))) : 0)).ToList();
+        KeepOnDisk("The layout", () => layoutStore.Save(Session.Profile.Name, new SavedLayout(saved, Math.Max(0, activeDocument is null ? 0 : Documents.IndexOf(activeDocument)))));
+    }
+
+    private void Persist() => KeepOnDisk("The connections", () => store?.Save(new Workspace([.. profiles.Items], [.. history])));
+
+    /// <summary>Runs a save of session state. A failed write is logged and never fails the action that caused it.</summary>
+    private void KeepOnDisk(string what, Action save)
+    {
+        try
+        {
+            save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Add(LogLevel.Error, "Storage", what + " could not be saved: " + ex.Message);
+        }
+    }
 }

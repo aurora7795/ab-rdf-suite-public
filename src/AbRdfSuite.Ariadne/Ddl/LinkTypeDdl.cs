@@ -82,6 +82,20 @@ public sealed class LinkTypeDdl
             cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Counts the links of a type, which <see cref="DeleteAsync"/> removes with it.</summary>
+    /// <param name="linkNamespace">The namespace, used when <paramref name="linkName"/> is not an IRI.</param>
+    /// <param name="linkName">The local name or full IRI of the link type.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The number of distinct links of the type.</returns>
+    public async Task<int> CountLinksAsync(string linkNamespace, string linkName, CancellationToken cancellationToken = default)
+    {
+        var iri = SparqlTerms.Iri(DdlContext.Resolve(linkNamespace, linkName));
+        var links = await _context.Connector.QueryAsync(
+            $"SELECT DISTINCT ?s ?o WHERE {{ {DdlContext.Anywhere($"?s {iri} ?o .")} }}",
+            cancellationToken).ConfigureAwait(false);
+        return links.Rows.Count;
+    }
+
     /// <summary>Tests whether a link type is stored as symmetric (see the type remarks).</summary>
     /// <param name="linkNamespace">The namespace, used when <paramref name="linkName"/> is not an IRI.</param>
     /// <param name="linkName">The local name or full IRI of the link type.</param>

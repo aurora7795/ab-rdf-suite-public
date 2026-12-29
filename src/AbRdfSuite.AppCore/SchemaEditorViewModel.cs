@@ -134,14 +134,84 @@ public sealed class SchemaEditorViewModel : ObservableObject
     public string LinkDomains
     {
         get => linkDomains;
-        set => SetProperty(ref linkDomains, value);
+        set
+        {
+            if (SetProperty(ref linkDomains, value))
+            {
+                Rebuild(DomainChoices, value);
+                OnPropertyChanged(nameof(DomainSummary));
+            }
+        }
     }
 
     /// <summary>Gets or sets the link ranges as a comma-separated list of entity type names.</summary>
     public string LinkRanges
     {
         get => linkRanges;
-        set => SetProperty(ref linkRanges, value);
+        set
+        {
+            if (SetProperty(ref linkRanges, value))
+            {
+                Rebuild(RangeChoices, value);
+                OnPropertyChanged(nameof(RangeSummary));
+            }
+        }
+    }
+
+    /// <summary>Gets the entity types a link of the selected type may start at, to tick; a stored name with no type is listed too and marked missing.</summary>
+    public ObservableCollection<TypeChoice> DomainChoices { get; } = [];
+
+    /// <summary>Gets the entity types a link of the selected type may end at, to tick.</summary>
+    public ObservableCollection<TypeChoice> RangeChoices { get; } = [];
+
+    /// <summary>Gets a short text for the ticked "from" types.</summary>
+    public string DomainSummary => Summarise(LinkDomains);
+
+    /// <summary>Gets a short text for the ticked "to" types.</summary>
+    public string RangeSummary => Summarise(LinkRanges);
+
+    private static string Summarise(string names)
+    {
+        var list = Split(names);
+        return list.Count == 0 ? "Any type" : string.Join(", ", list);
+    }
+
+    private void Rebuild(ObservableCollection<TypeChoice> choices, string names)
+    {
+        var chosen = Split(names).Distinct(StringComparer.Ordinal).ToList();
+        foreach (var old in choices)
+        {
+            old.PropertyChanged -= OnChoiceChanged;
+        }
+
+        choices.Clear();
+        foreach (var name in EntityTypes.Select(t => t.Name).Concat(chosen.Except(EntityTypes.Select(t => t.Name), StringComparer.Ordinal)))
+        {
+            var choice = new TypeChoice(name, chosen.Contains(name, StringComparer.Ordinal), isMissing: !EntityTypes.Any(t => t.Name == name));
+            choice.PropertyChanged += OnChoiceChanged;
+            choices.Add(choice);
+        }
+    }
+
+    private void OnChoiceChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(TypeChoice.IsSelected))
+        {
+            return;
+        }
+
+        if (sender is TypeChoice changed && DomainChoices.Contains(changed))
+        {
+            linkDomains = string.Join(", ", DomainChoices.Where(c => c.IsSelected).Select(c => c.Name));
+            OnPropertyChanged(nameof(LinkDomains));
+            OnPropertyChanged(nameof(DomainSummary));
+        }
+        else
+        {
+            linkRanges = string.Join(", ", RangeChoices.Where(c => c.IsSelected).Select(c => c.Name));
+            OnPropertyChanged(nameof(LinkRanges));
+            OnPropertyChanged(nameof(RangeSummary));
+        }
     }
 
     /// <summary>Gets the one-line status.</summary>
@@ -167,6 +237,8 @@ public sealed class SchemaEditorViewModel : ObservableObject
         var linkKey = SelectedLinkType?.Name;
         Replace(EntityTypes, snapshot.EntityTypes);
         Replace(LinkTypes, snapshot.LinkTypes);
+        Rebuild(DomainChoices, LinkDomains);
+        Rebuild(RangeChoices, LinkRanges);
         SelectedEntityType = EntityTypes.FirstOrDefault(t => t.Name == entityKey);
         SelectedLinkType = LinkTypes.FirstOrDefault(t => t.Name == linkKey);
         return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{EntityTypes.Count} entity type(s), {LinkTypes.Count} link type(s).");
@@ -215,6 +287,55 @@ public sealed class SchemaEditorViewModel : ObservableObject
             Status = "Saved " + name + ".";
         }
     }
+
+    /// <summary>Words the question to ask before the selected entity type is deleted, saying what goes with it.</summary>
+    /// <returns>The question, or <see langword="null"/> (with the reason in <see cref="Status"/>) when there is nothing to delete.</returns>
+    public async Task<string?> DescribeEntityTypeDeletionAsync()
+    {
+        if (SelectedEntityType is not { } selected)
+        {
+            Status = "Select an entity type first.";
+            return null;
+        }
+
+        string? question = null;
+        var before = Status;
+        await RunAsync(before, async () =>
+        {
+            var (entities, links) = await editor.CountEntityTypeUsageAsync(selected).ConfigureAwait(true);
+            question = entities == 0
+                ? $"Delete the type {selected.Name}? It has no entities."
+                : $"Delete the type {selected.Name}? This also deletes {Count(entities, "entity", "entities")} and {Count(links, "link", "links")}. It cannot be undone.";
+            return before;
+        }).ConfigureAwait(true);
+        return question;
+    }
+
+    /// <summary>Words the question to ask before the selected link type is deleted, saying how many links go with it.</summary>
+    /// <returns>The question, or <see langword="null"/> (with the reason in <see cref="Status"/>) when there is nothing to delete.</returns>
+    public async Task<string?> DescribeLinkTypeDeletionAsync()
+    {
+        if (SelectedLinkType is not { } selected)
+        {
+            Status = "Select a link type first.";
+            return null;
+        }
+
+        string? question = null;
+        var before = Status;
+        await RunAsync(before, async () =>
+        {
+            var links = await editor.CountLinkTypeUsageAsync(selected).ConfigureAwait(true);
+            question = links == 0
+                ? $"Delete the link type {selected.Name}? It has no links."
+                : $"Delete the link type {selected.Name}? This also deletes {Count(links, "link", "links")}. It cannot be undone.";
+            return before;
+        }).ConfigureAwait(true);
+        return question;
+    }
+
+    private static string Count(int number, string one, string many) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{number} {(number == 1 ? one : many)}");
 
     /// <summary>Deletes the selected entity type.</summary>
     /// <returns>A task that completes when the store has applied the change and the lists are reloaded.</returns>
@@ -327,6 +448,36 @@ public sealed class SchemaEditorViewModel : ObservableObject
         LinkRanges = string.Join(", ", type.Ranges);
     }
 
+    /// <summary>Writes the data of the selected entity type to a file (Turtle, N-Quads or JSON-LD by extension) and shows the outcome in <see cref="Status"/>.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="graph">The graph IRI to read, or blank for every graph.</param>
+    /// <returns>A task that completes when the file is written.</returns>
+    public async Task ExportSelectedTypeAsync(string path, string? graph)
+    {
+        if (SelectedEntityType is not { } selected)
+        {
+            Status = "Select an entity type first.";
+            return;
+        }
+
+        if (IsBusy)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        Status = "Working…";
+        try
+        {
+            var outcome = await RdfFileTransfer.ExportEntityTypeAsync(editor.Connector, path, selected.Namespace, selected.Name, graph).ConfigureAwait(true);
+            Status = outcome.Succeeded ? outcome.Message : "Error: " + outcome.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     /// <summary>Runs an action, shows its message on success or the error text on failure, and says whether it worked.</summary>
     private async Task<bool> RunAsync(string pending, Func<Task<string>> action)
     {
@@ -347,10 +498,49 @@ public sealed class SchemaEditorViewModel : ObservableObject
             Status = "Error: " + ex.Message;
             return false;
         }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
+            return false;
+        }
         finally
         {
             IsBusy = false;
             _ = pending;
         }
+    }
+}
+
+/// <summary>An entity type that can be ticked as a "from" or "to" type of a link type.</summary>
+public sealed class TypeChoice : ObservableObject
+{
+    private bool isSelected;
+
+    /// <summary>Initializes a new instance of the <see cref="TypeChoice"/> class.</summary>
+    /// <param name="name">The entity type name.</param>
+    /// <param name="isSelected">Whether it is ticked.</param>
+    /// <param name="isMissing">Whether the link type names it but no such entity type exists.</param>
+    public TypeChoice(string name, bool isSelected, bool isMissing)
+    {
+        Name = name;
+        this.isSelected = isSelected;
+        IsMissing = isMissing;
+    }
+
+    /// <summary>Gets the entity type name.</summary>
+    public string Name { get; }
+
+    /// <summary>Gets a value indicating whether the link type names a type that no longer exists.</summary>
+    public bool IsMissing { get; }
+
+    /// <summary>Gets the text shown beside the tick box.</summary>
+    public string Display => IsMissing ? Name + " (no longer exists)" : Name;
+
+    /// <summary>Gets or sets a value indicating whether the type is ticked.</summary>
+    public bool IsSelected
+    {
+        get => isSelected;
+        set => SetProperty(ref isSelected, value);
     }
 }
