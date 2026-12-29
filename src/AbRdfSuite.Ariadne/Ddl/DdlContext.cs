@@ -56,7 +56,8 @@ internal sealed class DdlContext
     {
         var query = $"SELECT DISTINCT {SparqlTerms.Variable(variable)} WHERE {{ {Anywhere(pattern)} }}";
         var result = await Connector.QueryAsync(query, cancellationToken).ConfigureAwait(false);
-        return [.. result.Rows.Select(row => row[variable]).OfType<string>()];
+        // A SELECT without ORDER BY has no fixed order and stores differ (and one store differs between runs), so sort for a stable result.
+        return [.. result.Rows.Select(row => row[variable]).OfType<string>().Order(StringComparer.Ordinal)];
     }
 
     public Task UpdateAsync(IEnumerable<string> operations, CancellationToken cancellationToken)
