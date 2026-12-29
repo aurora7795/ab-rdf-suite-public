@@ -82,7 +82,7 @@ jobs:
             # A dry run is not a tagged version, so show what the [Unreleased] notes would look like.
             scripts/release-notes.sh Unreleased > artifacts/release-notes.md
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package
           path: artifacts/

@@ -59,7 +59,7 @@ jobs:
         env:
           INSTALLER: ${{ (startsWith(matrix.rid, 'win-') || matrix.rid == 'linux-x64') && '1' || '' }}
         run: scripts/package-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" "${{ steps.version.outputs.version }}" dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: client-${{ matrix.app }}-${{ matrix.rid }}
           path: dist/*
@@ -92,7 +92,7 @@ jobs:
         run: |
           mkdir check && unzip -q dist/*.mcpb manifest.json icon.png -d check
           npx --yes @anthropic-ai/mcpb validate check/manifest.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: client-mcp-${{ matrix.rid }}
           path: dist/*.mcpb
@@ -147,7 +147,7 @@ jobs:
           test -d "$mnt"/*.app/Contents/MacOS
           test -L "$mnt/Applications"
           hdiutil detach "$mnt"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dmg-${{ matrix.app }}-${{ matrix.rid }}
           path: dist/*.dmg
@@ -186,7 +186,7 @@ jobs:
         if: ${{ !startsWith(matrix.os, 'ubuntu') }}
         shell: bash
         run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-${{ matrix.app }}-${{ matrix.rid }}
@@ -219,7 +219,7 @@ jobs:
         timeout-minutes: 8
         shell: bash
         run: scripts/smoke-client.sh "${{ matrix.app }}" "${{ matrix.rid }}" dist shots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-${{ matrix.app }}-${{ matrix.rid }}
