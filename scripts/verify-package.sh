@@ -11,7 +11,7 @@ fail() { echo "verify-package: $*" >&2; exit 1; }
 
 [ -f "$nupkg" ] || fail "missing $nupkg"
 [ -f "$snupkg" ] || fail "missing $snupkg"
-[ "$(find "$dir" -name '*.nupkg' | wc -l | tr -d ' ')" = 1 ] || fail "expected exactly one .nupkg in $dir"
+[ "$(find "$dir" -maxdepth 1 -name '*.nupkg' | wc -l | tr -d ' ')" = 1 ] || fail "expected exactly one .nupkg in $dir"
 
 listing="$(unzip -Z1 "$nupkg")"
 for entry in README.md lib/net10.0/AbRdfSuite.Ariadne.dll lib/net10.0/AbRdfSuite.Ariadne.xml \

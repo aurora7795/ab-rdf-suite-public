@@ -2,6 +2,7 @@ name: Release
 
 # Pull requests and manual runs are dry runs: they build, test, pack and verify the package and publish nothing.
 # Pushing a tag vMAJOR.MINOR.PATCH[-preview.N] publishes to nuget.org and creates a GitHub Release.
+# The same tag also publishes the MCP server tool AbRdfSuite.Mcp and lists it in the MCP Registry (#270).
 # See docs/releasing.md and ADR 0010.
 on:
   push:
@@ -14,6 +15,8 @@ on:
       - 'Directory.Build.props'
       - 'Directory.Packages.props'
       - 'src/AbRdfSuite.Ariadne/**'
+      - 'src/AbRdfSuite.Mcp/**'
+      - 'scripts/verify-mcp-package.sh'
   workflow_dispatch:
 
 permissions:
@@ -47,6 +50,9 @@ jobs:
         run: dotnet test AbRdfSuite.slnx --no-build -c Release
       - name: Pack
         run: dotnet pack src/AbRdfSuite.Ariadne/AbRdfSuite.Ariadne.csproj --no-build -c Release -o artifacts
+      - name: Pack the MCP server tool
+        # One self-contained package per platform plus a pointer package; this publishes each platform, so no --no-build.
+        run: dotnet pack src/AbRdfSuite.Mcp/AbRdfSuite.Mcp.csproj -c Release -o artifacts/mcp
       - name: Read the version MinVer chose
         id: version
         run: |
@@ -59,6 +65,15 @@ jobs:
           [ "v${{ steps.version.outputs.version }}" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME gives version ${{ steps.version.outputs.version }}." >&2; exit 1; }
       - name: Verify the package
         run: scripts/verify-package.sh artifacts "${{ steps.version.outputs.version }}"
+      - name: Verify the MCP server tool
+        run: scripts/verify-mcp-package.sh artifacts/mcp "${{ steps.version.outputs.version }}"
+      - name: Install the tool from the packages and start it where no .NET runtime is on the path
+        run: |
+          dotnet tool install AbRdfSuite.Mcp --version "${{ steps.version.outputs.version }}" --add-source artifacts/mcp --tool-path "$RUNNER_TEMP/tool"
+          reply="$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            | env -i PATH=/usr/bin:/bin "$RUNNER_TEMP/tool/abrdf-mcp" --file samples/demo.nq)"
+          echo "$reply"
+          grep -q '"protocolVersion"' <<<"$reply"
       - name: Release notes from CHANGELOG.md
         run: |
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
@@ -99,6 +114,15 @@ jobs:
           user: ${{ vars.NUGET_USER }}
       - name: Push the package and symbols
         run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - name: Push the MCP server tool (the platform packages first, the pointer package last)
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          for rid in win-x64 linux-x64 osx-arm64 osx-x64; do
+            dotnet nuget push "artifacts/mcp/AbRdfSuite.Mcp.$rid.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
+          dotnet nuget push "artifacts/mcp/AbRdfSuite.Mcp.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -114,3 +138,47 @@ jobs:
             gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg \
               --title "AB RDF Suite $VERSION" --notes-file artifacts/release-notes.md "${flags[@]}"
           fi
+
+  registry:
+    name: List the MCP server in the MCP Registry
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [pack, publish]
+    runs-on: ubuntu-latest
+    # No environment: the nuget approval already covered this release. Signs in with the workflow's own GitHub identity,
+    # which may publish names under io.github.aurora7795/. If it fails, the packages are already on nuget.org: re-run this job.
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      # Bump deliberately; do not use the moving "latest" download (the registry's own advice).
+      MCP_PUBLISHER_VERSION: v1.8.1
+      VERSION: ${{ needs.pack.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: artifacts
+      - uses: sigstore/cosign-installer@v3
+      - name: Download and verify mcp-publisher
+        run: |
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION"
+          curl -fsSL -O "$base/$archive" -O "$base/$archive.sigstore.json"
+          cosign verify-blob "$archive" --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$MCP_PUBLISHER_VERSION" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          tar xzf "$archive" mcp-publisher
+          rm "$archive" "$archive.sigstore.json"
+      - name: Wait until nuget.org serves the package (the registry checks it there)
+        run: |
+          id=abrdfsuite.mcp; version="${VERSION,,}"
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "https://api.nuget.org/v3-flatcontainer/$id/$version/readme"; then echo "available"; exit 0; fi
+            echo "not yet ($i)"; sleep 10
+          done
+          echo "AbRdfSuite.Mcp $VERSION is not available on nuget.org after 10 minutes." >&2; exit 1
+      - name: Publish to the registry
+        run: |
+          unzip -p "artifacts/mcp/AbRdfSuite.Mcp.$VERSION.nupkg" .mcp/server.json > server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json
