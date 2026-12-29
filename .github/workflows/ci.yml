@@ -46,6 +46,8 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check the pull request adds a change fragment
+        # Dependabot cannot add files under changes/, so its pull requests are exempt (checked by author).
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           BASE_REF: origin/${{ github.base_ref }}
           PR_BODY: ${{ github.event.pull_request.body }}

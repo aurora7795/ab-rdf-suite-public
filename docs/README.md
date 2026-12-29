@@ -1,5 +1,14 @@
 # Documentation index
 
+![Screencast of Morse: the canvas, a pattern search and an EQL query on the demo data](images/morse-demo.gif)
+
+A 45-second tour with the sample data ([MP4](images/morse-demo.mp4)). The [demo walkthrough](demo-walkthrough.md) takes
+the same route in ten minutes.
+
+![Screencast of RobinSPARQL: a SPARQL query and its results on the demo data](images/robinsparql-demo.gif)
+
+RobinSPARQL in 25 seconds ([MP4](images/robinsparql-demo.mp4)).
+
 ## Using the suite
 
 - [Getting started](getting-started.md): install, run, connect a store

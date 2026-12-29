@@ -37,6 +37,23 @@ public sealed class RdfFileTransferTests : IDisposable
     }
 
     [Fact]
+    public async Task An_import_warns_when_the_parser_rewrites_an_iri_and_stays_quiet_otherwise()
+    {
+        var rewritten = Path.Combine(folder, "rewritten.ttl");
+        await File.WriteAllTextAsync(rewritten, "<http://example.org> <http://example.org/p> \"x\" .");
+        var stored = Path.Combine(folder, "stored.ttl");
+        await File.WriteAllTextAsync(stored, "<http://example.org/s> <http://example.org/p> \"x\" .");
+        using var store = new LocalStoreConnector();
+
+        var warned = await RdfFileTransfer.ImportAsync(store, rewritten, null);
+        var quiet = await RdfFileTransfer.ImportAsync(store, stored, null);
+
+        Assert.True(warned.Succeeded);
+        Assert.Contains("Warning: the parser stores some IRIs in another form, for example <http://example.org> as <http://example.org/>", warned.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Warning", quiet.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_store_timeout_during_import_or_export_is_reported_not_thrown()
     {
         var path = Path.Combine(folder, "t.ttl");

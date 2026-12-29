@@ -84,12 +84,20 @@ public sealed class HttpTransport : IDisposable
     public void Dispose()
     {
         _stop?.Cancel();
-        if (_listener.IsListening)
+        try
         {
-            _listener.Stop();
+            if (_listener.IsListening)
+            {
+                _listener.Stop();
+            }
+
+            _listener.Close();
+        }
+        catch (HttpListenerException)
+        {
+            // Closing a listener whose port was taken by another process must not hide the real outcome.
         }
 
-        _listener.Close();
         try
         {
             _loop?.Wait(TimeSpan.FromSeconds(5));
