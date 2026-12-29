@@ -7,6 +7,10 @@ The sample is a small company network: 3 cities, 3 companies, 3 projects and 6 p
 (`worksFor`, `manages`, `knows`, `locatedIn`, `funds`). The files are `samples/demo.nq` (data and types) and
 `samples/demo.morseview.json` (a saved layout). [demo.md](demo.md) describes them.
 
+Prefer to watch first? The [45-second screencast](images/morse-demo.gif) follows one question through the data: which
+engineer at Acme Robotics is under 30? Every frame is rendered by Morse itself from `samples/demo.nq`, so no desktop or private data is in it;
+`scripts/make-screencast.sh` rebuilds it, and the RobinSPARQL clip too.
+
 ## 1. Connect to the demo
 
 In the connection manager press **Demo**, then **Save** and **Connect**. The status chip at the top shows
@@ -65,7 +69,7 @@ a PNG, SVG, N-Triples or CSV.
 ## RobinSPARQL
 
 For plain SPARQL, run `dotnet run --project src/AbRdfSuite.RobinSparql`, add a connection to your store and write
-queries in the editor. Results show as a grid, text, CSV or HTML, and you can export them.
+queries in the editor. A [25-second screencast](images/robinsparql-demo.gif) shows a query and its results. Results show as a grid, text, CSV or HTML, and you can export them.
 
 ![RobinSPARQL with a query and its results, light theme](images/light-robinsparql.png)
 

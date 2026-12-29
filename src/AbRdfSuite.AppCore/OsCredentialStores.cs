@@ -19,7 +19,7 @@ public static class OsCredentialStores
     public const string ServiceName = "AbRdfSuite";
 
     /// <summary>Runs a program for real. A program that is missing gives exit code -1.</summary>
-    public static readonly ToolRunner DefaultRunner = Run;
+    public static readonly ToolRunner DefaultRunner = (file, args, input) => Run(file, args, input);
 
     /// <summary>Creates the store for the current system: Keychain on macOS, Secret Service on Linux, DPAPI on Windows.</summary>
     /// <param name="runner">What runs the tools; <see langword="null"/> for the real one.</param>
@@ -54,7 +54,16 @@ public static class OsCredentialStores
         return new ChainedCredentialStore([.. stores]);
     }
 
-    private static (int ExitCode, string Output) Run(string fileName, IReadOnlyList<string> arguments, string? standardInput)
+    /// <summary>How long a credential tool may run before it is killed and reported as failed.</summary>
+    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>Runs a program, draining its output while the input is written, and kills it when it runs past the timeout.</summary>
+    /// <param name="fileName">The program.</param>
+    /// <param name="arguments">The arguments, one per entry.</param>
+    /// <param name="standardInput">Text written to the program's input, or <see langword="null"/>.</param>
+    /// <param name="timeout">How long to wait; <see langword="null"/> for <see cref="DefaultTimeout"/>.</param>
+    /// <returns>The exit code and the standard output; -1 when the program is missing, cannot start or was killed for running too long.</returns>
+    public static (int ExitCode, string Output) Run(string fileName, IReadOnlyList<string> arguments, string? standardInput, TimeSpan? timeout = null)
     {
         var info = new ProcessStartInfo(fileName)
         {
@@ -77,17 +86,31 @@ public static class OsCredentialStores
                 return (-1, string.Empty);
             }
 
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
             if (standardInput is not null)
             {
-                process.StandardInput.Write(standardInput);
-                process.StandardInput.Close();
+                try
+                {
+                    process.StandardInput.Write(standardInput);
+                    process.StandardInput.Close();
+                }
+                catch (IOException)
+                {
+                    // The tool closed its input early; its exit code says what happened.
+                }
             }
 
-            var error = process.StandardError.ReadToEndAsync();
-            var output = process.StandardOutput.ReadToEnd();
+            if (!process.WaitForExit(timeout ?? DefaultTimeout))
+            {
+                process.Kill(entireProcessTree: true);
+                process.WaitForExit();
+                return (-1, string.Empty);
+            }
+
             process.WaitForExit();
             error.GetAwaiter().GetResult();
-            return (process.ExitCode, output);
+            return (process.ExitCode, output.GetAwaiter().GetResult());
         }
         catch (System.ComponentModel.Win32Exception)
         {
@@ -102,26 +125,56 @@ public sealed class MacKeychainCredentialStore(ToolRunner runner) : ICredentialS
 {
     private const string Tool = "/usr/bin/security";
 
+    /// <summary>Marks a stored value that holds the UTF-8 bytes of the password as hexadecimal text.</summary>
+    internal const string HexMarker = "utf8hex:";
+
     /// <inheritdoc/>
     public bool CanStore => true;
 
     /// <inheritdoc/>
+    /// <remarks><c>security -w</c> prints a password that is not plain printable ASCII as hexadecimal text, so such passwords are stored with <see cref="HexMarker"/> in front and decoded here. Plain ASCII passwords, including every one saved by an earlier version, are stored and read as they are.</remarks>
     public string? GetSecret(string key)
     {
         var (code, output) = runner(Tool, ["find-generic-password", "-s", OsCredentialStores.ServiceName, "-a", key, "-w"], null);
-        return code == 0 ? output.TrimEnd('\r', '\n') : null;
+        if (code != 0)
+        {
+            return null;
+        }
+
+        var text = output.TrimEnd('\r', '\n');
+        if (!text.StartsWith(HexMarker, StringComparison.Ordinal))
+        {
+            return text;
+        }
+
+        try
+        {
+            return Encoding.UTF8.GetString(Convert.FromHexString(text[HexMarker.Length..]));
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 
+    private static bool NeedsMarker(string secret) =>
+        secret.StartsWith(HexMarker, StringComparison.Ordinal) || secret.Any(c => c is < ' ' or > '~');
+
     /// <inheritdoc/>
-    /// <remarks>The <c>security</c> tool takes the password as an argument, so it is visible to other processes of the same user for the moment the tool runs.</remarks>
+    /// <remarks>The password never goes into the arguments of a process: <c>security -i</c> reads the command from standard input, with the password as hexadecimal (<c>-X</c>) so no quoting can change it. The result is read back, because the interactive mode does not report a failed command in its exit code.</remarks>
     public void SetSecret(string key, string secret)
     {
-        var (code, _) = runner(Tool, ["add-generic-password", "-U", "-s", OsCredentialStores.ServiceName, "-a", key, "-w", secret], null);
-        if (code != 0)
+        var stored = NeedsMarker(secret) ? HexMarker + Convert.ToHexString(Encoding.UTF8.GetBytes(secret)) : secret;
+        var hex = Convert.ToHexString(Encoding.UTF8.GetBytes(stored));
+        var command = "add-generic-password -U -s " + Quote(OsCredentialStores.ServiceName) + " -a " + Quote(key) + " -X " + hex + "\n";
+        var (code, _) = runner(Tool, ["-i"], command);
+        if (code != 0 || GetSecret(key) != secret)
         {
             throw new InvalidOperationException("The macOS Keychain did not accept the password (exit code " + code + ").");
         }
     }
+
+    private static string Quote(string value) => "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
 
     /// <inheritdoc/>
     public void RemoveSecret(string key) => runner(Tool, ["delete-generic-password", "-s", OsCredentialStores.ServiceName, "-a", key], null);
@@ -151,11 +204,23 @@ public sealed class LinuxSecretServiceCredentialStore(ToolRunner runner) : ICred
     /// <inheritdoc/>
     public void SetSecret(string key, string secret)
     {
-        var (code, _) = runner(Tool, ["store", "--label=AB RDF Suite: " + key, "service", OsCredentialStores.ServiceName, "account", key], secret);
-        if (code != 0)
+        // The first secret stored in a fresh keyring session is sometimes kept empty although the tool reports success (265),
+        // so the value is read back, and stored once more when it did not stay.
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            throw new InvalidOperationException("The Secret Service did not accept the password (exit code " + code + "). Is a keyring unlocked?");
+            var (code, _) = runner(Tool, ["store", "--label=AB RDF Suite: " + key, "service", OsCredentialStores.ServiceName, "account", key], secret);
+            if (code != 0)
+            {
+                throw new InvalidOperationException("The Secret Service did not accept the password (exit code " + code + "). Is a keyring unlocked?");
+            }
+
+            if (secret.Length == 0 || GetSecret(key) == secret)
+            {
+                return;
+            }
         }
+
+        throw new InvalidOperationException("The Secret Service did not keep the password. Is a keyring unlocked?");
     }
 
     /// <inheritdoc/>
@@ -225,6 +290,16 @@ public sealed class DpapiCredentialStore : ICredentialStore
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
+            // Keep what is there: the next save would otherwise replace an unreadable file with one that holds only the new secret.
+            try
+            {
+                File.Copy(path, path + ".unreadable", overwrite: true);
+            }
+            catch (Exception copy) when (copy is IOException or UnauthorizedAccessException)
+            {
+                // Best effort.
+            }
+
             return [];
         }
     }

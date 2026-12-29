@@ -225,9 +225,9 @@ public sealed class EntityCanvasViewModel : ObservableObject
         {
             await TypeImageSync.PushAsync(connector, type.Namespace + type.Name, picturePath).ConfigureAwait(true);
         }
-        catch (Exception ex) when (ex is FormatException or IOException or StoreException or HttpRequestException)
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException or StoreException or HttpRequestException or OperationCanceledException)
         {
-            Status = "Error: " + ex.Message;
+            Status = "Error: " + (ex is OperationCanceledException ? "the store did not answer in time." : ex.Message);
             return false;
         }
 
@@ -247,9 +247,9 @@ public sealed class EntityCanvasViewModel : ObservableObject
         {
             await TypeImageSync.RemoveAsync(connector, type.Namespace + type.Name).ConfigureAwait(true);
         }
-        catch (Exception ex) when (ex is StoreException or HttpRequestException)
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or OperationCanceledException)
         {
-            Status = "The picture was removed here, but the store did not answer: " + ex.Message;
+            Status = "The picture was removed here, but the store did not answer: " + (ex is OperationCanceledException ? "timed out." : ex.Message);
         }
     }
 
@@ -273,9 +273,9 @@ public sealed class EntityCanvasViewModel : ObservableObject
                 PicturesChanged?.Invoke(this, EventArgs.Empty);
             }
         }
-        catch (Exception ex) when (ex is StoreException or HttpRequestException or IOException)
+        catch (Exception ex) when (ex is StoreException or HttpRequestException or IOException or UnauthorizedAccessException or OperationCanceledException)
         {
-            Status += " Pictures were not synchronised: " + ex.Message;
+            Status += " Pictures were not synchronised: " + (ex is OperationCanceledException ? "the store did not answer in time." : ex.Message);
         }
     }
 
@@ -515,6 +515,12 @@ public sealed class EntityCanvasViewModel : ObservableObject
         catch (Exception ex) when (ex is AriadneGeneralException or StoreException or HttpRequestException or IOException or UnauthorizedAccessException)
         {
             Status = "Error: " + ex.Message;
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Error: the store did not answer in time.";
             return false;
         }
     }
@@ -819,11 +825,7 @@ public sealed class EntityCanvasViewModel : ObservableObject
         return new AriadneLink(fromNamespace, fromUid, toNamespace, toUid, edge.LinkNamespace, edge.LinkName);
     }
 
-    private static (string Namespace, string Uid) Split(string iri)
-    {
-        var cut = iri.LastIndexOfAny(['/', '#']) + 1;
-        return (iri[..cut], iri[cut..]);
-    }
+    private static (string Namespace, string Uid) Split(string iri) => EntityIris.Split(iri);
 
     private async Task<CanvasNode> LoadNodeAsync(string entityNamespace, string uid)
     {
@@ -867,6 +869,12 @@ public sealed class EntityCanvasViewModel : ObservableObject
         catch (Exception ex) when (ex is AriadneGeneralException or StoreException or FormatException or HttpRequestException or InvalidOperationException)
         {
             Status = "Error: " + ex.Message;
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation; say so instead of letting it escape an event handler.
+            Status = "Error: the store did not answer in time.";
             return false;
         }
         finally

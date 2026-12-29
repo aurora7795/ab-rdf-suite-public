@@ -837,8 +837,21 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             (d.Content as EntityCanvasViewModel)?.CurrentViewPath,
             (d.Content as SearchBuilderViewModel)?.ToPattern(),
             d.Content is ReportViewModel r ? Math.Max(0, canvases.FindIndex(c => ReferenceEquals(c, r.Canvas))) : 0)).ToList();
-        layoutStore.Save(Session.Profile.Name, new SavedLayout(saved, Math.Max(0, activeDocument is null ? 0 : Documents.IndexOf(activeDocument))));
+        KeepOnDisk("The layout", () => layoutStore.Save(Session.Profile.Name, new SavedLayout(saved, Math.Max(0, activeDocument is null ? 0 : Documents.IndexOf(activeDocument)))));
     }
 
-    private void Persist() => store?.Save(new Workspace([.. profiles.Items], [.. history]));
+    private void Persist() => KeepOnDisk("The connections", () => store?.Save(new Workspace([.. profiles.Items], [.. history])));
+
+    /// <summary>Runs a save of session state. A failed write is logged and never fails the action that caused it.</summary>
+    private void KeepOnDisk(string what, Action save)
+    {
+        try
+        {
+            save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Add(LogLevel.Error, "Storage", what + " could not be saved: " + ex.Message);
+        }
+    }
 }

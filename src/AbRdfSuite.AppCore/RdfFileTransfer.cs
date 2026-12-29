@@ -40,7 +40,11 @@ public static class RdfFileTransfer
         {
             var text = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
             var count = await new RdfTransfer(connector).ImportAsync(text, format, target, cancellationToken).ConfigureAwait(false);
-            return new TransferOutcome(true, $"Imported {count:N0} triple{(count == 1 ? string.Empty : "s")} from {name}" + (target is null ? "." : " into " + target + "."));
+            var changed = RdfTransfer.FindChangedIris(text, format, 3);
+            var warning = changed.Count == 0
+                ? string.Empty
+                : " Warning: the parser stores some IRIs in another form, for example <" + changed[0].Written + "> as <" + changed[0].Stored + ">. Queries must use the stored form.";
+            return new TransferOutcome(true, $"Imported {count:N0} triple{(count == 1 ? string.Empty : "s")} from {name}" + (target is null ? "." : " into " + target + ".") + warning);
         }
         catch (RdfException ex)
         {
@@ -48,7 +52,7 @@ public static class RdfFileTransfer
         }
         catch (Exception ex) when (IsExpected(ex))
         {
-            return new TransferOutcome(false, $"Import of {name} failed: {ex.Message}");
+            return new TransferOutcome(false, $"Import of {name} failed: {Reason(ex)}");
         }
     }
 
@@ -94,7 +98,7 @@ public static class RdfFileTransfer
         }
         catch (Exception ex) when (IsExpected(ex))
         {
-            return new TransferOutcome(false, $"Export to {name} failed: {ex.Message}");
+            return new TransferOutcome(false, $"Export to {name} failed: {Reason(ex)}");
         }
     }
 
@@ -117,6 +121,9 @@ public static class RdfFileTransfer
         return false;
     }
 
+    // An HTTP timeout surfaces as a cancellation, so a cancellation is reported as either.
+    private static string Reason(Exception ex) => ex is OperationCanceledException ? "it was cancelled or the store did not answer in time." : ex.Message;
+
     private static bool IsExpected(Exception ex) =>
-        ex is IOException or UnauthorizedAccessException or StoreException or AriadneGeneralException or HttpRequestException or NotSupportedException or InvalidOperationException;
+        ex is OperationCanceledException or IOException or UnauthorizedAccessException or StoreException or AriadneGeneralException or HttpRequestException or NotSupportedException or InvalidOperationException;
 }

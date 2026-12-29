@@ -52,7 +52,7 @@ public sealed partial class CanvasView : UserControl
         AddButton.Click += async (_, _) => await AddEntityAsync();
         EditButton.Click += async (_, _) => await EditSelectedAsync();
         ExpandButton.Click += async (_, _) => await ExpandSelectedAsync();
-        DeleteButton.Click += async (_, _) => await Run(m => m.DeleteSelectedAsync());
+        DeleteButton.Click += async (_, _) => await DeleteSelectedWithConfirmationAsync();
         LayoutButton.Click += (_, _) => StartLayoutAnimation();
         ClearButton.Click += (_, _) => { StopLayoutAnimation(); model?.Clear(); };
         var layoutItem = new MenuItem { Name = "LayoutMenuItem", Header = "Layout" };
@@ -128,7 +128,7 @@ public sealed partial class CanvasView : UserControl
         {
             if (e.Key is Key.Delete or Key.Back)
             {
-                await Run(m => m.DeleteSelectedAsync());
+                await DeleteSelectedWithConfirmationAsync();
             }
         };
         DetachedFromVisualTree += (_, _) => StopLayoutAnimation();
@@ -293,7 +293,7 @@ public sealed partial class CanvasView : UserControl
         model!.SelectedType = type;
         var data = new DataTransfer();
         data.Add(DataTransferItem.Create(TypeFormat, type.Name));
-        await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+        await GuardedAsync(() => DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy));
     }
 
     private static void OnDragOver(object? sender, DragEventArgs e) =>
@@ -304,7 +304,22 @@ public sealed partial class CanvasView : UserControl
         if (e.DataTransfer.TryGetValue(TypeFormat) is { } name)
         {
             var at = e.GetPosition(Surface);
-            await DropTypeAsync(name, Math.Max(40, at.X), Math.Max(30, at.Y));
+            await GuardedAsync(() => DropTypeAsync(name, Math.Max(40, at.X), Math.Max(30, at.Y)));
+        }
+    }
+
+    /// <summary>Runs work started from an <c>async void</c> event handler so that a failure is shown in the status line instead of ending the app.</summary>
+    /// <param name="work">The work.</param>
+    /// <returns>A task that completes when the work has finished or failed.</returns>
+    private async Task GuardedAsync(Func<Task> work)
+    {
+        try
+        {
+            await work();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            model?.Tell("Error: " + ex.Message);
         }
     }
 
@@ -349,6 +364,35 @@ public sealed partial class CanvasView : UserControl
 
     /// <summary>Asks for new values of the selected entity and saves them.</summary>
     /// <returns>A task that completes when the dialog is closed and the store has answered.</returns>
+    /// <summary>Asks before deleting the selected entity or link from the store, because there is no undo.</summary>
+    /// <param name="runner">Shows the question; tests pass their own, because a real modal dialog blocks the test host.</param>
+    /// <returns>A task that completes when the question is answered and, when confirmed, the delete has finished.</returns>
+    internal async Task DeleteSelectedWithConfirmationAsync(Func<Window, Task<bool>>? runner = null)
+    {
+        if (model is null)
+        {
+            return;
+        }
+
+        string? question = null;
+        if (model.SelectedNode is { } node)
+        {
+            question = $"Delete {node.Label} ({node.TypeName}) and every link to or from it from the store? This cannot be undone.";
+        }
+        else if (model.SelectedEdge is { } edge)
+        {
+            var from = model.Nodes.FirstOrDefault(n => n.Id == edge.FromId)?.Label ?? edge.FromId;
+            var to = model.Nodes.FirstOrDefault(n => n.Id == edge.ToId)?.Label ?? edge.ToId;
+            question = $"Delete the {edge.LinkName} link from {from} to {to} from the store? This cannot be undone.";
+        }
+
+        // With nothing selected the view model explains what to do; there is nothing to ask about.
+        if (question is null || await (runner ?? ShowAsync)(new ConfirmDialog(question, "Delete")))
+        {
+            await model.DeleteSelectedAsync();
+        }
+    }
+
     internal async Task EditSelectedAsync(Func<Window, Task<bool>>? runner = null)
     {
         if (model?.SelectedNode is not { } node || model.TypeOf(node) is not { } type)
@@ -913,7 +957,7 @@ public sealed partial class CanvasView : UserControl
         delete.Click += async (_, _) =>
         {
             model!.Select(node);
-            await model.DeleteSelectedAsync();
+            await DeleteSelectedWithConfirmationAsync();
         };
         return new ContextMenu { ItemsSource = new[] { edit, expand, delete } };
     }
@@ -1018,7 +1062,7 @@ public sealed partial class CanvasView : UserControl
         var target = model.Nodes.FirstOrDefault(n => n != from && Math.Abs(position.X - n.X) <= WidthOf(n) / 2 && Math.Abs(position.Y - n.Y) <= NodeHeight / 2);
         if (target is not null)
         {
-            await LinkWithDialogAsync(from, target);
+            await GuardedAsync(() => LinkWithDialogAsync(from, target));
         }
     }
 

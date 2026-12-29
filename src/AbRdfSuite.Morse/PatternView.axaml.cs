@@ -179,7 +179,14 @@ public sealed partial class PatternView : UserControl
 
         var data = new DataTransfer();
         data.Add(DataTransferItem.Create(CanvasView.TypeFormat, entry.Name));
-        await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+        try
+        {
+            await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or PlatformNotSupportedException or IOException)
+        {
+            // The platform refused to start the drag. The gesture is simply abandoned; nothing was changed.
+        }
     }
 
     private static double WidthOf(SearchEntityRow row) => Math.Max(120, (row.Lines.Max(l => l.Length) * 7) + 24);

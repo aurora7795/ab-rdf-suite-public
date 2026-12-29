@@ -129,9 +129,14 @@ public sealed class EqlConsoleViewModel : ObservableObject
                 ? "Stopped at an error: " + Problems[0].Message
                 : string.Create(CultureInfo.InvariantCulture, $"{Outcomes.Count} statement(s) run.");
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (source.IsCancellationRequested)
         {
             Status = "Cancelled.";
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Stopped: the store did not answer in time.";
         }
         finally
         {

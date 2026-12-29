@@ -50,6 +50,35 @@ public sealed class SearchAndReportTests : IDisposable
     private SearchBuilderViewModel Builder(Func<IReadOnlyList<Ariadne.NetworkSearch.NetworkSearchResult>, Task<string>>? add = null) => new(store, Ns, add);
 
     [Fact]
+    public async Task A_store_timeout_in_the_search_tab_is_reported_not_thrown()
+    {
+        var builder = new SearchBuilderViewModel(new TimingOutQueries(), Ns);
+
+        await builder.RefreshAsync();
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+
+        builder.AddEntity().EntityType = "Person";
+        builder.IsTable = true;
+        Assert.False(await builder.SearchAsync());
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+
+        builder.IsTable = false;
+        Assert.False(await builder.SearchAsync());
+        Assert.Equal("Error: the store did not answer in time.", builder.Status);
+    }
+
+    private sealed class TimingOutQueries : AbRdfSuite.Ariadne.Connectors.IStoreConnector
+    {
+        public Uri? DefaultGraph => null;
+
+        public Task<AbRdfSuite.Ariadne.Connectors.QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default) =>
+            Task.FromException<AbRdfSuite.Ariadne.Connectors.QueryResult>(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) =>
+            Task.FromException(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+    }
+
+    [Fact]
     public async Task A_form_search_finds_the_networks_and_says_the_same_in_eql()
     {
         await SeedAsync();
@@ -297,6 +326,28 @@ public sealed class SearchAndReportTests : IDisposable
         Assert.Equal(expected.Columns, builder.Table!.Columns);
         Assert.Equal(expected.Rows.Select(r => string.Join('|', r)), builder.Table.Rows.Select(r => string.Join('|', r)));
         Assert.Contains("Ann", builder.Table.Rows.Single());
+    }
+
+    [Theory]
+    [InlineData("5", "5")]
+    [InlineData("-5", "-5")]
+    [InlineData("5.25", "5.25")]
+    [InlineData("1,000", "'1,000'")]
+    [InlineData("1,5", "'1,5'")]
+    [InlineData(".5", "'.5'")]
+    [InlineData("5.", "'5.'")]
+    [InlineData("1e5", "'1e5'")]
+    [InlineData("+5", "'+5'")]
+    public void Only_a_plain_number_is_written_without_quotes_in_eql(string value, string written)
+    {
+        var builder = Builder();
+        var person = builder.AddEntity();
+        person.EntityType = "Person";
+        person.AddCondition().Attribute = "age";
+        person.Conditions[0].Value = value;
+
+        Assert.Equal($"SELECT * FROM Person WHERE age = {written};", builder.ToTableEql());
+        Assert.Contains($"{person.Alias}.age = {written}", builder.ToEql(), StringComparison.Ordinal);
     }
 
     [Fact]

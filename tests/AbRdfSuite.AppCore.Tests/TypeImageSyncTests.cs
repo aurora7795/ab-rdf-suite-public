@@ -45,6 +45,34 @@ public sealed class TypeImageSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task A_store_timeout_while_setting_clearing_or_syncing_pictures_is_reported_not_thrown()
+    {
+        var canvas = new EntityCanvasViewModel(new TimingOutStore(), Ns, Local("slow"));
+        var type = new EntityTypeInfo(Ns, "Person", string.Empty, []);
+        canvas.Palette.Add(type);
+
+        Assert.False(await canvas.SetTypeImageAsync(type, Picture("t.png")));
+        Assert.Equal("Error: the store did not answer in time.", canvas.Status);
+
+        await canvas.ClearTypeImageAsync(type);
+        Assert.Contains("did not answer", canvas.Status, StringComparison.Ordinal);
+
+        await canvas.RefreshAsync();
+        Assert.False(string.IsNullOrEmpty(canvas.Status));
+    }
+
+    private sealed class TimingOutStore : AbRdfSuite.Ariadne.Connectors.IStoreConnector
+    {
+        public Uri? DefaultGraph => null;
+
+        public Task<AbRdfSuite.Ariadne.Connectors.QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default) =>
+            Task.FromException<AbRdfSuite.Ariadne.Connectors.QueryResult>(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) =>
+            Task.FromException(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+    }
+
+    [Fact]
     public async Task A_picture_set_on_one_computer_appears_on_another_that_uses_the_same_store()
     {
         var first = Local("first");
