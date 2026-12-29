@@ -1,0 +1,4 @@
+.vscode/**
+node_modules/**
+samples/*.snap
+package-lock.json

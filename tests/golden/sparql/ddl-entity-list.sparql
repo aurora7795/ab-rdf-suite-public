@@ -1,0 +1,1 @@
+QUERY SELECT DISTINCT ?x WHERE { { ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } UNION { GRAPH ?g { ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> . } } }

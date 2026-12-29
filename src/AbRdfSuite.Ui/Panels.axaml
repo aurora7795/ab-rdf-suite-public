@@ -10,7 +10,7 @@
       <ControlTemplate>
         <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource UiBorder}" BorderThickness="0,0,0,1"
                 MinHeight="{TemplateBinding MinHeight}" Padding="{TemplateBinding Padding}">
-          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" AllowAutoHide="False">
             <DockPanel MinWidth="{Binding $parent[ScrollViewer].Viewport.Width}">
               <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding RightContent}" VerticalAlignment="Center" Margin="12,0,0,0" />
               <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />

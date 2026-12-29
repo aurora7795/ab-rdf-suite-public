@@ -52,11 +52,11 @@ transitive ones. Test-only packages are left out. CI fails when the file is out 
 | HarfBuzzSharp.NativeAssets.Win32 | 8.3.1.3 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | HtmlAgilityPack | 1.12.4 | MIT | https://licenses.nuget.org/MIT | Copyright © ZZZ Projects Inc. |
 | J2N | 2.1.0 | Apache-2.0 | https://github.com/NightOwl888/J2N/blob/main/LICENSE.txt | Copyright © 2019 - 2024 J2N |
-| Lucene.Net | 4.8.0-beta00017 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2024 The Apache Software Foundation |
-| Lucene.Net.Analysis.Common | 4.8.0-beta00017 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2024 The Apache Software Foundation |
-| Lucene.Net.Queries | 4.8.0-beta00017 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2024 The Apache Software Foundation |
-| Lucene.Net.QueryParser | 4.8.0-beta00017 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2024 The Apache Software Foundation |
-| Lucene.Net.Sandbox | 4.8.0-beta00017 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2024 The Apache Software Foundation |
+| Lucene.Net | 4.8.0-beta00018 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2026 The Apache Software Foundation |
+| Lucene.Net.Analysis.Common | 4.8.0-beta00018 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2026 The Apache Software Foundation |
+| Lucene.Net.Queries | 4.8.0-beta00018 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2026 The Apache Software Foundation |
+| Lucene.Net.QueryParser | 4.8.0-beta00018 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2026 The Apache Software Foundation |
+| Lucene.Net.Sandbox | 4.8.0-beta00018 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2026 The Apache Software Foundation |
 | MicroCom.Runtime | 0.11.7 | MIT | https://licenses.nuget.org/MIT | Copyright 2021 © Nikita Tsukanov |
 | Microsoft.CodeCoverage | 17.14.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Configuration | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
@@ -82,7 +82,7 @@ transitive ones. Test-only packages are left out. CI fails when the file is out 
 | System.Configuration.ConfigurationManager | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | System.Diagnostics.EventLog | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | System.Reflection.TypeExtensions | 4.7.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
-| System.Security.Cryptography.ProtectedData | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| System.Security.Cryptography.ProtectedData | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Testcontainers | 4.17.0 | MIT | https://licenses.nuget.org/MIT | Copyright (c) 2019 - 2026 Andre Hofmeister and other authors |
 | Tmds.DBus.Protocol | 0.94.1 | MIT | https://licenses.nuget.org/MIT | Tom Deseyn |
 | VDS.Common | 3.0.1 | MIT | https://licenses.nuget.org/MIT | |

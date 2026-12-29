@@ -40,6 +40,32 @@ public sealed class TypesViewTests(HeadlessFixture ui)
     });
 
     [Fact]
+    public Task The_preview_follows_the_form_and_hides_in_a_narrow_window() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var model = new SchemaEditorViewModel(new SchemaEditor(store, "http://example.org/ont#"));
+        var view = new TypesView { DataContext = model };
+        var window = new Window { Content = view, Width = 1600, Height = 700 };
+        window.Show();
+        await WaitAsync(() => !model.IsBusy);
+        window.UpdateLayout();
+
+        var preview = view.FindControl<Control>("TypePreview")!;
+        Assert.True(preview.IsEffectivelyVisible);
+        view.FindControl<TextBox>("EntityNameBox")!.Text = "Person";
+        Click(view, "AddAttributeButton");
+        model.Attributes[0].Name = "age";
+        window.UpdateLayout();
+        Assert.Equal("Person", view.FindControl<TextBlock>("PreviewName")!.Text);
+        Assert.Equal(1, view.FindControl<ItemsControl>("PreviewAttributes")!.ItemCount);
+        var before = ((Avalonia.Media.SolidColorBrush)view.FindControl<Border>("PreviewBox")!.BorderBrush!).Color;
+        Assert.Equal(CanvasConverters.TypeColour("Person"), before);
+
+        window.Width = 900;
+        await WaitAsync(() => !preview.IsEffectivelyVisible);
+    });
+
+    [Fact]
     public Task A_type_is_created_edited_and_deleted_through_the_form() => ui.Run(async () =>
     {
         using var store = new InMemoryStoreConnector();

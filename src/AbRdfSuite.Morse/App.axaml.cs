@@ -1,6 +1,9 @@
+using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Platform;
 
 namespace AbRdfSuite.Morse;
 
@@ -18,6 +21,7 @@ public sealed class App : Application
             AbRdfSuite.AppCore.EntityPalette.UseStore(AbRdfSuite.AppCore.TypeColourStore.Default());
             CanvasView.PaneStore = AbRdfSuite.AppCore.PaneStateStore.Default();
             desktop.MainWindow = new MainWindow();
+            desktop.MainWindow.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://AbRdfSuite.Morse/Assets/icon.png")));
         }
 
         base.OnFrameworkInitializationCompleted();

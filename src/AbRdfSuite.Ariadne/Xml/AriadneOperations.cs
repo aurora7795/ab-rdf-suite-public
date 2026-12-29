@@ -10,9 +10,8 @@ using AbRdfSuite.Ariadne.Search;
 namespace AbRdfSuite.Ariadne.Xml;
 
 /// <summary>
-/// The operations behind <see cref="AriadneXmlExecutor"/> and <see cref="Eql.EqlExecutor"/>: each takes model objects, runs them
-/// through the services (which write the SPARQL) and answers in the legacy result XML. The two executors differ only in how
-/// they build the model objects, so the SPARQL they send is the same by construction.
+/// The operations behind <see cref="Eql.EqlExecutor"/>: each takes model objects, runs them
+/// through the services (which write the SPARQL) and answers in the legacy result XML.
 /// </summary>
 internal sealed class AriadneOperations
 {

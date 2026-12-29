@@ -24,6 +24,9 @@ public sealed class EqlConsoleViewModel : ObservableObject
         this.console = console;
     }
 
+    /// <summary>Gets or sets the assistant that drafts EQL from a question, or <see langword="null"/> when the tab has none.</summary>
+    public QueryAssistant? Assistant { get; set; }
+
     /// <summary>Gets the outcomes of the last run, one per statement.</summary>
     public ObservableCollection<EqlOutcome> Outcomes { get; } = [];
 
@@ -126,9 +129,14 @@ public sealed class EqlConsoleViewModel : ObservableObject
                 ? "Stopped at an error: " + Problems[0].Message
                 : string.Create(CultureInfo.InvariantCulture, $"{Outcomes.Count} statement(s) run.");
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (source.IsCancellationRequested)
         {
             Status = "Cancelled.";
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "Stopped: the store did not answer in time.";
         }
         finally
         {

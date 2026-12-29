@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Testcontainers" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The Docker helper that starts Fuseki and Oxigraph is shared with the Ariadne tests. -->
+    <Compile Include="..\AbRdfSuite.Ariadne.Tests\Live\StoreContainers.cs" Link="Live\StoreContainers.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AbRdfSuite.Mcp\AbRdfSuite.Mcp.csproj" />
+  </ItemGroup>
+</Project>

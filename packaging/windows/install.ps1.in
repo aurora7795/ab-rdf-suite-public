@@ -1,0 +1,24 @@
+# Installs @DISPLAY@ for the current user: copies it to %LOCALAPPDATA%\Programs\AbRdfSuite\@ICON@ and adds a
+# Start menu shortcut. Remove it again with: powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall
+param([switch]$Uninstall)
+$ErrorActionPreference = 'Stop'
+$exe = '@EXE@'
+$dest = Join-Path $env:LOCALAPPDATA 'Programs\AbRdfSuite\@ICON@'
+$link = Join-Path ([Environment]::GetFolderPath('Programs')) '@DISPLAY@.lnk'
+
+if ($Uninstall) {
+    Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
+    Remove-Item -Force $link -ErrorAction SilentlyContinue
+    Write-Host 'Removed @DISPLAY@.'
+    return
+}
+
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Copy-Item -Force (Join-Path $PSScriptRoot $exe) $dest
+if (Test-Path (Join-Path $PSScriptRoot 'samples')) { Copy-Item -Recurse -Force (Join-Path $PSScriptRoot 'samples') $dest }
+$shell = New-Object -ComObject WScript.Shell
+$shortcut = $shell.CreateShortcut($link)
+$shortcut.TargetPath = Join-Path $dest $exe
+$shortcut.WorkingDirectory = $dest
+$shortcut.Save()
+Write-Host 'Installed. Find @DISPLAY@ in the Start menu.'

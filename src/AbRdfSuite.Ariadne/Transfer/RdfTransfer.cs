@@ -30,7 +30,7 @@ public enum RdfFormat
 /// Blank nodes are scoped to one SPARQL request, so a document that has any is sent as one request; a document without is sent in
 /// batches of <see cref="BatchSize"/> triples. Export needs a connector that also implements <see cref="IGraphQueryConnector"/>.
 /// </remarks>
-public sealed class RdfTransfer
+public sealed partial class RdfTransfer
 {
     private readonly IStoreConnector _connector;
 
@@ -44,6 +44,9 @@ public sealed class RdfTransfer
 
     /// <summary>Gets or sets how many triples go into one update when the document has no blank nodes.</summary>
     public int BatchSize { get; set; } = 500;
+
+    /// <summary>Gets or sets a value indicating whether <see cref="ImportAsync"/> first checks the document against SHACL shapes generated from the entity types in the store and refuses data that does not conform. Off by default.</summary>
+    public bool ValidateAgainstSchema { get; set; }
 
     /// <summary>Guesses the syntax from a file extension.</summary>
     /// <param name="path">A file name or path.</param>
@@ -75,10 +78,19 @@ public sealed class RdfTransfer
     /// <returns>The number of triples read.</returns>
     /// <exception cref="RdfParseException">The document is not valid in that syntax; nothing was sent to the store.</exception>
     /// <exception cref="NotSupportedException">The document holds a term the suite cannot store yet, such as an RDF-star quoted triple (see ADR 0012); nothing was sent to the store.</exception>
+    /// <exception cref="Shacl.ShaclValidationException">Validation is on (<see cref="ValidateAgainstSchema"/>) and the document does not conform; nothing was sent to the store.</exception>
     public async Task<int> ImportAsync(string text, RdfFormat format, Uri? graph = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(text);
         var store = Parse(text, format);
+        if (ValidateAgainstSchema)
+        {
+            var report = await new Shacl.ShaclService(_connector).ValidateAsync(store, cancellationToken).ConfigureAwait(false);
+            if (!report.Conforms)
+            {
+                throw new Shacl.ShaclValidationException(report);
+            }
+        }
 
         // Convert every triple before the first update, so a term that cannot be stored fails the import before anything is written.
         var documents = store.Graphs
@@ -128,6 +140,42 @@ public sealed class RdfTransfer
     /// <exception cref="NotSupportedException">The connector cannot run CONSTRUCT queries.</exception>
     public Task<string> ExportGraphAsync(RdfFormat format, Uri? graph = null, CancellationToken cancellationToken = default) =>
         ExportAsync("?s ?p ?o .", format, graph, cancellationToken);
+
+    /// <summary>
+    /// Finds IRIs in a document that the parser will store in another form: dotNetRDF holds IRIs as <see cref="Uri"/>, which adds a slash after
+    /// a bare host, escapes non-ASCII letters, decodes escaped unreserved characters and lower-cases the host (#215).
+    /// </summary>
+    /// <param name="text">The document.</param>
+    /// <param name="format">Its syntax.</param>
+    /// <param name="limit">The most changes to report.</param>
+    /// <returns>Pairs of the IRI as written and as it will be stored. Empty when nothing changes. The scan reads the text, so an IRI written with <c>\u</c> escapes is not seen.</returns>
+    public static IReadOnlyList<(string Written, string Stored)> FindChangedIris(string text, RdfFormat format, int limit = 5)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var pattern = format == RdfFormat.JsonLd ? JsonLdIri() : AngleIri();
+        var changes = new List<(string, string)>();
+        foreach (System.Text.RegularExpressions.Match match in pattern.Matches(text))
+        {
+            var written = match.Groups[1].Value;
+            if (Uri.TryCreate(written, UriKind.Absolute, out var uri) && !string.Equals(uri.AbsoluteUri, written, StringComparison.Ordinal)
+                && !changes.Any(c => c.Item1 == written))
+            {
+                changes.Add((written, uri.AbsoluteUri));
+                if (changes.Count >= limit)
+                {
+                    break;
+                }
+            }
+        }
+
+        return changes;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("<([^<>\"{}|^`\\\\\\s]+)>", System.Text.RegularExpressions.RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
+    private static partial System.Text.RegularExpressions.Regex AngleIri();
+
+    [System.Text.RegularExpressions.GeneratedRegex("\"@id\"\\s*:\\s*\"([^\"\\\\]+)\"", System.Text.RegularExpressions.RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
+    private static partial System.Text.RegularExpressions.Regex JsonLdIri();
 
     /// <summary>Reads a document into a store of graphs. Exposed so a client can check a file before it imports it.</summary>
     /// <param name="text">The document.</param>

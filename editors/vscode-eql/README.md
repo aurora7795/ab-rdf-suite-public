@@ -21,7 +21,8 @@ cp -r editors/vscode-eql ~/.vscode/extensions/ab-rdf-suite.vscode-eql-0.1.0
 
 Then open [samples/golden.eql](samples/golden.eql), which holds every valid statement of the golden test set.
 
-To package it, run `npx @vscode/vsce package` in this folder.
+To package it, run `npm ci && npm test && npm run package` in this folder; CI does the same and uploads the `.vsix`.
+Install the file with `code --install-extension vscode-eql-0.1.0.vsix`.
 
 ## Licence
 

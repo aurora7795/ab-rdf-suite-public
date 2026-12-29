@@ -2,7 +2,7 @@
 <!-- Highlighting for EQL, generated from the keyword list of the lexer (EqlLexer). Keywords are all upper or all lower case. -->
 <SyntaxDefinition name="Eql" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
   <Color name="Keyword" foreground="#1E50C8" fontWeight="bold" />
-  <Color name="DataType" foreground="#2E8B57" />
+  <Color name="DataType" foreground="#217346" />
   <Color name="String" foreground="#8B4513" />
   <Color name="Number" foreground="#00695C" />
   <Color name="Url" foreground="#8B008B" />

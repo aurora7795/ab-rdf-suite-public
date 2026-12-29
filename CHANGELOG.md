@@ -17,6 +17,50 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Morse: editing an entity's name updates its label when the label was made from the name; the canvas stays at the top left when it is smaller than its pane; the view name is shown when a view is saved; the Recent views list shows file names; the empty canvas says how to add entities; choosing Demo opens the demo view when you connect.
 - The Morse and RobinSPARQL UI tests reported success whatever happened inside them; they now fail when an assertion fails (and Morse's draw with Skia, so PNG export and screenshots are real).
 - The canvas layout leaves room for the boxes as drawn, so they no longer overlap.
+- Morse: the last tab of each kind (Overview, Canvas, Search, Reports, EQL, Types) can no longer be closed; the close button, menu item and middle-click only work while another tab of that kind is open (#131).
+- Morse: on the connection screen Connect, Test and Save no longer sit on top of Import RDF, Open file, New file and Demo: they are two rows, and the second wraps in a narrow window (#140).
+- Morse and RobinSPARQL: page toolbars scroll sideways in narrow windows instead of wrapping into a tall column that left the canvas almost no room (#146).
+- Morse and RobinSPARQL: the windows now have a minimum size, so panels can no longer be squeezed on top of each other (#147).
+- RobinSPARQL: the top bar no longer overprints itself in narrow windows; the connection chip trims the endpoint and the Graph IRI box is narrower (#148).
+- RobinSPARQL: the editor toolbar fits one row in the smallest window (Comment and Uncomment read "# +" and "# −"), and the connection form stays a readable width in wide windows (#149).
+- Morse: the Search tab's columns can no longer overlap, and the form's scrollbar stays visible so the Links section can be found (#150).
+- Morse: in Reports and Search results the link filters and inspector scroll instead of drawing over the Expand, Show all and Reset buttons (#151).
+- Morse: the Canvas types pane button reads "Default colour" so the text is no longer clipped (#152).
+- RobinSPARQL: a PREFIX or BASE prologue on the same line as the statement no longer hides CONSTRUCT, DESCRIBE or an update (#155).
+- RobinSPARQL: a LOAD from an unreachable address shows an error instead of throwing out of the run (#156).
+- Morse: the "Who owns it" report no longer lists the selected entity as one of its own owners (#157).
+- A type with attributes can be created inside a transaction, and a statement that fails inside one leaves nothing behind (#158).
+- A search for an unknown or wrongly cased entity type now says which type does not exist (#159).
+- RobinSPARQL: queries on a file connection now also match named graphs, so the demo data is found without a GRAPH clause (#160).
+- Morse: deleting an entity type or a link type on the Types tab now asks first and says how many entities and links go with it (#161).
+- Morse and RobinSPARQL: deleting a saved connection now asks first (#164).
+- Live tests no longer leave data behind on a shared store or fail when it already holds other types, and a live test now covers the search builder and reports on Fuseki and Oxigraph (#171).
+- MCP server: a wrong entity type or attribute name in `run_eql` ended the whole session with an unhandled exception; it is now an error result that lists the known types, and one bad request can no longer end the stdio loop (found by the evaluation harness, #47).
+- MCP `describe_schema` reported link directionality the wrong way round; `directional` is now true for directional link types (#42).
+- Morse: at the smallest window size the toolbar's scrollbar now has its own row instead of being drawn over the Canvas buttons (#168).
+- Morse: the EQL data type colour is darker on the light theme to meet the contrast minimum, and the contrast check now covers the editor syntax colours (#182).
+- EQL: `DESCRIBE ATTRIBUTE name` now looks the attribute up in the session namespace instead of the fixed legacy namespace `http://morsedata.com/`, so attributes created with a bare name can be described (#188).
+- Morse: EQL keywords, data types and strings keep their light-theme colours after the editor has been shown in the dark theme, so they meet 4.5:1 contrast on the light background (#199).
+- An unreadable `workspace.json` or Windows `credentials.dat` is copied to `<name>.unreadable` before the next save can overwrite it, so a damaged file no longer loses every saved connection or secret (#204).
+- Morse canvas: a store timeout while adding, linking or dropping an entity now shows an error in the status line, and drag and drop failures no longer escape the event handlers (#206).
+- The macOS Keychain store no longer passes the password as a command-line argument; it goes in through standard input, and the stored value is read back to confirm it (#207). Credential tools that print a lot, or never exit, no longer hang the caller: output is drained while input is written, and a tool is killed after 30 seconds (#208).
+- MCP: the read-only guard no longer misses a `SERVICE` clause that follows an IRI containing `#` on the same line (#209).
+- The search builder writes a value such as `1,000` or `1,5` in quotes in its EQL, so the statement is no longer broken by the comma (#216).
+- A store, endpoint or model that does not answer in time is reported as a timeout in the SPARQL workbench, the connection test, the EQL tab and the query assistant, instead of "Cancelled." (#218).
+- A network search refuses an elastic link of more than 10 hops (or elastic links that would plan more than 1000 queries) with a clear error, and a hop count that is not a number is an Ariadne error instead of a crash (#221).
+- `CREATE ENTITY` leaves out an empty value of a number, date or boolean attribute, so copying a search row with `QUERYAS` no longer writes an invalid empty typed value for an attribute the original did not have (#223).
+- A failed save of the open tabs, connections or layout (disk full, read-only profile folder, a locked file) is logged instead of ending the app after a query has run (#226).
+- Testing or running a query on a local file connection whose file is damaged or locked reports the error instead of ending the app (#228).
+- Approving a change set no longer ends the client when the store times out: it says the result is not confirmed and keeps the change set pending; the preview of a change set also reports store errors instead of staying blank (#232).
+- The Reports, Types and Search tabs report a store timeout in their status line instead of ending the client (#234).
+- Entities whose IRI is a `urn:` IRI are found again when a saved view is opened, results are added to the canvas or a report is run, and a store timeout during triple export is reported instead of ending the client (#236).
+- A store that does not answer while an RDF file is imported or exported is reported in the status line instead of ending the client (#240).
+- Exporting results to a file the client cannot write (read-only, locked or full disk) shows the reason in the status line instead of ending RobinSPARQL (#246).
+- A store that does not answer while a Morse entity type picture is set, cleared or synchronised is reported in the status line instead of ending the client (#248).
+- A run history file that cannot be written is reported instead of failing the run, delete or clear action (#250).
+- `CREATE DIRECTIONAL_LINK_TYPE` and `CREATE NON_DIRECTIONAL_LINK_TYPE` stored the direction the wrong way round: a directional link type was saved as symmetric (holding in both directions) and a non-directional one as one-way, the opposite of the Types tab and ALTER ... MODIFY_DIRECTIONALITY. New link types now match them (#252). Link types already created through EQL before this change may be stored the wrong way round and are not changed. To check one, open it in the Types tab (or run `DESCRIBE LINK_TYPE name;`) and compare its directionality with what you meant; to correct it, run `ALTER LINK_TYPE name MODIFY_DIRECTIONALITY DIRECTIONAL;` or `NON_DIRECTIONAL;`.
+- macOS Keychain: a saved password that contains a character outside plain ASCII, such as an accented letter, is no longer refused with "the macOS Keychain did not accept the password" (#207). The `security` tool prints such a password as hexadecimal text, so these passwords are stored with a `utf8hex:` marker and decoded when read; plain ASCII passwords, including those saved by earlier versions, are stored and read as before.
+- Linux: a password saved to the Secret Service (GNOME Keyring, KWallet) is read back after saving and stored again if the keyring kept it empty, which happened for the first secret of a fresh keyring session; if it still does not stay, saving reports the failure (#265).
 
 ### Added
 
@@ -118,13 +162,42 @@ Shared inspector and empty states (Morse): a styled properties inspector on the 
 - Morse: Layout on the Canvas moves the boxes (and the links with them) to their new places over about 0.4 seconds instead of jumping; pressing on the canvas stops the move where it is (#118).
 - Importing a Turtle, N-Quads or JSON-LD document that holds an RDF-star quoted triple now fails before anything is written, with a message that names ADR 0012; before, earlier batches could already be in the store. The ADR records the RDF 1.2 go/no-go and what the pinned dotNetRdf can and cannot read (#18).
 - Licence: the project is released under the MIT licence (`LICENSE`); the NuGet package carries the `MIT` licence expression, the VS Code extension ships the licence file, and the release check now fails a package without it (#56).
+- Releases: tagging a version now also builds self-contained Morse and RobinSPARQL downloads for Windows, Linux and macOS (Apple silicon and Intel) and attaches them, with checksums, to the GitHub Release (#14, #7).
+- Change fragments: each pull request adds one file under `changes/` (and, for UI, filesystem or external API changes, one under `changes/manual/`) instead of editing `CHANGELOG.md` and `docs/manual_testing.md`, so parallel pull requests no longer conflict. `scripts/assemble-changes.py` folds them in at release time, and a CI job requires a fragment or `No changelog: <reason>` in the PR description (#121).
+- `scripts/new-worktree.sh` creates a git worktree from one shared, pre-built clone with a shared NuGet cache, so a new piece of parallel work starts in about a second instead of after a fresh clone and restore; see `docs/dev-worktrees.md` (#123).
+- Ariadne: SHACL shapes are generated from the entity types and their attribute datatypes (`ShaclService`), data can be checked against them with readable messages, and `RdfTransfer.ValidateAgainstSchema` makes an import refuse non-conforming data (opt-in, off by default) (#17).
+- Ask in English: the EQL tab of Morse has a panel where a question is turned into EQL by a model of your choice (a command such as `ollama run`, or a server with a chat-completions API), shown and syntax-checked, and run only on **Run draft**; a draft that changes data needs a second, explicit confirmation. Ariadne gains `EqlPrompt` (schema, grammar and examples as a prompt, shared with the MCP server), `IQueryDrafter` and two drafters (#19).
+- Passwords typed into Morse or RobinSPARQL are now kept by the operating system (macOS Keychain, Linux Secret Service through `secret-tool`, Windows DPAPI) and survive a restart; the environment variable still wins and memory is the fallback (#33).
+- MCP server (`src/AbRdfSuite.Mcp`, `abrdf-mcp`): an AI client over stdio can list the schema (`describe_schema`) and run EQL (`run_eql`, with a dry run) and bounded SPARQL (`run_sparql`) against any SPARQL 1.1 store or an N-Quads file (#42).
+- MCP guardrails for model-written queries: read-only (writes and SPARQL updates, `CONSTRUCT`, `DESCRIBE` and `SERVICE` are refused), row, time, size and statement limits, EQL and SPARQL parsed first with positioned errors a model can fix, and results labelled as untrusted data (#43).
+- MCP server: the schema summary, the EQL grammar and 26 worked examples (checked by a test against the demo data) are offered as resources, and a `write_eql` prompt puts them together to teach a model EQL (#44).
+- Staged change sets with approval: Ariadne stages EQL edits as a reviewable change set (EQL plus the generated SPARQL Update) without touching the store, and applies it as one request only when a person approves; the MCP server offers `propose_change` and `list_changes` with `--changes <folder>`, and `abrdf-mcp changes list|show|approve|reject` decides (#45).
+- Changes tab in Morse: change sets proposed by an AI client (the `--changes` folder of `abrdf-mcp`) are listed with what each would add, change or remove drawn as a graph (signs and colours, with the old and new values listed), and a person approves, which applies the whole set as one request, or rejects with a reason; every decision is in the activity log, and the folder can be set in Settings (#46).
+- Evaluation harness (`eval/AbRdfSuite.Eval`, `abrdf-eval`): 58 questions about the demo dataset, each with reference EQL, reference SPARQL and a checked answer; any model with a command line is scored on EQL (with the prompt the client's assistant sends) and on raw SPARQL by whether its query returns the reference rows (extra columns are fine), and the run is written out with model, date and a hash of the prompts. The first published run (a local 9.5 GB model: 93% correct with EQL, none with raw SPARQL) is in `docs/eval.md` and `docs/eval-results` (#47).
+- VS Code extension for EQL: a grammar snapshot test, `.vsix` packaging in CI on every change, and a tag-driven publish workflow for the Marketplace and Open VSX that waits only for the publisher accounts and tokens (#49).
+- Morse: the Types tab shows a live preview of the entity type being edited (its colour, name and attributes) beside the form, and hides it in narrow windows (#133).
+- Client downloads install like normal apps: macOS builds are a double-clickable `.app` bundle (`Morse.app`, `RobinSPARQL.app`) with an icon, Linux archives include a `.desktop` launcher and `install.sh`, Windows archives include `install.ps1` for a Start menu shortcut, and both apps now have an icon (embedded in the Windows executable and set as the window icon) (#173).
+- Release builds now include a Windows setup `.exe` (per-user, with an uninstaller), a Linux AppImage and a macOS `.dmg` for Morse and RobinSPARQL, next to the existing archives (#180).
+- MCP server: `--http <port>` serves the Streamable HTTP transport. It binds to loopback by default, needs a bearer token for any other address, and offers `propose_change` over HTTP only with `--http-allow-changes` (#191).
 
 ### Changed
 
 - The new solution now targets net11.0 with the .NET 11 SDK (ADR 0003).
 - AriadneEngine.csproj now references the committed dlls/NLog.dll via a HintPath, so MasterProject.sln builds again (#10).
 - Replaced internal hostnames, TFS server names, AD usernames and a machine name in config, test sources, solution files and docs with placeholders such as `localhost` and `example.org`; `DefaultConnections.morse` is now a single sample connection (#3).
+- CI: the macOS build and test run nightly, on version tags and on demand instead of on every pull request, so its slow runner no longer queues in front of merges (#122).
+- Morse: form pages share one "form column" style: fields stop at 600 px and sit at the left of the page instead of stretching across a wide window; it is used on the Types forms and the connection screen (#134).
+- Morse: on the Types page the From types and To types of a link type are drop-downs with a tick box for each entity type in the store, instead of free text; a type named by the link type that no longer exists is listed as such so it can be unticked (#136).
+- Morse: the window has a fixed size (1000 by 640, no resizing or maximising) while it shows the connection screen; once connected it resizes as before, and Disconnect brings the fixed size back (#142).
+- Morse: on the Search tab the pattern canvas gets about four fifths of the height and the form view of the pattern the rest (the splitter still moves it), and the hint on an empty canvas is centred in the visible area (#144).
+- EQL and SPARQL keywords are now blue instead of red, so they no longer look like errors; strings are brown (#153).
+- The Docker test stores (Fuseki, Oxigraph) now listen on `127.0.0.1` by default; set `BIND_ADDRESS=0.0.0.0` to expose them on a trusted network (#205).
+- Importing an RDF file warns when the parser stores an IRI in another form than the file wrote it (a bare host gains a slash, non-ASCII letters are escaped); the behaviour is documented in `docs/api-outline.md` (#215).
+- Morse asks before it deletes an entity or a link from the canvas (button, Delete or Backspace key, context menu), because the delete cannot be undone (#238).
+- The evaluation harness has results for a second, larger local model (qwen3:8b: EQL 89.7%, raw SPARQL 48.3%), published in `docs/eval-results/` and summarised in `docs/eval.md` (#197).
+- The client builds workflow now installs each packaged Morse and RobinSPARQL download on a Windows, Linux or macOS runner, opens it and checks that it keeps running (#257).
 
 ### Removed
 
 - `AriadneInfo` placeholder and its smoke test, superseded by the real library and its tests.
+- Ariadne: the legacy XML layer is gone before the first release. `EqlXmlWriter`, `EqlParser.Parse`, `IEqlTranslator`, `AriadneXmlExecutor`, `AriadneSession.ExecuteXmlAsync` and the XML form of network search are removed; EQL runs from the syntax tree only, and `AriadneSession` takes an `IEqlCompiler` such as `EqlTranslator`. Answers are still the `Results` XML. The comparison with the XML path is replaced by golden SPARQL files (#54, [ADR 0009](docs/adr/0009-eql-direct-compilation.md)).

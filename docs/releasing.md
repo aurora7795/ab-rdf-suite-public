@@ -8,7 +8,7 @@ How a release is cut for the three kinds of artefact: the NuGet package, the cli
 | --- | --- | --- | --- |
 | NuGet package `AbRdfSuite.Ariadne` | `vX.Y.Z` or `vX.Y.Z-preview.N` | Pushing the tag runs [the Release workflow](../.github/workflows/release.yml) | Pipeline in place; first publish waits for the owner's nuget.org setup |
 | Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | [The Client builds workflow](../.github/workflows/clients.yml) attaches self-contained archives to the same GitHub Release ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14)) | Workflow in place; untested on a real tag |
-| VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | Its own workflow when it exists ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)) | Not packaged yet |
+| VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | `vscode-eql.yml` ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)) | Built and tested on every change; not published yet |
 
 The package version comes from the tag and nothing else. Do not edit a version in a project file. The package carries the licence expression `MIT` from `Directory.Build.props`, and `scripts/verify-package.sh` fails any package without it, so a tagged release cannot ship unlicensed. A tag that is not `vX.Y.Z[-preview.N]` is ignored by the library, so the extension tag does not disturb it.
 
@@ -48,8 +48,8 @@ scripts/release-notes.sh Unreleased
 
 These cannot be done by the workflow:
 
-1. On nuget.org, reserve the package ID `AbRdfSuite.Ariadne` under the owning account.
-2. Add a trusted publishing policy for this repository, the workflow file `release.yml` and the environment `nuget`.
+1. nuget.org cannot reserve a single package ID ahead of publishing: the first successful publish of `AbRdfSuite.Ariadne` claims the ID for the owning account. Optionally, to protect the `AbRdfSuite.` prefix, email <account@nuget.org> with the owner display name and the prefix you want reserved (see [ID prefix reservation](https://learn.microsoft.com/en-us/nuget/nuget-org/id-prefix-reservation)); this is separate, needs their approval, and is not required for the release.
+2. On nuget.org (your user name, Trusted Publishing), add a policy for this repository: repository owner `aurora7795`, repository `ab-rdf-suite-public`, workflow file `release.yml` (file name only) and environment `nuget`. The policy owner must be the account that should own the package, and its scope must allow publishing new packages, since the ID does not exist yet. A public repository gives a permanent policy; a private one is active for 7 days and is restarted from the same page if the first publish is later.
 3. In the repository settings, create the environment `nuget`, require a reviewer, and set the variable `NUGET_USER` to the nuget.org user name that owns the policy.
 4. If trusted publishing is not available, create an API key limited to `AbRdfSuite.Ariadne` and store it as a secret of the `nuget` environment; the publish step then needs a one-line change from the login output to that secret.
 
@@ -67,16 +67,29 @@ If a tag was pushed by mistake before the publish job was approved, reject the a
 
 The Client builds workflow runs on the same `vX.Y.Z` tag, in parallel with the Release workflow, and needs no approval. For each of Morse and RobinSPARQL it publishes a self-contained single-file build (the .NET runtime is inside, so nothing needs installing) for `win-x64`, `linux-x64`, `osx-arm64` and `osx-x64`, and attaches the archives and `SHA256SUMS.txt` to the GitHub Release. Whichever workflow finishes first creates the release; the other adds its files and sets the title and notes.
 
-| Platform | Archive | Run it |
+| Platform | Archive | Install and run |
 | --- | --- | --- |
-| Windows (x64) | `AbRdfSuite-<app>-<version>-win-x64.zip` | Unzip, run `AbRdfSuite.<app>.exe`. SmartScreen warns about an unsigned app: More info, Run anyway. |
-| Linux (x64) | `AbRdfSuite-<app>-<version>-linux-x64.tar.gz` | `tar xzf` it and run `./AbRdfSuite.<app>`. |
-| macOS (Apple silicon, Intel) | `...-osx-arm64.tar.gz`, `...-osx-x64.tar.gz` | Extract and run `./AbRdfSuite.<app>`. The binary is unsigned and not notarised, so Gatekeeper blocks a downloaded copy: run `xattr -d com.apple.quarantine AbRdfSuite.<app>` once. |
+| Windows (x64) installer | `AbRdfSuite-<app>-<version>-win-x64-setup.exe` | Double-click. A per-user installer (no administrator rights): it copies the app to `%LOCALAPPDATA%\Programs\AbRdfSuite`, adds a Start menu entry and an entry in Settings, Apps to uninstall it. SmartScreen warns about an unsigned installer: More info, Run anyway. |
+| Linux (x64) AppImage | `AbRdfSuite-<app>-<version>-linux-x64.AppImage` | `chmod +x` it and double-click or run it; nothing is installed. Needs FUSE 2 (`libfuse2`) on most distributions; without it, `./<file>.AppImage --appimage-extract-and-run` works. |
+| macOS disk image | `AbRdfSuite-<app>-<version>-osx-arm64.dmg`, `...-osx-x64.dmg` | Double-click, drag the app onto the Applications shortcut in the window, eject. The first launch needs the Gatekeeper steps below. |
+| Windows (x64) | `AbRdfSuite-<app>-<version>-win-x64.zip` | Unzip. `AbRdfSuite.<app>.exe` runs directly and carries the app icon. To add a Start menu entry, run `powershell -ExecutionPolicy Bypass -File install.ps1` (`-Uninstall` removes it). SmartScreen warns about an unsigned app: More info, Run anyway. |
+| Linux (x64) | `AbRdfSuite-<app>-<version>-linux-x64.tar.gz` | `tar xzf` it, then run `./install.sh`: it copies the app to `~/.local/share/abrdfsuite`, adds an application-menu entry with the icon and a command in `~/.local/bin`. `./install.sh --uninstall` removes it. Running `./AbRdfSuite.<app>` directly also works. |
+| macOS (Apple silicon, Intel) | `AbRdfSuite-<app>-<version>-osx-arm64.zip`, `...-osx-x64.zip` | Unzip (Safari does it for you) to get `Morse.app` or `RobinSPARQL.app`, drag it to Applications and double-click. The app is unsigned and not notarised, so Gatekeeper blocks the first launch: right-click the app, choose Open, then Open again (or System Settings, Privacy and Security, Open Anyway). From a terminal, `xattr -dr com.apple.quarantine <app>.app` does the same. |
+
+The icons are in [assets/icons](../assets/icons) and are drawn by `scripts/make-icons.py`; the templates for the `Info.plist`, the Linux launcher and the install scripts are in [packaging](../packaging). The icon is also embedded in the Windows executable and set as the window icon on every platform.
 
 A pull request that changes `clients.yml` or `scripts/package-client.sh`, and a manual run, build the archives and upload them as workflow artefacts without touching any release. Locally: `scripts/package-client.sh Morse linux-x64 0.0.0-dev dist`.
 
-Code signing, notarisation, an installer and a `.app` bundle are not done; they are tracked in separate issues.
+Code signing and notarisation are not done ([#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)); the `.dmg`, the AppImage and the Windows installer are unsigned until then. The Windows installer is built with NSIS from [installer.nsi.in](../packaging/windows/installer.nsi.in) (`INSTALLER=1 scripts/package-client.sh ...` needs `makensis`), the AppImage with `appimagetool` (pinned and checksummed in `clients.yml`), and the disk image by `scripts/make-dmg.sh` on a macOS runner (`hdiutil`).
+
+### Opening the downloads on real machines
+
+After the packages are built, the `smoke` jobs of `clients.yml` install each one the way a user would on a runner of the same system, start the app, wait 15 seconds and check that the process still runs and owns a window, and upload a screenshot (`smoke-<app>-<rid>`). Windows runs the setup program silently and also the unzipped exe, Linux runs the AppImage and the tarball's `install.sh`, macOS opens the app from the mounted disk image and from the zip. They run on pull requests that touch the packaging, on tags and by hand (Actions, Client builds, Run workflow), and are not required checks.
+
+They cannot show a Windows SmartScreen warning or a macOS Gatekeeper dialog, because files that come from a workflow have not been downloaded by a browser. Runners also have a virtual or empty desktop, so they say nothing about how the window looks on a real display or on Wayland. The first check on a real machine in [manual testing](manual_testing.md) still covers those.
 
 ## The VS Code extension
 
-Not packaged yet. It is released from its own `vscode-eql-vX.Y.Z` tag to the Visual Studio Marketplace and Open VSX with stored tokens, independently of the NuGet versions ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)). Update this page and the table above when it lands.
+The extension in [editors/vscode-eql](../editors/vscode-eql) is built by `.github/workflows/vscode-eql.yml`. Every pull request that touches it tokenises `samples/*.eql` with `vscode-tmgrammar-test` against the stored snapshot (`npm test` in the folder; `npm run test:update` after a deliberate grammar change), packages it with `vsce` and uploads the `.vsix` as a workflow artefact.
+
+It is released from its own `vscode-eql-vX.Y.Z` tag, independently of the NuGet versions. The tag must equal `version` in `editors/vscode-eql/package.json` (the workflow checks). The publish job pushes the `.vsix` to the Visual Studio Marketplace with the `VSCE_PAT` repository secret and to Open VSX with `OVSX_PAT`; a registry whose secret is not set is skipped. One-time setup, by the repository owner: register the `ab-rdf-suite` publisher on the Marketplace and the namespace on Open VSX, create a token on each, and add them as the two secrets. Until then the extension is installed from the artefact (`code --install-extension vscode-eql-0.1.0.vsix`).
