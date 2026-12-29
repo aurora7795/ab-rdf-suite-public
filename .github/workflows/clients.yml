@@ -4,6 +4,7 @@ name: Client builds
 # Pull requests that touch this file and manual runs build the archives and upload them as workflow artefacts.
 # Pushing a tag vMAJOR.MINOR.PATCH[-preview.N] also attaches them to the GitHub Release of that tag.
 # A smoke job then installs each package on a runner of its own OS and opens it (#257); it is not a required check.
+# The same tag also builds the Claude Desktop bundles of the MCP server, abrdf-mcp (#271).
 # See docs/releasing.md.
 on:
   push:
@@ -13,6 +14,9 @@ on:
       - '.github/workflows/clients.yml'
       - 'scripts/package-client.sh'
       - 'scripts/make-dmg.sh'
+      - 'scripts/package-mcpb.sh'
+      - 'scripts/smoke-mcpb.sh'
+      - 'src/AbRdfSuite.Mcp/**'
       - 'packaging/**'
       - 'assets/icons/**'
   workflow_dispatch:
@@ -31,7 +35,7 @@ jobs:
         rid: [win-x64, linux-x64, osx-arm64, osx-x64]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Work out the version
@@ -60,6 +64,60 @@ jobs:
           name: client-${{ matrix.app }}-${{ matrix.rid }}
           path: dist/*
           if-no-files-found: error
+
+  mcpb:
+    name: MCP server bundle ${{ matrix.rid }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [win-x64, osx-arm64, osx-x64]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish and pack the bundle
+        run: scripts/package-mcpb.sh "${{ matrix.rid }}" "${{ steps.version.outputs.version }}" dist
+      - name: Check the manifest with the MCPB tool
+        run: |
+          mkdir check && unzip -q dist/*.mcpb manifest.json icon.png -d check
+          npx --yes @anthropic-ai/mcpb validate check/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: client-mcp-${{ matrix.rid }}
+          path: dist/*.mcpb
+          if-no-files-found: error
+
+  smoke-mcpb:
+    name: Start the MCP bundle ${{ matrix.rid }} on ${{ matrix.os }}
+    needs: mcpb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: macos-latest, rid: osx-arm64 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: client-mcp-${{ matrix.rid }}
+          path: dist
+      - name: Start the server from the bundle as the host does
+        shell: bash
+        run: scripts/smoke-mcpb.sh dist/*.mcpb samples/demo.nq
 
   dmg:
     name: ${{ matrix.app }} ${{ matrix.rid }} dmg
@@ -171,7 +229,7 @@ jobs:
   attach:
     name: Attach to the GitHub Release
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [build, dmg]
+    needs: [build, dmg, mcpb]
     runs-on: ubuntu-latest
     permissions:
       contents: write

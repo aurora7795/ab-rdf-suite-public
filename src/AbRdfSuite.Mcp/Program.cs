@@ -5,6 +5,7 @@ using AbRdfSuite.Mcp;
 // abrdf-mcp: a read-only MCP server (stdio) over a SPARQL 1.1 store or an N-Quads file. See src/AbRdfSuite.Mcp/README.md.
 var positional = args.TakeWhile(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();
 var arguments = ParseArguments(args.Skip(positional.Count).ToArray());
+StoreArgument.Apply(arguments);
 var isChanges = positional.Count > 0 && positional[0] == "changes";
 if (arguments.ContainsKey("help") || arguments.ContainsKey("h")
     || (isChanges ? !arguments.ContainsKey("changes") : !arguments.ContainsKey("endpoint") && !arguments.ContainsKey("file")))
@@ -15,6 +16,7 @@ if (arguments.ContainsKey("help") || arguments.ContainsKey("h")
           --endpoint <url>          SPARQL query endpoint (Fuseki, Oxigraph, GraphDB, ...)
           --update-endpoint <url>   SPARQL update endpoint (approving changes only; defaults to --endpoint)
           --file <path.nq>          an N-Quads file, loaded in memory (never written)
+          --store <url or path>     --endpoint when it starts with http:// or https://, otherwise --file
           --namespace <iri>         Ariadne namespace for bare type names
           --max-rows <n>            most rows per call (default 200)
           --timeout <seconds>       most time per call (default 30)
@@ -88,6 +90,8 @@ try
             e.Cancel = true;
             stop.Cancel();
         };
+        // Start before announcing, so that "listening on" means the socket accepts connections.
+        transport.Start();
         await Console.Error.WriteLineAsync($"abrdf-mcp listening on http://{bind}:{httpPort}{HttpTransport.Path} ({(string.IsNullOrEmpty(token) ? "no token" : "bearer token required")}, {(offered is null ? "read-only" : "propose_change on")})");
         await transport.RunAsync(stop.Token);
         return 0;
