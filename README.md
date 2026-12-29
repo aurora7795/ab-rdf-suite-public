@@ -32,7 +32,7 @@ RobinSPARQL, a 25-second clip: run a SPARQL query against a local copy of the sa
 ## What you get
 
 - **Ariadne**, a .NET library that maps entity and link DDL and DML, search and network search onto RDF and SPARQL.
-- **A read-only MCP server** ([src/AbRdfSuite.Mcp](src/AbRdfSuite.Mcp/README.md)) that gives an AI client the schema and bounded EQL and SPARQL queries over stdio.
+- **A read-only MCP server** ([src/AbRdfSuite.Mcp](src/AbRdfSuite.Mcp/README.md); setup for each client in [Connect an AI client](docs/mcp-clients.md)) that gives an AI client the schema and bounded EQL and SPARQL queries over stdio.
 - **EQL**, a small language for types, data and queries, compiled to SPARQL. Every statement is covered by a golden test.
 - **Morse**, a desktop app to draw, search and edit your data as a network: canvas, pattern search, reports, an EQL
   console and a type editor.
