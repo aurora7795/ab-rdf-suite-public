@@ -43,6 +43,7 @@ nav:
       - Demo walkthrough: demo-walkthrough.md
       - Running the clients: running.md
       - Connecting to a store: connecting-stores.md
+      - Connect an AI client: mcp-clients.md
       - Credentials: credentials.md
       - EQL grammar: eql-grammar.md
       - "Ask in English: the EQL assistant": assistant.md

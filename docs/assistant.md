@@ -4,7 +4,7 @@ The EQL tab of Morse has an **Ask in English** panel (#19). You type a question,
 
 ## What happens
 
-1. **Draft EQL.** Morse builds one prompt from your store's schema (the entity types, their attributes and the link types), the EQL grammar and 26 worked examples, and sends it to the model you chose. This is the same material the MCP server hands to an agent (`write_eql`, see the [MCP server](../src/AbRdfSuite.Mcp/README.md)).
+1. **Draft EQL.** Morse builds one prompt from your store's schema (the entity types, their attributes and the link types), the EQL grammar and 26 worked examples, and sends it to the model you chose. This is the same material the MCP server hands to an agent (`write_eql`, see the [MCP server](../src/AbRdfSuite.Mcp/README.md) and [Connect an AI client](mcp-clients.md)).
 2. **Read it.** The reply is shown in the panel and checked with the EQL parser. A draft that does not parse says where, and cannot run.
 3. **Run it.** **Run draft** runs the text as shown (you can edit it first) and the results appear in the Results tab with the SPARQL it generated. **Copy to editor** moves it to the editor instead.
 4. **Changes need a second yes.** A draft that would create, change or delete data or types shows a tick box, *This draft would change data or types. I have read it and want it to run.* Run stays off until it is ticked, and editing the draft clears the tick. The model is asked not to write changes unless you asked for one, but the tick box is the guard.
