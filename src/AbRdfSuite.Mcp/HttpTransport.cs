@@ -55,6 +55,11 @@ public sealed class HttpTransport : IDisposable
     /// <summary>Starts accepting requests in the background.</summary>
     public void Start()
     {
+        if (_loop is not null)
+        {
+            return;
+        }
+
         _listener.Start();
         _stop = new CancellationTokenSource();
         _loop = Task.Run(() => AcceptAsync(_stop.Token));
