@@ -61,8 +61,8 @@ transitive ones. Test-only packages are left out. CI fails when the file is out 
 | Microsoft.CodeCoverage | 17.14.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Configuration | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Configuration.Abstractions | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
-| Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.16 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
-| Microsoft.Extensions.Logging.Abstractions | 10.0.16 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| Microsoft.Extensions.DependencyInjection.Abstractions | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| Microsoft.Extensions.Logging.Abstractions | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Primitives | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Msagl | 1.1.6 | MIT | https://licenses.nuget.org/MIT | Copyright © Microsoft Corporation |
 | Microsoft.NET.Test.Sdk | 17.14.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
@@ -80,6 +80,7 @@ transitive ones. Test-only packages are left out. CI fails when the file is out 
 | SkiaSharp.NativeAssets.Win32 | 3.119.4 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | SSH.NET | 2026.0.0 | MIT | https://licenses.nuget.org/MIT | Copyright © Renci 2010-2026 |
 | System.Configuration.ConfigurationManager | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| System.Diagnostics.DiagnosticSource | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | System.Diagnostics.EventLog | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | System.Reflection.TypeExtensions | 4.7.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | System.Security.Cryptography.ProtectedData | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |

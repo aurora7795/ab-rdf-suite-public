@@ -88,6 +88,8 @@ try
             e.Cancel = true;
             stop.Cancel();
         };
+        // Start before announcing, so that "listening on" means the socket accepts connections.
+        transport.Start();
         await Console.Error.WriteLineAsync($"abrdf-mcp listening on http://{bind}:{httpPort}{HttpTransport.Path} ({(string.IsNullOrEmpty(token) ? "no token" : "bearer token required")}, {(offered is null ? "read-only" : "propose_change on")})");
         await transport.RunAsync(stop.Token);
         return 0;
