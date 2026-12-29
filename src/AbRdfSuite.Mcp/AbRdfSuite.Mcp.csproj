@@ -4,8 +4,44 @@
     <RootNamespace>AbRdfSuite.Mcp</RootNamespace>
     <AssemblyName>abrdf-mcp</AssemblyName>
     <Description>Model Context Protocol server over Ariadne: typed entities, schema and EQL for any SPARQL 1.1 store.</Description>
+    <!-- A .NET tool listed as an MCP server (#270): clients start it with dnx AbRdfSuite.Mcp (with the yes option).
+         `dotnet pack` makes one self-contained package per platform and a small pointer package that names them. -->
+    <IsPackable>true</IsPackable>
+    <PackageId>AbRdfSuite.Mcp</PackageId>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>abrdf-mcp</ToolCommandName>
+    <PackageType>McpServer</PackageType>
+    <!-- The tool must not need a .NET runtime: dnx comes with the .NET 10 SDK, and this server targets .NET 11. -->
+    <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64;osx-x64</RuntimeIdentifiers>
+    <ToolPackageRuntimeIdentifiers>win-x64;linux-x64;osx-arm64;osx-x64</ToolPackageRuntimeIdentifiers>
+    <PackageTags>mcp;mcp-server;model-context-protocol;rdf;sparql;eql;fuseki;oxigraph</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- The pointer package holds no binaries, so it has no symbols; an empty .snupkg fails to pack. -->
+    <IncludeSymbols Condition="'$(RuntimeIdentifier)' == ''">false</IncludeSymbols>
+    <!-- Version comes from the git tag, the same one as AbRdfSuite.Ariadne (ADR 0009). -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+    <MinVerDefaultPreReleaseIdentifiers>preview.0</MinVerDefaultPreReleaseIdentifiers>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AbRdfSuite.Ariadne\AbRdfSuite.Ariadne.csproj" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="server.json.in" />
+  </ItemGroup>
+  <!-- .mcp/server.json tells nuget.org and MCP clients how to run the package. It is written from server.json.in with
+       the package version, so it can never name another version than the one it ships in. -->
+  <Target Name="StampServerJson" BeforeTargets="GenerateNuspec;_GetPackageFiles" DependsOnTargets="MinVer" Condition="'$(PackAsTool)' == 'true'">
+    <PropertyGroup>
+      <ServerJsonPath>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)server.json</ServerJsonPath>
+      <ServerJsonText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/server.json.in').Replace('@VERSION@', '$(PackageVersion)'))</ServerJsonText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(ServerJsonPath)" Lines="$(ServerJsonText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <None Include="$(ServerJsonPath)" Pack="true" PackagePath=".mcp/server.json" />
+    </ItemGroup>
+  </Target>
 </Project>

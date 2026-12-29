@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.aurora7795/ab-rdf-suite",
+  "title": "AB RDF Suite",
+  "description": "Read-only entity, schema and EQL queries over any SPARQL 1.1 store or N-Quads file.",
+  "websiteUrl": "https://github.com/aurora7795/ab-rdf-suite-public",
+  "version": "@VERSION@",
+  "repository": { "url": "https://github.com/aurora7795/ab-rdf-suite-public", "source": "github" },
+  "packages": [
+    {
+      "registryType": "nuget",
+      "registryBaseUrl": "https://api.nuget.org",
+      "identifier": "AbRdfSuite.Mcp",
+      "version": "@VERSION@",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--store",
+          "description": "A SPARQL query endpoint such as http://localhost:3030/ds/sparql, or the path of an N-Quads (.nq) file. A file is only read, never written.",
+          "isRequired": true,
+          "format": "string",
+          "value": "{store}",
+          "variables": { "store": { "description": "SPARQL endpoint URL or N-Quads file path", "isRequired": true } }
+        },
+        {
+          "type": "named",
+          "name": "--namespace",
+          "description": "Namespace of the entity type names, for example http://example.org/demo#.",
+          "format": "string",
+          "value": "{namespace}",
+          "variables": { "namespace": { "description": "Ariadne namespace for bare type names", "isRequired": false } }
+        }
+      ]
+    }
+  ]
+}

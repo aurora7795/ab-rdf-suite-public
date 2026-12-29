@@ -7,6 +7,7 @@ How a release is cut for the three kinds of artefact: the NuGet package, the cli
 | Artefact | Tag | Triggered by | Status |
 | --- | --- | --- | --- |
 | NuGet package `AbRdfSuite.Ariadne` | `vX.Y.Z` or `vX.Y.Z-preview.N` | Pushing the tag runs [the Release workflow](../.github/workflows/release.yml) | Pipeline in place; first publish waits for the owner's nuget.org setup |
+| NuGet tool `AbRdfSuite.Mcp` (the MCP server) and its entry in the MCP Registry | the same `vX.Y.Z` tag | The same Release workflow pushes five packages and then lists the server in the registry ([#270](https://github.com/aurora7795/ab-rdf-suite-public/issues/270)) | Pipeline in place; first publish waits for the next tag |
 | Client builds (Morse, RobinSPARQL) | the same `vX.Y.Z` tag | [The Client builds workflow](../.github/workflows/clients.yml) attaches self-contained archives to the same GitHub Release ([#14](https://github.com/aurora7795/ab-rdf-suite-public/issues/14)) | Workflow in place; untested on a real tag |
 | VS Code extension `vscode-eql` | `vscode-eql-vX.Y.Z` | `vscode-eql.yml` ([#49](https://github.com/aurora7795/ab-rdf-suite-public/issues/49)) | Built and tested on every change; not published yet |
 
@@ -47,6 +48,12 @@ scripts/release-notes.sh Unreleased
 ## MCP server bundles
 
 The same workflow builds the Claude Desktop bundles of `abrdf-mcp` ([#271](https://github.com/aurora7795/ab-rdf-suite-public/issues/271)): `AbRdfSuite-mcp-<version>-<rid>.mcpb` for `win-x64`, `osx-arm64` and `osx-x64`, attached to the release with the other archives and covered by `SHA256SUMS.txt`. A bundle is a zip holding `manifest.json` ([template](../packaging/mcpb/manifest.json.in)), an icon, the licence files and the self-contained server in `server/`. `scripts/package-mcpb.sh <rid> <version> <dir>` builds one; `scripts/smoke-mcpb.sh <bundle> <file.nq>` starts the server from it the way the host does, from the manifest's command and arguments, and asks for the tools and the schema. CI runs that on Windows and macOS, and validates every manifest with `@anthropic-ai/mcpb validate`. Install steps for users are in the [server README](../src/AbRdfSuite.Mcp/README.md#install-in-claude-desktop-no-net-needed). The bundles are unsigned (see [#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)).
+
+## MCP server tool and registry listing
+
+`AbRdfSuite.Mcp` is a .NET tool with the `McpServer` package type, so nuget.org shows it as an MCP server and clients run it with `dnx AbRdfSuite.Mcp --yes`. It is five packages with one version (from the tag, like the library): `AbRdfSuite.Mcp.win-x64`, `.linux-x64`, `.osx-arm64`, `.osx-x64` (each self-contained, about 40 MB) and the small pointer package `AbRdfSuite.Mcp` that names them. They must be pushed in that order, pointer last, which the workflow does. `.mcp/server.json` inside the package is written from `src/AbRdfSuite.Mcp/server.json.in` at pack time, so its version cannot drift; `scripts/verify-mcp-package.sh` checks the packages, and the workflow installs the tool from them and starts it with no .NET on the path.
+
+After the nuget.org push the `registry` job waits until nuget.org serves the package, downloads `mcp-publisher` (a pinned version, checked with cosign), signs in with the workflow's GitHub identity (OIDC, no secret) and publishes `io.github.aurora7795/ab-rdf-suite`. It needs no extra approval. If it fails, the packages are already published: fix the cause and re-run that job from the Actions page. A listing cannot be deleted by us; publish a later version instead. Dry runs build, verify and install the tool but publish nothing.
 
 ## One-time setup (owner)
 

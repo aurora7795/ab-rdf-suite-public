@@ -1,10 +1,20 @@
 # AbRdfSuite.Mcp
 
+<!-- mcp-name: io.github.aurora7795/ab-rdf-suite -->
+
 A [Model Context Protocol](https://modelcontextprotocol.io) server over Ariadne. An MCP client (Claude Desktop, Claude Code, an IDE agent) gets the store's schema and can run EQL and bounded SPARQL against any SPARQL 1.1 store. It speaks JSON-RPC over standard input and output (the stdio transport) and has no dependencies beyond Ariadne.
 
 **By default this server is read-only.** Nothing it offers can change the store (see Guardrails). With `--changes <folder>` an agent can also *propose* changes, which a person approves or rejects (see Proposing changes); the agent can never approve its own.
 
 ## Run it
+
+With the .NET 10 SDK or later installed, no clone or build is needed: `dnx` downloads the tool from nuget.org and runs it (the packages are self-contained, so no .NET 11 runtime is needed either). `--yes` accepts the download without asking, which a client cannot answer.
+
+```bash
+dnx AbRdfSuite.Mcp@0.1.0-preview.2 --yes -- --store http://localhost:3030/ds/sparql --namespace http://example.org/demo#
+```
+
+To keep it installed, `dotnet tool install --global AbRdfSuite.Mcp --prerelease` gives a command called `abrdf-mcp`. The server is also listed in the [MCP Registry](https://registry.modelcontextprotocol.io/) as `io.github.aurora7795/ab-rdf-suite`. From a clone of this repository:
 
 ```bash
 dotnet run --project src/AbRdfSuite.Mcp -- --endpoint http://localhost:3030/ds/sparql --namespace http://example.org/demo#
@@ -13,6 +23,7 @@ dotnet run --project src/AbRdfSuite.Mcp -- --file samples/demo.nq --namespace ht
 
 | Option | Meaning |
 | --- | --- |
+| `--store <url or path>` | One setting for either: an `http://` or `https://` value is used as `--endpoint`, anything else as `--file`. |
 | `--endpoint <url>` | SPARQL query endpoint (Fuseki, Oxigraph, GraphDB, Virtuoso, ...). |
 | `--file <path.nq>` | An N-Quads file, loaded into memory and never written. |
 | `--store <url or path>` | One setting for either: an `http://` or `https://` value is used as `--endpoint`, anything else as `--file`. The Claude Desktop bundle uses it. |
