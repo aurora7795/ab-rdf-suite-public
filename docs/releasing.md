@@ -44,6 +44,10 @@ scripts/release-notes.sh Unreleased
 4. The workflow publishes the package and its symbols to nuget.org and creates the GitHub Release with the notes and both files attached; versions with a suffix are marked as a prerelease.
 5. Run the first-publish check in [manual testing](manual_testing.md) after the first release, and the install check after every release.
 
+## MCP server bundles
+
+The same workflow builds the Claude Desktop bundles of `abrdf-mcp` ([#271](https://github.com/aurora7795/ab-rdf-suite-public/issues/271)): `AbRdfSuite-mcp-<version>-<rid>.mcpb` for `win-x64`, `osx-arm64` and `osx-x64`, attached to the release with the other archives and covered by `SHA256SUMS.txt`. A bundle is a zip holding `manifest.json` ([template](../packaging/mcpb/manifest.json.in)), an icon, the licence files and the self-contained server in `server/`. `scripts/package-mcpb.sh <rid> <version> <dir>` builds one; `scripts/smoke-mcpb.sh <bundle> <file.nq>` starts the server from it the way the host does, from the manifest's command and arguments, and asks for the tools and the schema. CI runs that on Windows and macOS, and validates every manifest with `@anthropic-ai/mcpb validate`. Install steps for users are in the [server README](../src/AbRdfSuite.Mcp/README.md#install-in-claude-desktop-no-net-needed). The bundles are unsigned (see [#172](https://github.com/aurora7795/ab-rdf-suite-public/issues/172)).
+
 ## One-time setup (owner)
 
 These cannot be done by the workflow:

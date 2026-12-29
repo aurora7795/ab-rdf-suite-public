@@ -1,0 +1,45 @@
+{
+  "manifest_version": "0.3",
+  "name": "abrdf-mcp",
+  "display_name": "AB RDF Suite",
+  "version": "@VERSION@",
+  "description": "Ask questions of an RDF store from Claude: entity types, links and EQL over any SPARQL 1.1 store or an N-Quads file. Read-only.",
+  "long_description": "Gives Claude the schema of your RDF store and lets it run read-only EQL and bounded SPARQL queries. Point it at a SPARQL endpoint (Fuseki, Oxigraph, GraphDB, Virtuoso) or at an N-Quads file. Nothing it offers can change the store. Unsigned preview build.",
+  "author": { "name": "Martin Bradford Gago", "url": "https://github.com/aurora7795/ab-rdf-suite-public" },
+  "repository": { "type": "git", "url": "https://github.com/aurora7795/ab-rdf-suite-public" },
+  "homepage": "https://github.com/aurora7795/ab-rdf-suite-public",
+  "documentation": "https://github.com/aurora7795/ab-rdf-suite-public/blob/main/src/AbRdfSuite.Mcp/README.md",
+  "support": "https://github.com/aurora7795/ab-rdf-suite-public/issues",
+  "license": "MIT",
+  "keywords": ["rdf", "sparql", "eql", "knowledge-graph"],
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/abrdf-mcp@EXT@",
+    "mcp_config": {
+      "command": "${__dirname}/server/abrdf-mcp@EXT@",
+      "args": ["--store", "${user_config.store}", "--namespace", "${user_config.namespace}"]
+    }
+  },
+  "tools": [
+    { "name": "describe_schema", "description": "List the entity and link types of the store." },
+    { "name": "run_eql", "description": "Run read-only EQL." },
+    { "name": "run_sparql", "description": "Run a bounded SPARQL SELECT or ASK." }
+  ],
+  "user_config": {
+    "store": {
+      "type": "string",
+      "title": "Store",
+      "description": "A SPARQL query endpoint such as http://localhost:3030/ds/sparql, or the full path of an N-Quads (.nq) file. A file is only read, never written.",
+      "required": true
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "description": "The namespace of your entity type names, for example http://example.org/demo#. Used for type names that are not full IRIs.",
+      "default": "http://example.org/demo#",
+      "required": true
+    }
+  },
+  "compatibility": { "platforms": ["@PLATFORM@"] }
+}

@@ -15,6 +15,7 @@ dotnet run --project src/AbRdfSuite.Mcp -- --file samples/demo.nq --namespace ht
 | --- | --- |
 | `--endpoint <url>` | SPARQL query endpoint (Fuseki, Oxigraph, GraphDB, Virtuoso, ...). |
 | `--file <path.nq>` | An N-Quads file, loaded into memory and never written. |
+| `--store <url or path>` | One setting for either: an `http://` or `https://` value is used as `--endpoint`, anything else as `--file`. The Claude Desktop bundle uses it. |
 | `--namespace <iri>` | Ariadne namespace for type names that are not IRIs, such as `Person`. |
 | `--max-rows <n>` | The most rows one call returns (default 200). |
 | `--timeout <seconds>` | The most time one call may take (default 30). |
@@ -39,6 +40,16 @@ To use it from a client, register it as a stdio server. For Claude Desktop or Cl
 ```
 
 The server never prints anything but protocol messages on standard output.
+
+## Install in Claude Desktop (no .NET needed)
+
+Each release has a bundle per platform on the [GitHub Releases page](https://github.com/aurora7795/ab-rdf-suite-public/releases): `AbRdfSuite-mcp-<version>-win-x64.mcpb`, `...-osx-arm64.mcpb` (Apple silicon) and `...-osx-x64.mcpb` (Intel). The server inside is self-contained.
+
+1. Download the bundle for your computer and double-click it (or drag it into Claude Desktop, or use Settings, Extensions, Advanced settings, Install Extension).
+2. In the install window, fill in **Store**: a SPARQL endpoint such as `http://localhost:3030/ds/sparql`, or the full path of an N-Quads file. Set **Namespace** if your type names are not full IRIs (the default is the demo namespace).
+3. Start a new chat and ask, for example, "What entity types does my store have?".
+
+The bundle is unsigned, so macOS and Windows warn the first time the server starts: on macOS, Privacy and Security, Allow Anyway (or `xattr -dr com.apple.quarantine` on the unzipped server); on Windows, More info, Run anyway. Claude Desktop runs on macOS and Windows only; on Linux run the server as described under Run it above. The checksums are in `SHA256SUMS.txt` on the release.
 
 ## Tools
 
