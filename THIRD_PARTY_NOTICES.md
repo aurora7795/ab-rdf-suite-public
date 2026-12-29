@@ -58,18 +58,17 @@ transitive ones. Test-only packages are left out. CI fails when the file is out 
 | Lucene.Net.QueryParser | 4.8.0-beta00018 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2026 The Apache Software Foundation |
 | Lucene.Net.Sandbox | 4.8.0-beta00018 | Apache-2.0 | https://github.com/apache/lucenenet/blob/master/LICENSE.txt | Copyright © 2006 - 2026 The Apache Software Foundation |
 | MicroCom.Runtime | 0.11.7 | MIT | https://licenses.nuget.org/MIT | Copyright 2021 © Nikita Tsukanov |
-| Microsoft.CodeCoverage | 17.14.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| Microsoft.CodeCoverage | 18.13.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Configuration | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Configuration.Abstractions | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.DependencyInjection.Abstractions | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Logging.Abstractions | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Primitives | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Msagl | 1.1.6 | MIT | https://licenses.nuget.org/MIT | Copyright © Microsoft Corporation |
-| Microsoft.NET.Test.Sdk | 17.14.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
-| Microsoft.TestPlatform.ObjectModel | 17.14.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
-| Microsoft.TestPlatform.TestHost | 17.14.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| Microsoft.NET.Test.Sdk | 18.13.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| Microsoft.TestPlatform.ObjectModel | 18.13.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
+| Microsoft.TestPlatform.TestHost | 18.13.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | MinVer | 7.0.0 | Apache-2.0 | https://licenses.nuget.org/Apache-2.0 | |
-| Newtonsoft.Json | 13.0.3 | MIT | https://licenses.nuget.org/MIT | Copyright © James Newton-King 2008 |
 | Newtonsoft.Json | 13.0.4 | MIT | https://licenses.nuget.org/MIT | Copyright © James Newton-King 2008 |
 | Resta.UriTemplates | 1.4.0 | MIT | https://licenses.nuget.org/MIT | Copyright © NetBike 2013 |
 | SharpZipLib | 1.4.2 | MIT | https://licenses.nuget.org/MIT | Copyright © 2000-2022 SharpZipLib Contributors |

@@ -4,7 +4,7 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <!-- Pinned transitive dependency of dotNetRdf; 1.4.0 has an advisory (GHSA-pgww-w46g-26qg). -->
     <PackageVersion Include="AngleSharp" Version="1.11.3" />
     <!-- Pinned transitive dependencies of dotNetRdf.Query.FullText; beta00017 has an advisory (GHSA-m739-f9cm-66x2, CVE-2026-47898), fixed in beta00018. Drop the pins once dotNetRdf depends on a fixed version. -->
