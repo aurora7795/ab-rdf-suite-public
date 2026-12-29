@@ -170,9 +170,14 @@ public sealed class QueryAssistant : ObservableObject
                         ? "Drafted by " + model.Name + ". It would CHANGE data: read it, tick the box, then run."
                         : "Drafted by " + model.Name + ". Read it, then run it.";
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (source.IsCancellationRequested)
         {
             Status = "Cancelled.";
+        }
+        catch (OperationCanceledException)
+        {
+            // An HTTP timeout surfaces as a cancellation that nobody asked for.
+            Status = "No draft: the model did not answer in time.";
         }
         catch (Exception ex) when (ex is InvalidOperationException or AriadneGeneralException or HttpRequestException)
         {

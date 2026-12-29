@@ -100,4 +100,24 @@ public sealed class CanvasExportTests : IDisposable
         Assert.StartsWith("Error:", canvas.Status, StringComparison.Ordinal);
         Assert.False(await canvas.ExportTriplesAsync(IoPath.Combine(folder, "missing", "c.nt")));
     }
+
+    [Fact]
+    public async Task A_store_timeout_during_triple_export_is_reported_not_thrown()
+    {
+        var canvas = new EntityCanvasViewModel(new TimingOutStore(), Ns);
+        canvas.Nodes.Add(new CanvasNode(Ns, "e1", "Person"));
+
+        Assert.False(await canvas.ExportTriplesAsync(IoPath.Combine(folder, "t.nt")));
+        Assert.Equal("Error: the store did not answer in time.", canvas.Status);
+    }
+
+    private sealed class TimingOutStore : AbRdfSuite.Ariadne.Connectors.IStoreConnector
+    {
+        public Uri? DefaultGraph => null;
+
+        public Task<AbRdfSuite.Ariadne.Connectors.QueryResult> QueryAsync(string sparqlQuery, CancellationToken cancellationToken = default) =>
+            Task.FromException<AbRdfSuite.Ariadne.Connectors.QueryResult>(new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout"));
+
+        public Task UpdateAsync(string sparqlUpdate, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
 }

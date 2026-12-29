@@ -118,7 +118,19 @@ public sealed class EditorTabViewModel : ObservableObject
             var text = QueryText;
             var connection = Profile.Name;
             var startedAt = DateTimeOffset.Now;
-            var outcome = await workbenchFactory(Profile).RunAsync(text, source.Token).ConfigureAwait(true);
+            QueryWorkbench workbench;
+            try
+            {
+                workbench = workbenchFactory(Profile);
+            }
+            catch (Exception ex) when (ex is VDS.RDF.RdfException or IOException or UnauthorizedAccessException)
+            {
+                // Opening a local file connection reads the file; a damaged or locked one fails here, before any query runs.
+                Status = "Error: could not open " + Profile.Name + ": " + ex.Message;
+                return;
+            }
+
+            var outcome = await workbench.RunAsync(text, source.Token).ConfigureAwait(true);
             recordRun?.Invoke(new RunRecord(text, connection, startedAt, (long)outcome.Elapsed.TotalMilliseconds, outcome.Kind != WorkbenchResultKind.Error, outcome.Message));
             Result = outcome;
             Status = outcome.Kind == WorkbenchResultKind.Error

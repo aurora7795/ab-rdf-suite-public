@@ -1,1 +1,0 @@
-<?xml version="1.0" encoding="utf-8" ?><SearchQueries><SearchQuery queryAs = "%q1"><Select><EntityAttributes><EntityAttribute><AttributeName>name</AttributeName></EntityAttribute></EntityAttributes></Select><From><EntityTypeUrl>Person</EntityTypeUrl></From></SearchQuery></SearchQueries>

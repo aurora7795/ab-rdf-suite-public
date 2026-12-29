@@ -23,4 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AbRdfSuite.Morse\AbRdfSuite.Morse.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Support\UnresponsiveStore.cs" Link="Support\UnresponsiveStore.cs" />
+  </ItemGroup>
 </Project>

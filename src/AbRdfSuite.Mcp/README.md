@@ -19,6 +19,10 @@ dotnet run --project src/AbRdfSuite.Mcp -- --file samples/demo.nq --namespace ht
 | `--max-rows <n>` | The most rows one call returns (default 200). |
 | `--timeout <seconds>` | The most time one call may take (default 30). |
 | `--changes <folder>` | Turns on `propose_change` and `list_changes`; proposed change sets are kept as JSON files in this folder. |
+| `--http <port>` | Serve over HTTP (see HTTP transport) instead of stdio. |
+| `--bind <address>` | Address for `--http` (default `127.0.0.1`; IPv4 or `localhost`). |
+| `--token-env <name>` | Environment variable that holds the bearer token (default `ABRDF_MCP_TOKEN`). |
+| `--http-allow-changes` | With `--changes` and `--http`: offer `propose_change` over HTTP. |
 | `--update-endpoint <url>` | The SPARQL update endpoint, used only when a person approves a change set (defaults to `--endpoint`). |
 
 To use it from a client, register it as a stdio server. For Claude Desktop or Claude Code, for example:
@@ -57,6 +61,19 @@ Models write better EQL when they see the schema and worked examples first, so t
 | `abrdf://eql/examples` | 26 questions with the EQL that answers them, written for the demo dataset (`samples/demo.nq`): filters, `BETWEEN`, `IN`, `LIKE`, `DESCRIBE`, `LIST` and network searches over one, two and elastic links. A test runs every one against the demo data, so they cannot go stale. |
 
 The prompt `write_eql` (argument `question`) teaches EQL in one message: rules, the live schema, the grammar, the examples and the question. Use it from a client's prompt menu, or as the system prompt of an assistant. It is also the prompt side of the in-client assistant (#19).
+
+## HTTP transport
+
+`--http <port>` serves the MCP Streamable HTTP transport at `POST /mcp`: one JSON-RPC message per request, answered with `application/json` (no sessions, no batches, no server-sent streams).
+
+- It listens on `127.0.0.1` by default. With no token, requests that carry an `Origin` header from outside loopback are refused, so a web page cannot reach it.
+- Any other `--bind` address needs a bearer token in the environment variable named by `--token-env`; without one the server refuses to start. Clients send `Authorization: Bearer <token>`.
+- Writes stay off: `propose_change` and `list_changes` are offered over HTTP only with `--http-allow-changes` (and `--changes`). Approving a change set is never possible over HTTP.
+- The server speaks plain HTTP. Put it behind a TLS proxy before exposing it beyond a trusted network.
+
+```bash
+ABRDF_MCP_TOKEN=change-me dotnet run --project src/AbRdfSuite.Mcp -- --endpoint http://localhost:3030/ds/sparql --http 8765 --bind 0.0.0.0
+```
 
 ## Proposing changes
 

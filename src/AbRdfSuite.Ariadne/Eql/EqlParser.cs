@@ -2,8 +2,8 @@ namespace AbRdfSuite.Ariadne.Eql;
 
 /// <summary>
 /// Parses EQL into a syntax tree (<see cref="EqlStatement"/>). This is a hand-written recursive-descent parser for the grammar of
-/// the legacy <c>Parser.y</c>. <see cref="Parse"/> writes the tree as the legacy Ariadne XML with <see cref="EqlXmlWriter"/>, and the
-/// result matches the legacy parser for every golden case, except where ADR 0005 and <c>docs/eql-grammar.md</c> list a deliberate fix.
+/// the legacy <c>Parser.y</c>. It accepts and rejects what the legacy parser did for every golden case, except where ADR 0005 and
+/// <c>docs/eql-grammar.md</c> list a deliberate fix.
 /// </summary>
 public sealed class EqlParser
 {
@@ -27,12 +27,6 @@ public sealed class EqlParser
         parser.Expect("EOF");
         return result;
     }
-
-    /// <summary>Parses one EQL statement into the legacy Ariadne XML.</summary>
-    /// <param name="statement">The statement.</param>
-    /// <returns>The Ariadne XML document, on one line.</returns>
-    /// <exception cref="EqlSyntaxException">The statement is not valid EQL.</exception>
-    public static string Parse(string statement) => EqlXmlWriter.Write(ParseStatement(statement));
 
     private EqlToken Current => _tokens[_position];
 

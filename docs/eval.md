@@ -52,6 +52,21 @@ This is one small model on one dataset, so it says little about larger models, a
 
 A note on scoring: the first scoring rule required returned rows to match exactly, which marked a query that selects every attribute (`SELECT * FROM Company WHERE ...`) wrong for a question about names. That was too strict, because the questions do not ask for exactly one column. Extra values in a row are now accepted (see Scoring), and the stored queries of both runs were scored again with `--rescore`, no model was asked again. Under the first rule the same queries scored 84.5% (MCP prompt) and 87.9% (assistant prompt); SPARQL stayed at 0.
 
+### qwen3:8b, 24 December 2026
+
+A larger local model (qwen3:8b, `ollama run qwen3:8b --hidethinking`, 5.2 GB, a different model family from the first run), one attempt per question, no retries. EQL used the assistant prompt; SPARQL used the harness's prompt. Files: [report](eval-results/20261224-qwen3-8b.md), with `.json` and `.prompts.txt`. A run takes about 50 seconds a question on a 16 GB Apple silicon Mac, so about 100 minutes for both tracks.
+
+| Track | Correct | filter | network | projection |
+| --- | ---: | ---: | ---: | ---: |
+| EQL, assistant prompt | 52 of 58 (89.7%) | 41/42 | 6/10 | 5/6 |
+| Raw SPARQL | 28 of 58 (48.3%) | 21/42 | 3/10 | 4/6 |
+
+- **EQL.** Four of the six misses were syntax errors in multi-link network searches, the same place gemma4:e4b failed. Two ran but were wrong: the model asked for the "Robot arm project" budget by that full name when the data has "Robot arm" (a guessed value), and it left the company name out of `SELECT sector, founded FROM Company` when the question asked for every company with its sector and founding year.
+- **SPARQL.** The model wrote `GRAPH` in 42 of 58 queries (gemma4:e4b: 4 of 58), and that is most of the gap: 28 correct against 0. Eight queries were refused by the store for an undeclared prefix, and 22 ran and returned too few rows, mostly 0, which is a wrong graph pattern or a wrong value.
+- **Reading the two runs together.** Both models do best with EQL, but the gap shrinks from 94 points to 41 as the model gets better at SPARQL. The differences between EQL scores (93.1% and 89.7%) are within one run's noise; the SPARQL difference is not.
+
+Only this one extra model was run. The Mac had about 13 GB of free disk after the first download and about 4 GB when it finished, too little for a second model of 8 GB or more, so a third result waits for more space ([#197](https://github.com/aurora7795/ab-rdf-suite-public/issues/197) stays open for that).
+
 ## Limits
 
 - One small dataset (15 entities) and 58 questions. A 10-point difference between two models is within the noise of one run; a large gap is not.
