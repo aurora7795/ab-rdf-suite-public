@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AbRdfSuite.Eval</RootNamespace>
+    <AssemblyName>abrdf-eval</AssemblyName>
+    <Description>Evaluation harness: how well do models write EQL and raw SPARQL for questions about the demo dataset.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\questions.json" LogicalName="questions.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AbRdfSuite.Mcp\AbRdfSuite.Mcp.csproj" />
+  </ItemGroup>
+</Project>

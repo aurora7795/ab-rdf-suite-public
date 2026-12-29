@@ -24,6 +24,8 @@ both stores. It replaces that graph, so it is safe to repeat.
 
 Oxigraph listens on 7878 inside its container. The host port is 7879 because 7878 is a common clash with other local services.
 
+Both stores have no authentication and accept SPARQL Update, so the compose file publishes them on `127.0.0.1` only. To reach them from another machine, for example a test server on your LAN, set `BIND_ADDRESS=0.0.0.0` (or one interface address) before `docker compose up`. Do that only on a network you trust: anyone who can reach the ports can read, change or erase the data.
+
 Data lives in the named volumes `abrdf-fuseki-databases` and `abrdf-oxigraph-data`. They survive `docker compose down`
 and a restart (checked: the triple count is the same after `docker compose restart`). To start from nothing:
 

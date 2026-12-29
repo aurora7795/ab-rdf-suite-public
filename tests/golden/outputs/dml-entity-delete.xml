@@ -1,1 +1,0 @@
-<?xml version="1.0" encoding="utf-8" ?><EntityManipulation><DeleteEntity><EntityTypeUrl>Person</EntityTypeUrl><Where><Filters><Filter><AttributeName>name</AttributeName><Operator>EQUALITY</Operator><AttributeValue>'Ada Lovelace'</AttributeValue></Filter></Filters></Where></DeleteEntity></EntityManipulation>

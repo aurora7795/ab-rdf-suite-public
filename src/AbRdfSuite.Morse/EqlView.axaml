@@ -6,7 +6,7 @@
              xmlns:ui="using:AbRdfSuite.Ui"
              x:Class="AbRdfSuite.Morse.EqlView"
              x:DataType="core:EqlConsoleViewModel">
-  <Grid RowDefinitions="Auto,*,6,*">
+  <Grid RowDefinitions="Auto,Auto,*,6,*">
     <ui:PageToolbar Grid.Row="0">
       <ui:PageToolbar.RightContent>
         <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="{DynamicResource UiText2}" TextTrimming="CharacterEllipsis" MaxWidth="500" Text="{Binding Status}" />
@@ -21,10 +21,29 @@
       </StackPanel>
     </ui:PageToolbar>
 
-    <ae:TextEditor x:Name="Editor" Grid.Row="1" Margin="12,8,12,0" FontFamily="{DynamicResource UiMonoFont}" ShowLineNumbers="True" />
-    <GridSplitter Grid.Row="2" Background="Transparent" />
+    <Expander x:Name="AssistantExpander" Grid.Row="1" Margin="12,8,12,0" Header="Ask in English" IsVisible="{Binding Assistant, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <StackPanel x:Name="AssistantPanel" x:DataType="core:EqlConsoleViewModel" Spacing="6">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" DataContext="{Binding Assistant}" x:DataType="core:QueryAssistant">
+          <TextBox x:Name="QuestionBox" Grid.Column="0" Text="{Binding Question}" PlaceholderText="e.g. Which people are older than 40?" AcceptsReturn="False" />
+          <Button x:Name="DraftButton" Grid.Column="1" Classes="primary" Content="Draft EQL" IsEnabled="{Binding CanDraft}" />
+          <Button x:Name="CancelDraftButton" Grid.Column="2" Classes="ghost" Content="Cancel" IsEnabled="{Binding IsBusy}" />
+        </Grid>
+        <StackPanel DataContext="{Binding Assistant}" x:DataType="core:QueryAssistant" Spacing="6">
+          <TextBlock x:Name="AssistantStatus" Text="{Binding Status}" TextWrapping="Wrap" Foreground="{DynamicResource UiText2}" />
+          <TextBox x:Name="DraftBox" Text="{Binding Draft}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="160" FontFamily="{DynamicResource UiMonoFont}" PlaceholderText="The drafted EQL appears here. Nothing runs until you press Run draft." />
+          <TextBlock x:Name="DraftProblems" Text="{Binding Problems}" TextWrapping="Wrap" Foreground="{DynamicResource UiDanger}" IsVisible="{Binding HasProblems}" />
+          <CheckBox x:Name="ConfirmChangeBox" IsChecked="{Binding ConfirmedChange}" IsVisible="{Binding ChangesData}" Content="This draft would change data or types. I have read it and want it to run." />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="RunDraftButton" Content="Run draft" IsEnabled="{Binding CanRun}" ToolTip.Tip="Run the draft as it is shown above, after you have read it" />
+            <Button x:Name="CopyDraftButton" Classes="ghost" Content="Copy to editor" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </Expander>
+    <ae:TextEditor x:Name="Editor" Grid.Row="2" Margin="12,8,12,0" FontFamily="{DynamicResource UiMonoFont}" ShowLineNumbers="True" />
+    <GridSplitter Grid.Row="3" Background="Transparent" />
 
-    <TabControl Grid.Row="3" Margin="12,0,12,8">
+    <TabControl Grid.Row="4" Margin="12,0,12,8">
       <TabItem Header="Results">
         <Grid ColumnDefinitions="300,6,*" Margin="0,8,0,0">
           <ListBox x:Name="OutcomeList" Grid.Column="0" ItemsSource="{Binding Outcomes}" SelectedItem="{Binding Selected}">

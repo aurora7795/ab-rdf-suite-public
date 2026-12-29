@@ -1,5 +1,6 @@
 using AbRdfSuite.AppCore;
 using AbRdfSuite.Ariadne.Tests.Support;
+using AbRdfSuite.Ui;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
@@ -20,11 +21,11 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
     private static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
 
     /// <summary>Finds a control by name in a dialog that is built in code and never shown (so it has no name scope).</summary>
-    private static T Named<T>(Window dialog, string name)
+    internal static T Named<T>(Window dialog, string name)
         where T : Control =>
         dialog.GetLogicalDescendants().OfType<T>().Single(c => c.Name == name);
 
-    private static Func<Window, Task<bool>> Fill(params (string Field, string Value)[] values) => dialog =>
+    internal static Func<Window, Task<bool>> Fill(params (string Field, string Value)[] values) => dialog =>
     {
         var entity = (EntityDialog)dialog;
         foreach (var (field, value) in values)
@@ -36,13 +37,13 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
         return Task.FromResult(true);
     };
 
-    private static Func<Window, Task<bool>> ChooseFirst() => dialog =>
+    internal static Func<Window, Task<bool>> ChooseFirst() => dialog =>
     {
         Named<Button>(dialog, "OkButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         return Task.FromResult(true);
     };
 
-    private static async Task<(CanvasView View, EntityCanvasViewModel Model, Window Window)> OpenAsync(InMemoryStoreConnector store, TypeImageStore? images = null)
+    internal static async Task<(CanvasView View, EntityCanvasViewModel Model, Window Window)> OpenAsync(AbRdfSuite.Ariadne.Connectors.IStoreConnector store, TypeImageStore? images = null)
     {
         var editor = new SchemaEditor(store, Ns);
         await editor.CreateEntityTypeAsync("Person", string.Empty, [new AttributeDraft(string.Empty, "name", "string"), new AttributeDraft(string.Empty, "age", "integer")]);
@@ -199,6 +200,29 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
 
         await model.DeleteSelectedAsync();
         Assert.Empty(view.Drawing.Children.OfType<Polygon>());
+    });
+
+    [Fact]
+    public Task Deleting_from_the_canvas_asks_first_and_cancel_keeps_the_entity() => ui.Run(async () =>
+    {
+        using var store = new InMemoryStoreConnector();
+        var (view, model, _) = await OpenAsync(store);
+        model.SelectedType = model.Palette.Single(t => t.Name == "Person");
+        await view.AddEntityAsync(Fill(("name", "Ann")));
+        var asked = new List<string>();
+
+        await view.DeleteSelectedWithConfirmationAsync(dialog =>
+        {
+            asked.Add(((ConfirmDialog)dialog).Question);
+            return Task.FromResult(false);
+        });
+
+        Assert.Single(model.Nodes);
+        Assert.Contains("Ann", Assert.Single(asked), StringComparison.Ordinal);
+
+        await view.DeleteSelectedWithConfirmationAsync(_ => Task.FromResult(true));
+
+        Assert.Empty(model.Nodes);
     });
 
     [Fact]
@@ -629,6 +653,24 @@ public sealed class CanvasViewTests(HeadlessFixture ui)
         Assert.Equal(darkRed, onLight);
         Assert.NotEqual(darkRed, onDark);
         Assert.Equal(new Avalonia.Media.HslColor(darkRed).H, new Avalonia.Media.HslColor(onDark).H, 0);
+    }
+
+    [Fact]
+    public void Syntax_colours_return_to_the_written_values_when_the_theme_goes_back_to_light()
+    {
+        var assembly = typeof(HighlightingTheme).Assembly;
+        var resource = assembly.GetManifestResourceNames().Single(n => n.EndsWith("eql.xshd", StringComparison.Ordinal));
+        using var stream = assembly.GetManifestResourceStream(resource)!;
+        using var reader = System.Xml.XmlReader.Create(stream);
+        var highlighting = AvaloniaEdit.Highlighting.Xshd.HighlightingLoader.Load(reader, AvaloniaEdit.Highlighting.HighlightingManager.Instance);
+        var keyword = highlighting.NamedHighlightingColors.Single(c => c.Name == "Keyword");
+        var written = ((Avalonia.Media.ISolidColorBrush)keyword.Foreground!.GetBrush(null)!).Color;
+
+        HighlightingTheme.Apply(highlighting, dark: true);
+        Assert.NotEqual(written, ((Avalonia.Media.ISolidColorBrush)keyword.Foreground!.GetBrush(null)!).Color);
+        HighlightingTheme.Apply(highlighting, dark: false);
+
+        Assert.Equal(written, ((Avalonia.Media.ISolidColorBrush)keyword.Foreground!.GetBrush(null)!).Color);
     }
 
     [Fact]

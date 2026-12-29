@@ -1,0 +1,1004 @@
+[
+  {
+    "id": "q01",
+    "category": "filter",
+    "text": "Who has the role Engineer? Give their names.",
+    "eql": "SELECT name FROM Person WHERE role = 'Engineer';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . FILTER(?role = \"Engineer\") } }",
+    "expected": [
+      [
+        "Ada Byron"
+      ],
+      [
+        "Katherine Lowe"
+      ]
+    ]
+  },
+  {
+    "id": "q02",
+    "category": "filter",
+    "text": "Who has the role Designer? Give their names.",
+    "eql": "SELECT name FROM Person WHERE role = 'Designer';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . FILTER(?role = \"Designer\") } }",
+    "expected": [
+      [
+        "Mary Shaw"
+      ]
+    ]
+  },
+  {
+    "id": "q03",
+    "category": "filter",
+    "text": "Who has the role Analyst? Give their names.",
+    "eql": "SELECT name FROM Person WHERE role = 'Analyst';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . FILTER(?role = \"Analyst\") } }",
+    "expected": [
+      [
+        "Alan Reed"
+      ]
+    ]
+  },
+  {
+    "id": "q04",
+    "category": "filter",
+    "text": "Who has the role Manager? Give their names.",
+    "eql": "SELECT name FROM Person WHERE role = 'Manager';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . FILTER(?role = \"Manager\") } }",
+    "expected": [
+      [
+        "Linus Ford"
+      ]
+    ]
+  },
+  {
+    "id": "q05",
+    "category": "filter",
+    "text": "Who has the role Director? Give their names.",
+    "eql": "SELECT name FROM Person WHERE role = 'Director';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . FILTER(?role = \"Director\") } }",
+    "expected": [
+      [
+        "Grace Hart"
+      ]
+    ]
+  },
+  {
+    "id": "q06",
+    "category": "filter",
+    "text": "Which people are older than 30? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE age > 30;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . FILTER(?age > 30) } }",
+    "expected": [
+      [
+        "33",
+        "Mary Shaw"
+      ],
+      [
+        "36",
+        "Ada Byron"
+      ],
+      [
+        "41",
+        "Alan Reed"
+      ],
+      [
+        "47",
+        "Linus Ford"
+      ],
+      [
+        "52",
+        "Grace Hart"
+      ]
+    ]
+  },
+  {
+    "id": "q07",
+    "category": "filter",
+    "text": "Which people are older than 40? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE age > 40;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . FILTER(?age > 40) } }",
+    "expected": [
+      [
+        "41",
+        "Alan Reed"
+      ],
+      [
+        "47",
+        "Linus Ford"
+      ],
+      [
+        "52",
+        "Grace Hart"
+      ]
+    ]
+  },
+  {
+    "id": "q08",
+    "category": "filter",
+    "text": "Which people are older than 50? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE age > 50;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . FILTER(?age > 50) } }",
+    "expected": [
+      [
+        "52",
+        "Grace Hart"
+      ]
+    ]
+  },
+  {
+    "id": "q09",
+    "category": "filter",
+    "text": "Which people are younger than 30? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE age < 30;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . FILTER(?age < 30) } }",
+    "expected": [
+      [
+        "29",
+        "Katherine Lowe"
+      ]
+    ]
+  },
+  {
+    "id": "q10",
+    "category": "filter",
+    "text": "Which people are younger than 40? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE age < 40;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . FILTER(?age < 40) } }",
+    "expected": [
+      [
+        "29",
+        "Katherine Lowe"
+      ],
+      [
+        "33",
+        "Mary Shaw"
+      ],
+      [
+        "36",
+        "Ada Byron"
+      ]
+    ]
+  },
+  {
+    "id": "q11",
+    "category": "filter",
+    "text": "Who is between 30 and 40 years old (inclusive)? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE age BETWEEN 30 AND 40;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . FILTER(?age >= 30 && ?age <= 40) } }",
+    "expected": [
+      [
+        "33",
+        "Mary Shaw"
+      ],
+      [
+        "36",
+        "Ada Byron"
+      ]
+    ]
+  },
+  {
+    "id": "q12",
+    "category": "filter",
+    "text": "Who is between 40 and 50 years old (inclusive)? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE age BETWEEN 40 AND 50;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . FILTER(?age >= 40 && ?age <= 50) } }",
+    "expected": [
+      [
+        "41",
+        "Alan Reed"
+      ],
+      [
+        "47",
+        "Linus Ford"
+      ]
+    ]
+  },
+  {
+    "id": "q13",
+    "category": "filter",
+    "text": "Which people are directors or managers? Give name and role.",
+    "eql": "SELECT name, role FROM Person WHERE role IN ('Director', 'Manager');",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?role WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . FILTER(?role IN (\"Director\", \"Manager\")) } }",
+    "expected": [
+      [
+        "Director",
+        "Grace Hart"
+      ],
+      [
+        "Linus Ford",
+        "Manager"
+      ]
+    ]
+  },
+  {
+    "id": "q14",
+    "category": "filter",
+    "text": "Which people are analysts or designers? Give name and role.",
+    "eql": "SELECT name, role FROM Person WHERE role IN ('Analyst', 'Designer');",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?role WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . FILTER(?role IN (\"Analyst\", \"Designer\")) } }",
+    "expected": [
+      [
+        "Alan Reed",
+        "Analyst"
+      ],
+      [
+        "Designer",
+        "Mary Shaw"
+      ]
+    ]
+  },
+  {
+    "id": "q15",
+    "category": "filter",
+    "text": "Which people are not engineers? Give name and role.",
+    "eql": "SELECT name, role FROM Person WHERE role NOT IN ('Engineer');",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?role WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . FILTER(?role NOT IN (\"Engineer\")) } }",
+    "expected": [
+      [
+        "Alan Reed",
+        "Analyst"
+      ],
+      [
+        "Designer",
+        "Mary Shaw"
+      ],
+      [
+        "Director",
+        "Grace Hart"
+      ],
+      [
+        "Linus Ford",
+        "Manager"
+      ]
+    ]
+  },
+  {
+    "id": "q16",
+    "category": "filter",
+    "text": "Which engineers are older than 30? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE role = 'Engineer', age > 30;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . ?x d:role ?role . FILTER(?role = \"Engineer\") FILTER(?age > 30) } }",
+    "expected": [
+      [
+        "36",
+        "Ada Byron"
+      ]
+    ]
+  },
+  {
+    "id": "q17",
+    "category": "filter",
+    "text": "Which engineers are younger than 30? Give name and age.",
+    "eql": "SELECT name, age FROM Person WHERE role = 'Engineer', age < 30;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . ?x d:role ?role . FILTER(?role = \"Engineer\") FILTER(?age < 30) } }",
+    "expected": [
+      [
+        "29",
+        "Katherine Lowe"
+      ]
+    ]
+  },
+  {
+    "id": "q18",
+    "category": "filter",
+    "text": "Which people older than 35 are not engineers? Give name and role.",
+    "eql": "SELECT name, role FROM Person WHERE age > 35, role NOT = 'Engineer';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?role WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . ?x d:age ?age . FILTER(?age > 35) FILTER(?role != \"Engineer\") } }",
+    "expected": [
+      [
+        "Alan Reed",
+        "Analyst"
+      ],
+      [
+        "Director",
+        "Grace Hart"
+      ],
+      [
+        "Linus Ford",
+        "Manager"
+      ]
+    ]
+  },
+  {
+    "id": "q19",
+    "category": "filter",
+    "text": "What is Mary Shaw's role?",
+    "eql": "SELECT role FROM Person WHERE name = 'Mary Shaw';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?role WHERE { GRAPH ?g { ?x a d:Person . ?x d:role ?role . ?x d:name ?name . FILTER(?name = \"Mary Shaw\") } }",
+    "expected": [
+      [
+        "Designer"
+      ]
+    ]
+  },
+  {
+    "id": "q20",
+    "category": "filter",
+    "text": "How old is Alan Reed?",
+    "eql": "SELECT age FROM Person WHERE name = 'Alan Reed';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?age WHERE { GRAPH ?g { ?x a d:Person . ?x d:age ?age . ?x d:name ?name . FILTER(?name = \"Alan Reed\") } }",
+    "expected": [
+      [
+        "41"
+      ]
+    ]
+  },
+  {
+    "id": "q21",
+    "category": "filter",
+    "text": "Who is aged 25 to 35 (inclusive)? Give name and role.",
+    "eql": "SELECT name, role FROM Person WHERE age BETWEEN 25 AND 35;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?role WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:role ?role . ?x d:age ?age . FILTER(?age >= 25 && ?age <= 35) } }",
+    "expected": [
+      [
+        "Designer",
+        "Mary Shaw"
+      ],
+      [
+        "Engineer",
+        "Katherine Lowe"
+      ]
+    ]
+  },
+  {
+    "id": "q22",
+    "category": "filter",
+    "text": "Which companies are in the Energy sector?",
+    "eql": "SELECT name FROM Company WHERE sector = 'Energy';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:sector ?sector . FILTER(?sector = \"Energy\") } }",
+    "expected": [
+      [
+        "Nova Energy"
+      ]
+    ]
+  },
+  {
+    "id": "q23",
+    "category": "filter",
+    "text": "Which companies are in the Manufacturing sector?",
+    "eql": "SELECT name FROM Company WHERE sector = 'Manufacturing';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:sector ?sector . FILTER(?sector = \"Manufacturing\") } }",
+    "expected": [
+      [
+        "Acme Robotics"
+      ]
+    ]
+  },
+  {
+    "id": "q24",
+    "category": "filter",
+    "text": "Which companies are in the Software sector?",
+    "eql": "SELECT name FROM Company WHERE sector = 'Software';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:sector ?sector . FILTER(?sector = \"Software\") } }",
+    "expected": [
+      [
+        "Orbit Labs"
+      ]
+    ]
+  },
+  {
+    "id": "q25",
+    "category": "filter",
+    "text": "Which companies were founded after 2000? Give name and year.",
+    "eql": "SELECT name, founded FROM Company WHERE founded > 2000;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?founded WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:founded ?founded . FILTER(?founded > 2000) } }",
+    "expected": [
+      [
+        "2009",
+        "Nova Energy"
+      ],
+      [
+        "2016",
+        "Orbit Labs"
+      ]
+    ]
+  },
+  {
+    "id": "q26",
+    "category": "filter",
+    "text": "Which companies were founded before 2010? Give name and year.",
+    "eql": "SELECT name, founded FROM Company WHERE founded < 2010;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?founded WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:founded ?founded . FILTER(?founded < 2010) } }",
+    "expected": [
+      [
+        "1998",
+        "Acme Robotics"
+      ],
+      [
+        "2009",
+        "Nova Energy"
+      ]
+    ]
+  },
+  {
+    "id": "q27",
+    "category": "filter",
+    "text": "Which companies were founded between 2000 and 2012 (inclusive)? Give name and year.",
+    "eql": "SELECT name, founded FROM Company WHERE founded BETWEEN 2000 AND 2012;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?founded WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:founded ?founded . FILTER(?founded >= 2000 && ?founded <= 2012) } }",
+    "expected": [
+      [
+        "2009",
+        "Nova Energy"
+      ]
+    ]
+  },
+  {
+    "id": "q28",
+    "category": "filter",
+    "text": "When was Nova Energy founded?",
+    "eql": "SELECT founded FROM Company WHERE name = 'Nova Energy';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?founded WHERE { GRAPH ?g { ?x a d:Company . ?x d:founded ?founded . ?x d:name ?name . FILTER(?name = \"Nova Energy\") } }",
+    "expected": [
+      [
+        "2009"
+      ]
+    ]
+  },
+  {
+    "id": "q29",
+    "category": "filter",
+    "text": "Which companies are not in the Software sector? Give name and sector.",
+    "eql": "SELECT name, sector FROM Company WHERE sector NOT = 'Software';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?sector WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:sector ?sector . FILTER(?sector != \"Software\") } }",
+    "expected": [
+      [
+        "Acme Robotics",
+        "Manufacturing"
+      ],
+      [
+        "Energy",
+        "Nova Energy"
+      ]
+    ]
+  },
+  {
+    "id": "q30",
+    "category": "filter",
+    "text": "Which software companies were founded after 2010?",
+    "eql": "SELECT name FROM Company WHERE sector = 'Software', founded > 2010;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:sector ?sector . ?x d:founded ?founded . FILTER(?sector = \"Software\") FILTER(?founded > 2010) } }",
+    "expected": [
+      [
+        "Orbit Labs"
+      ]
+    ]
+  },
+  {
+    "id": "q31",
+    "category": "filter",
+    "text": "Which projects have the status Active?",
+    "eql": "SELECT name FROM Project WHERE status = 'Active';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Project . ?x d:name ?name . ?x d:status ?status . FILTER(?status = \"Active\") } }",
+    "expected": [
+      [
+        "Robot arm"
+      ],
+      [
+        "Vision model"
+      ]
+    ]
+  },
+  {
+    "id": "q32",
+    "category": "filter",
+    "text": "Which projects have the status Planning?",
+    "eql": "SELECT name FROM Project WHERE status = 'Planning';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Project . ?x d:name ?name . ?x d:status ?status . FILTER(?status = \"Planning\") } }",
+    "expected": [
+      [
+        "Smart grid"
+      ]
+    ]
+  },
+  {
+    "id": "q33",
+    "category": "filter",
+    "text": "Which projects have a budget over 200000? Give name and budget.",
+    "eql": "SELECT name, budget FROM Project WHERE budget > 200000;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?budget WHERE { GRAPH ?g { ?x a d:Project . ?x d:name ?name . ?x d:budget ?budget . FILTER(?budget > 200000) } }",
+    "expected": [
+      [
+        "250000",
+        "Robot arm"
+      ],
+      [
+        "900000",
+        "Smart grid"
+      ]
+    ]
+  },
+  {
+    "id": "q34",
+    "category": "filter",
+    "text": "Which projects have a budget under 200000? Give name and budget.",
+    "eql": "SELECT name, budget FROM Project WHERE budget < 200000;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?budget WHERE { GRAPH ?g { ?x a d:Project . ?x d:name ?name . ?x d:budget ?budget . FILTER(?budget < 200000) } }",
+    "expected": [
+      [
+        "120000",
+        "Vision model"
+      ]
+    ]
+  },
+  {
+    "id": "q35",
+    "category": "filter",
+    "text": "Which projects have a budget between 100000 and 300000 (inclusive)? Give name and budget.",
+    "eql": "SELECT name, budget FROM Project WHERE budget BETWEEN 100000 AND 300000;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?budget WHERE { GRAPH ?g { ?x a d:Project . ?x d:name ?name . ?x d:budget ?budget . FILTER(?budget >= 100000 && ?budget <= 300000) } }",
+    "expected": [
+      [
+        "120000",
+        "Vision model"
+      ],
+      [
+        "250000",
+        "Robot arm"
+      ]
+    ]
+  },
+  {
+    "id": "q36",
+    "category": "filter",
+    "text": "Which active projects have a budget over 200000?",
+    "eql": "SELECT name FROM Project WHERE status = 'Active', budget > 200000;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Project . ?x d:name ?name . ?x d:status ?status . ?x d:budget ?budget . FILTER(?status = \"Active\") FILTER(?budget > 200000) } }",
+    "expected": [
+      [
+        "Robot arm"
+      ]
+    ]
+  },
+  {
+    "id": "q37",
+    "category": "filter",
+    "text": "What is the budget of the Robot arm project?",
+    "eql": "SELECT budget FROM Project WHERE name = 'Robot arm';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?budget WHERE { GRAPH ?g { ?x a d:Project . ?x d:budget ?budget . ?x d:name ?name . FILTER(?name = \"Robot arm\") } }",
+    "expected": [
+      [
+        "250000"
+      ]
+    ]
+  },
+  {
+    "id": "q38",
+    "category": "filter",
+    "text": "Which cities are in United Kingdom?",
+    "eql": "SELECT name FROM City WHERE country = 'United Kingdom';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:City . ?x d:name ?name . ?x d:country ?country . FILTER(?country = \"United Kingdom\") } }",
+    "expected": [
+      [
+        "London"
+      ]
+    ]
+  },
+  {
+    "id": "q39",
+    "category": "filter",
+    "text": "Which cities are in Germany?",
+    "eql": "SELECT name FROM City WHERE country = 'Germany';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:City . ?x d:name ?name . ?x d:country ?country . FILTER(?country = \"Germany\") } }",
+    "expected": [
+      [
+        "Berlin"
+      ]
+    ]
+  },
+  {
+    "id": "q40",
+    "category": "filter",
+    "text": "Which cities are in Portugal?",
+    "eql": "SELECT name FROM City WHERE country = 'Portugal';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:City . ?x d:name ?name . ?x d:country ?country . FILTER(?country = \"Portugal\") } }",
+    "expected": [
+      [
+        "Lisbon"
+      ]
+    ]
+  },
+  {
+    "id": "q41",
+    "category": "filter",
+    "text": "Which cities are not in Germany? Give name and country.",
+    "eql": "SELECT name, country FROM City WHERE country NOT = 'Germany';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?country WHERE { GRAPH ?g { ?x a d:City . ?x d:name ?name . ?x d:country ?country . FILTER(?country != \"Germany\") } }",
+    "expected": [
+      [
+        "Lisbon",
+        "Portugal"
+      ],
+      [
+        "London",
+        "United Kingdom"
+      ]
+    ]
+  },
+  {
+    "id": "q42",
+    "category": "filter",
+    "text": "Which country is Lisbon in?",
+    "eql": "SELECT country FROM City WHERE name = 'Lisbon';",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?country WHERE { GRAPH ?g { ?x a d:City . ?x d:country ?country . ?x d:name ?name . FILTER(?name = \"Lisbon\") } }",
+    "expected": [
+      [
+        "Portugal"
+      ]
+    ]
+  },
+  {
+    "id": "q43",
+    "category": "projection",
+    "text": "List the names of all people.",
+    "eql": "SELECT name FROM Person;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . } }",
+    "expected": [
+      [
+        "Ada Byron"
+      ],
+      [
+        "Alan Reed"
+      ],
+      [
+        "Grace Hart"
+      ],
+      [
+        "Katherine Lowe"
+      ],
+      [
+        "Linus Ford"
+      ],
+      [
+        "Mary Shaw"
+      ]
+    ]
+  },
+  {
+    "id": "q44",
+    "category": "projection",
+    "text": "List the names of all companies.",
+    "eql": "SELECT name FROM Company;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . } }",
+    "expected": [
+      [
+        "Acme Robotics"
+      ],
+      [
+        "Nova Energy"
+      ],
+      [
+        "Orbit Labs"
+      ]
+    ]
+  },
+  {
+    "id": "q45",
+    "category": "projection",
+    "text": "List the names of all projects.",
+    "eql": "SELECT name FROM Project;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:Project . ?x d:name ?name . } }",
+    "expected": [
+      [
+        "Robot arm"
+      ],
+      [
+        "Smart grid"
+      ],
+      [
+        "Vision model"
+      ]
+    ]
+  },
+  {
+    "id": "q46",
+    "category": "projection",
+    "text": "List the names of all cities.",
+    "eql": "SELECT name FROM City;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name WHERE { GRAPH ?g { ?x a d:City . ?x d:name ?name . } }",
+    "expected": [
+      [
+        "Berlin"
+      ],
+      [
+        "Lisbon"
+      ],
+      [
+        "London"
+      ]
+    ]
+  },
+  {
+    "id": "q47",
+    "category": "projection",
+    "text": "List every person with their age and role.",
+    "eql": "SELECT name, age, role FROM Person;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?age ?role WHERE { GRAPH ?g { ?x a d:Person . ?x d:name ?name . ?x d:age ?age . ?x d:role ?role . } }",
+    "expected": [
+      [
+        "29",
+        "Engineer",
+        "Katherine Lowe"
+      ],
+      [
+        "33",
+        "Designer",
+        "Mary Shaw"
+      ],
+      [
+        "36",
+        "Ada Byron",
+        "Engineer"
+      ],
+      [
+        "41",
+        "Alan Reed",
+        "Analyst"
+      ],
+      [
+        "47",
+        "Linus Ford",
+        "Manager"
+      ],
+      [
+        "52",
+        "Director",
+        "Grace Hart"
+      ]
+    ]
+  },
+  {
+    "id": "q48",
+    "category": "projection",
+    "text": "List every company with its sector and founding year.",
+    "eql": "SELECT name, sector, founded FROM Company;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?name ?sector ?founded WHERE { GRAPH ?g { ?x a d:Company . ?x d:name ?name . ?x d:sector ?sector . ?x d:founded ?founded . } }",
+    "expected": [
+      [
+        "1998",
+        "Acme Robotics",
+        "Manufacturing"
+      ],
+      [
+        "2009",
+        "Energy",
+        "Nova Energy"
+      ],
+      [
+        "2016",
+        "Orbit Labs",
+        "Software"
+      ]
+    ]
+  },
+  {
+    "id": "q49",
+    "category": "network",
+    "text": "Which person works for which company? Give both names.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE * LINKFROM NON_DIRECTIONAL_LINK p TO c = worksFor;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?pn ?cn WHERE { GRAPH ?g { ?p d:worksFor ?c . ?p d:name ?pn . ?c d:name ?cn . } }",
+    "expected": [
+      [
+        "Acme Robotics",
+        "Ada Byron"
+      ],
+      [
+        "Acme Robotics",
+        "Katherine Lowe"
+      ],
+      [
+        "Alan Reed",
+        "Nova Energy"
+      ],
+      [
+        "Grace Hart",
+        "Nova Energy"
+      ],
+      [
+        "Linus Ford",
+        "Orbit Labs"
+      ],
+      [
+        "Mary Shaw",
+        "Orbit Labs"
+      ]
+    ]
+  },
+  {
+    "id": "q50",
+    "category": "network",
+    "text": "Who manages which project? Give both names.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Project j WHERE * LINKFROM NON_DIRECTIONAL_LINK p TO j = manages;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?pn ?jn WHERE { GRAPH ?g { ?p d:manages ?j . ?p d:name ?pn . ?j d:name ?jn . } }",
+    "expected": [
+      [
+        "Ada Byron",
+        "Robot arm"
+      ],
+      [
+        "Grace Hart",
+        "Smart grid"
+      ],
+      [
+        "Linus Ford",
+        "Vision model"
+      ]
+    ]
+  },
+  {
+    "id": "q51",
+    "category": "network",
+    "text": "Which people know each other? Give pairs of names.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Person a, Person b WHERE * LINKFROM NON_DIRECTIONAL_LINK a TO b = knows;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?an ?bn WHERE { GRAPH ?g { ?a d:knows ?b . ?a d:name ?an . ?b d:name ?bn . } }",
+    "expected": [
+      [
+        "Ada Byron",
+        "Grace Hart"
+      ],
+      [
+        "Ada Byron",
+        "Katherine Lowe"
+      ],
+      [
+        "Alan Reed",
+        "Katherine Lowe"
+      ],
+      [
+        "Grace Hart",
+        "Linus Ford"
+      ],
+      [
+        "Linus Ford",
+        "Mary Shaw"
+      ]
+    ]
+  },
+  {
+    "id": "q52",
+    "category": "network",
+    "text": "Which company is located in which city? Give both names.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Company c, City t WHERE * LINKFROM NON_DIRECTIONAL_LINK c TO t = locatedIn;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?cn ?tn WHERE { GRAPH ?g { ?c d:locatedIn ?t . ?c d:name ?cn . ?t d:name ?tn . } }",
+    "expected": [
+      [
+        "Acme Robotics",
+        "Berlin"
+      ],
+      [
+        "Lisbon",
+        "Nova Energy"
+      ],
+      [
+        "London",
+        "Orbit Labs"
+      ]
+    ]
+  },
+  {
+    "id": "q53",
+    "category": "network",
+    "text": "Which company funds which project? Give both names.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Company c, Project j WHERE * LINKFROM NON_DIRECTIONAL_LINK c TO j = funds;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?cn ?jn WHERE { GRAPH ?g { ?c d:funds ?j . ?c d:name ?cn . ?j d:name ?jn . } }",
+    "expected": [
+      [
+        "Acme Robotics",
+        "Robot arm"
+      ],
+      [
+        "Nova Energy",
+        "Smart grid"
+      ],
+      [
+        "Nova Energy",
+        "Vision model"
+      ],
+      [
+        "Orbit Labs",
+        "Vision model"
+      ]
+    ]
+  },
+  {
+    "id": "q54",
+    "category": "network",
+    "text": "Which engineers work for which company? Give both names.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE p.role = 'Engineer' LINKFROM NON_DIRECTIONAL_LINK p TO c = worksFor;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?pn ?cn WHERE { GRAPH ?g { ?p d:worksFor ?c . ?p d:role ?r . FILTER(?r = \"Engineer\") ?p d:name ?pn . ?c d:name ?cn . } }",
+    "expected": [
+      [
+        "Acme Robotics",
+        "Ada Byron"
+      ],
+      [
+        "Acme Robotics",
+        "Katherine Lowe"
+      ]
+    ]
+  },
+  {
+    "id": "q55",
+    "category": "network",
+    "text": "Who works for Nova Energy? Give the person and the company.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Company c WHERE c.name = 'Nova Energy' LINKFROM NON_DIRECTIONAL_LINK p TO c = worksFor;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?pn ?cn WHERE { GRAPH ?g { ?p d:worksFor ?c . ?c d:name ?cn . FILTER(?cn = \"Nova Energy\") ?p d:name ?pn . } }",
+    "expected": [
+      [
+        "Alan Reed",
+        "Nova Energy"
+      ],
+      [
+        "Grace Hart",
+        "Nova Energy"
+      ]
+    ]
+  },
+  {
+    "id": "q56",
+    "category": "network",
+    "text": "Which projects are managed by people older than 40? Give the person and the project.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Person p, Project j WHERE p.age > 40 LINKFROM NON_DIRECTIONAL_LINK p TO j = manages;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?pn ?jn WHERE { GRAPH ?g { ?p d:manages ?j . ?p d:age ?a . FILTER(?a > 40) ?p d:name ?pn . ?j d:name ?jn . } }",
+    "expected": [
+      [
+        "Grace Hart",
+        "Smart grid"
+      ],
+      [
+        "Linus Ford",
+        "Vision model"
+      ]
+    ]
+  },
+  {
+    "id": "q57",
+    "category": "network",
+    "text": "Which active projects are funded by which company? Give both names.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Company c, Project j WHERE j.status = 'Active' LINKFROM NON_DIRECTIONAL_LINK c TO j = funds;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?cn ?jn WHERE { GRAPH ?g { ?c d:funds ?j . ?j d:status ?s . FILTER(?s = \"Active\") ?c d:name ?cn . ?j d:name ?jn . } }",
+    "expected": [
+      [
+        "Acme Robotics",
+        "Robot arm"
+      ],
+      [
+        "Nova Energy",
+        "Vision model"
+      ],
+      [
+        "Orbit Labs",
+        "Vision model"
+      ]
+    ]
+  },
+  {
+    "id": "q58",
+    "category": "network",
+    "text": "For each project, which company funds it and in which city is that company? Give project, company and city.",
+    "eql": "SELECT NETWORK IN http://example.org/demo# FROM Company c, Project j, City t WHERE * LINKFROM NON_DIRECTIONAL_LINK c TO j = funds AND LINKFROM NON_DIRECTIONAL_LINK c TO t = locatedIn;",
+    "sparql": "PREFIX d: <http://example.org/demo#> SELECT ?jn ?cn ?tn WHERE { GRAPH ?g { ?c d:funds ?j . ?c d:locatedIn ?t . ?c d:name ?cn . ?j d:name ?jn . ?t d:name ?tn . } }",
+    "expected": [
+      [
+        "Acme Robotics",
+        "Berlin",
+        "Robot arm"
+      ],
+      [
+        "Lisbon",
+        "Nova Energy",
+        "Smart grid"
+      ],
+      [
+        "Lisbon",
+        "Nova Energy",
+        "Vision model"
+      ],
+      [
+        "London",
+        "Orbit Labs",
+        "Vision model"
+      ]
+    ]
+  }
+]

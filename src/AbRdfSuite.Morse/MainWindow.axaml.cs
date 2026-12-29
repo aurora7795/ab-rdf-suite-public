@@ -16,7 +16,7 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
-        : this(new ChainedCredentialStore(new EnvironmentCredentialStore(), new InMemoryCredentialStore()), null, new WorkspaceStore(WorkspaceStore.DefaultPath()), new SettingsStore(SettingsStore.DefaultPath()), new LayoutStore(LayoutStore.DefaultPath()))
+        : this(OsCredentialStores.CreateDefaultChain(), null, new WorkspaceStore(WorkspaceStore.DefaultPath()), new SettingsStore(SettingsStore.DefaultPath()), new LayoutStore(LayoutStore.DefaultPath()))
     {
     }
 

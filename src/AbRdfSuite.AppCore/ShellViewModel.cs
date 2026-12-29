@@ -745,8 +745,9 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             DocumentKind.Canvas when hasNamespace => new EntityCanvasViewModel(connector, ns, ImageStore, Recents),
             DocumentKind.Search when hasNamespace => new SearchBuilderViewModel(connector, ns, networks => (TargetCanvas() ?? throw new InvalidOperationException("Open a canvas to add to.")).AddNetworksAsync(networks)),
             DocumentKind.Reports when hasNamespace && (canvasFor ?? TargetCanvas()) is { } target => new ReportViewModel(connector, target),
-            DocumentKind.Eql => new EqlConsoleViewModel(new EqlConsole(connector, ns)),
+            DocumentKind.Eql => NewEqlConsole(connector),
             DocumentKind.Types when hasNamespace => new SchemaEditorViewModel(new SchemaEditor(connector, ns)),
+            DocumentKind.Changes when hasNamespace => new ChangeReviewViewModel(connector, Settings.EffectiveChangesFolder(), ns),
             _ => null,
         };
         if (content is not null && !ReferenceEquals(content, this))
@@ -760,6 +761,14 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
         }
 
         return new DocumentTab(kind, title, content);
+    }
+
+    private EqlConsoleViewModel NewEqlConsole(Ariadne.Connectors.IStoreConnector connector)
+    {
+        var console = new EqlConsoleViewModel(new EqlConsole(connector, ns));
+        console.Assistant = new QueryAssistant(connector, ns, console, () => AssistantFactory.Create(Settings));
+        Log.Watch("Assistant", console.Assistant, () => console.Assistant.Status);
+        return console;
     }
 
     private void WatchContent(string source, object content)
@@ -780,6 +789,9 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
                 break;
             case EqlConsoleViewModel e:
                 Log.Watch(source, e, () => e.Status);
+                break;
+            case ChangeReviewViewModel c:
+                Log.Watch(source, c, () => c.Status);
                 break;
         }
     }
@@ -825,8 +837,21 @@ public sealed class ShellViewModel : ObservableObject, IDisposable
             (d.Content as EntityCanvasViewModel)?.CurrentViewPath,
             (d.Content as SearchBuilderViewModel)?.ToPattern(),
             d.Content is ReportViewModel r ? Math.Max(0, canvases.FindIndex(c => ReferenceEquals(c, r.Canvas))) : 0)).ToList();
-        layoutStore.Save(Session.Profile.Name, new SavedLayout(saved, Math.Max(0, activeDocument is null ? 0 : Documents.IndexOf(activeDocument))));
+        KeepOnDisk("The layout", () => layoutStore.Save(Session.Profile.Name, new SavedLayout(saved, Math.Max(0, activeDocument is null ? 0 : Documents.IndexOf(activeDocument)))));
     }
 
-    private void Persist() => store?.Save(new Workspace([.. profiles.Items], [.. history]));
+    private void Persist() => KeepOnDisk("The connections", () => store?.Save(new Workspace([.. profiles.Items], [.. history])));
+
+    /// <summary>Runs a save of session state. A failed write is logged and never fails the action that caused it.</summary>
+    private void KeepOnDisk(string what, Action save)
+    {
+        try
+        {
+            save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Add(LogLevel.Error, "Storage", what + " could not be saved: " + ex.Message);
+        }
+    }
 }

@@ -8,8 +8,8 @@ namespace AbRdfSuite.Ariadne.Eql;
 
 /// <summary>
 /// Runs a parsed EQL statement (<see cref="EqlStatement"/>) against a store, with no XML in between: the tree becomes model objects,
-/// the services turn those into SPARQL, and the answer is the same legacy result XML that <see cref="AriadneXmlExecutor"/> gives.
-/// See ADR 0009. Like <see cref="AriadneXmlExecutor"/> it is stateless; transactions are handled by <see cref="AriadneSession"/>.
+/// the services turn those into SPARQL, and the answer is the legacy result XML.
+/// See ADR 0009. It is stateless; transactions are handled by <see cref="AriadneSession"/>.
 /// </summary>
 public sealed class EqlExecutor
 {
@@ -69,7 +69,7 @@ public sealed class EqlExecutor
             case EqlAlterLinkType alterLink:
                 return await _operations.AlterLinkTypeAsync(_builder.AlterLinkType(alterLink), cancellationToken).ConfigureAwait(false);
             case EqlDescribeAttributeType attribute:
-                var (attributeNamespace, attributeName) = EqlModelBuilder.AttributeRef(attribute.Name);
+                var (attributeNamespace, attributeName) = _builder.AttributeRef(attribute.Name);
                 return await _operations.DescribeAttributeAsync(attributeNamespace, attributeName, cancellationToken).ConfigureAwait(false);
             case EqlDescribeEntityType describe:
                 var (describedNamespace, describedName) = _builder.TypeRef(describe.Name);

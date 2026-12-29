@@ -20,4 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\AbRdfSuite.AppCore\AbRdfSuite.AppCore.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Support\UnresponsiveStore.cs" Link="Support\UnresponsiveStore.cs" />
+  </ItemGroup>
 </Project>

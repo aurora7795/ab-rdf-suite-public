@@ -83,6 +83,23 @@ public sealed class ShellTests : IDisposable
     }
 
     [Fact]
+    public void A_workspace_file_that_cannot_be_written_is_logged_and_does_not_fail_the_save()
+    {
+        Directory.CreateDirectory(directory);
+        var blocker = Path.Combine(directory, "blocker");
+        File.WriteAllText(blocker, "a file where a folder is needed");
+        var credentials = new InMemoryCredentialStore();
+        using var shell = new ShellViewModel(credentials, new ConnectionFactory(credentials, handler), new WorkspaceStore(Path.Combine(blocker, "workspace.json")));
+        shell.New();
+        shell.Name = "Blocked";
+        shell.QueryEndpoint = "http://blocked.example/sparql";
+
+        Assert.True(shell.Save());
+
+        Assert.Contains(shell.Log.Entries, e => e.Message.Contains("could not be saved", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Saving_validates_the_form_and_keeps_the_password_out_of_the_workspace_file()
     {
         var credentials = new InMemoryCredentialStore();

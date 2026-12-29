@@ -35,7 +35,7 @@ public sealed class HeadlessFixture : IDisposable
     public void Dispose() => session.Dispose();
 }
 
-public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixture>
+public sealed partial class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixture>
 {
     [Fact]
     public Task Running_a_query_fills_the_grid_and_the_status_line() => ui.Run(async () =>
@@ -276,6 +276,28 @@ public sealed class WindowTests(HeadlessFixture ui) : IClassFixture<HeadlessFixt
         {
             Directory.Delete(folder, recursive: true);
         }
+    });
+
+    [Fact]
+    public Task Exporting_a_result_to_a_file_that_cannot_be_written_says_so_and_RobinSPARQL_keeps_running() => ui.Run(async () =>
+    {
+        using var local = new LocalStoreConnector();
+        await local.UpdateAsync("INSERT DATA { <http://example.org/a> <http://example.org/knows> <http://example.org/b> }");
+        var window = new MainWindow(_ => new QueryWorkbench(local));
+        window.Show();
+        window.FindControl<AvaloniaEdit.TextEditor>("Editor")!.Text = "SELECT * WHERE { ?s ?p ?o }";
+        await window.RunAsync();
+        var status = window.FindControl<TextBlock>("StatusText")!;
+
+        await window.SaveExportAsync(() => throw new UnauthorizedAccessException("Access to the path is denied."));
+        Assert.Equal("Could not export: Access to the path is denied.", status.Text);
+
+        var missing = Path.Combine(Path.GetTempPath(), "abrdf-missing-" + Guid.NewGuid().ToString("N"), "out.csv");
+        await window.SaveExportAsync(() => Task.FromResult<Stream>(new FileStream(missing, FileMode.Create)));
+        Assert.StartsWith("Could not export: ", status.Text, StringComparison.Ordinal);
+
+        await window.RunAsync();
+        Assert.StartsWith("1 row", status.Text, StringComparison.Ordinal);
     });
 
     [Fact]

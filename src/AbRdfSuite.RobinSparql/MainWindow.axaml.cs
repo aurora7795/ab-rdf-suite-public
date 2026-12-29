@@ -29,7 +29,7 @@ public sealed partial class MainWindow : Window
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
         : this(
-            new ChainedCredentialStore(new EnvironmentCredentialStore(), new InMemoryCredentialStore()),
+            OsCredentialStores.CreateDefaultChain(),
             new WorkspaceStore(WorkspaceStore.DefaultPath()),
             new TabsStore(TabsStore.DefaultPath()),
             new SettingsStore(SettingsStore.DefaultPath()),
@@ -580,11 +580,26 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var stream = await file.OpenWriteAsync();
-        await using (stream.ConfigureAwait(true))
+        await SaveExportAsync(file.OpenWriteAsync);
+    }
+
+    /// <summary>Writes the current result to the stream that <paramref name="openWrite"/> opens, and reports a file that cannot be written in the status line.</summary>
+    /// <param name="openWrite">Opens the destination for writing.</param>
+    /// <returns>A task that completes when the export has finished or been reported as failed.</returns>
+    internal async Task SaveExportAsync(Func<Task<Stream>> openWrite)
+    {
+        try
         {
-            stream.SetLength(0);
-            await ExportAsync(stream);
+            var stream = await openWrite();
+            await using (stream.ConfigureAwait(true))
+            {
+                stream.SetLength(0);
+                await ExportAsync(stream);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = "Could not export: " + ex.Message;
         }
     }
 
