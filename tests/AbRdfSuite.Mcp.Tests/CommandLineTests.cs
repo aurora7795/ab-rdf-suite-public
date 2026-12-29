@@ -34,6 +34,24 @@ public sealed class CommandLineTests
         return ((IPEndPoint)listener.LocalEndpoint).Port;
     }
 
+    [Fact]
+    public async Task StoreSettingGivenAPathLoadsThatFile()
+    {
+        var info = new ProcessStartInfo("dotnet") { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        info.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "abrdf-mcp.dll"));
+        foreach (var argument in new[] { "--store", Demo(), "--namespace", "http://example.org/demo#" })
+        {
+            info.ArgumentList.Add(argument);
+        }
+
+        using var process = Process.Start(info)!;
+        await process.StandardInput.WriteLineAsync("""{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"describe_schema","arguments":{}}}""");
+        process.StandardInput.Close();
+        var line = await process.StandardOutput.ReadLineAsync();
+        await process.WaitForExitAsync();
+        Assert.Contains("Person", line, StringComparison.Ordinal);
+    }
+
     private sealed class Server : IDisposable
     {
         private readonly Process process;
