@@ -43,9 +43,10 @@ for rid in win-x64 linux-x64 osx-arm64 osx-x64; do
   rid_pkg="$dir/AbRdfSuite.Mcp.$rid.$version.nupkg"
   [ -f "$rid_pkg" ] || fail "missing $rid_pkg"
   exe="abrdf-mcp"; [ "$rid" = win-x64 ] && exe="abrdf-mcp.exe"
-  unzip -Z1 "$rid_pkg" | grep -qx "tools/any/$rid/$exe" || fail "$rid package lacks $exe"
+  rid_list="$(unzip -Z1 "$rid_pkg")" # a variable, not a pipe: grep -q closing the pipe early fails under pipefail
+  grep -qx "tools/any/$rid/$exe" <<<"$rid_list" || fail "$rid package lacks $exe"
   # Self-contained: the runtime library is inside, so the tool runs where only the .NET 10 SDK (dnx) is installed.
-  unzip -Z1 "$rid_pkg" | grep -Eq "tools/any/$rid/(libcoreclr\.so|libcoreclr\.dylib|coreclr\.dll)" || fail "$rid package is not self-contained"
-  unzip -Z1 "$dir/AbRdfSuite.Mcp.$rid.$version.snupkg" | grep -q '\.pdb$' || fail "$rid symbol package has no .pdb"
+  grep -Eq "tools/any/$rid/(libcoreclr\.so|libcoreclr\.dylib|coreclr\.dll)" <<<"$rid_list" || fail "$rid package is not self-contained"
+  grep -q '\.pdb$' <<<"$(unzip -Z1 "$dir/AbRdfSuite.Mcp.$rid.$version.snupkg")" || fail "$rid symbol package has no .pdb"
 done
 echo "verify-mcp-package: AbRdfSuite.Mcp $version is OK"
