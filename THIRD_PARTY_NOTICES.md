@@ -93,5 +93,5 @@ transitive ones. Test-only packages are left out. CI fails when the file is out 
 | xunit.core | 2.9.3 | Apache-2.0 | https://licenses.nuget.org/Apache-2.0 | Copyright (C) .NET Foundation |
 | xunit.extensibility.core | 2.9.3 | Apache-2.0 | https://licenses.nuget.org/Apache-2.0 | Copyright (C) .NET Foundation |
 | xunit.extensibility.execution | 2.9.3 | Apache-2.0 | https://licenses.nuget.org/Apache-2.0 | Copyright (C) .NET Foundation |
-| xunit.runner.visualstudio | 3.1.4 | Apache-2.0 | https://licenses.nuget.org/Apache-2.0 | Copyright (C) .NET Foundation |
+| xunit.runner.visualstudio | 4.0.2 | Apache-2.0 | https://licenses.nuget.org/Apache-2.0 | Copyright (C) .NET Foundation |
 
