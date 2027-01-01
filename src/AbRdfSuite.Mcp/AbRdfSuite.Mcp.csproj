@@ -18,7 +18,7 @@
          trimming alone discards the precompiled framework and start-up gets slower. dotNetRdf is not annotated for trimming (it raises one IL2104 warning), so ILLink.Descriptors.xml keeps the parts it
          creates by reflection. Native AOT works on Linux but cannot be cross-compiled, so it is not used; see ADR 0013. -->
     <PublishTrimmed Condition="'$(RuntimeIdentifier)' != ''">true</PublishTrimmed>
-    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+    <PublishReadyToRun>true</PublishReadyToRun>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <NoWarn>$(NoWarn);IL2104</NoWarn>
     <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64;osx-x64</RuntimeIdentifiers>

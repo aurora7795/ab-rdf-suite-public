@@ -65,6 +65,7 @@ transitive ones. Test-only packages are left out. CI fails when the file is out 
 | Microsoft.Extensions.Logging.Abstractions | 11.0.1 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Extensions.Primitives | 10.0.8 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Msagl | 1.1.6 | MIT | https://licenses.nuget.org/MIT | Copyright © Microsoft Corporation |
+| Microsoft.NET.ILLink.Tasks | 11.0.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.NET.Test.Sdk | 18.13.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.TestPlatform.ObjectModel | 18.13.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.TestPlatform.TestHost | 18.13.0 | MIT | https://licenses.nuget.org/MIT | © Microsoft Corporation. All rights reserved. |
