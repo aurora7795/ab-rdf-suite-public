@@ -13,6 +13,9 @@ shots="${4:?missing screenshots dir}"
 mkdir -p "$shots"
 shots="$(cd "$shots" && pwd)"
 wait_seconds="${SMOKE_WAIT:-15}"
+# How long to keep looking for the window after the start wait. Hosted macOS runners are slow and sometimes take a minute
+# to show it (#288), so the check is retried until this runs out instead of failing on the first look.
+window_timeout="${SMOKE_WINDOW_TIMEOUT:-60}"
 
 case "$app" in
   Morse) icon=morse ;;
@@ -64,10 +67,19 @@ launch_and_check() {
     cat "$log"
   else
     local realpid="$pid"
-    local windows
+    local windows waited=0
     windows="$(window_count "$realpid")"
-    echo "Windows owned by the app: $windows"
-    if [ "$windows" = 0 ]; then fail "$label: running but no window"; fi
+    while { [ "$windows" = 0 ] || [ "$windows" = unknown ] || [ -z "$windows" ]; } \
+        && [ "$waited" -lt "$window_timeout" ] && kill -0 "$pid" 2>/dev/null; do
+      sleep 3; waited=$((waited + 3))
+      windows="$(window_count "$realpid")"
+    done
+    echo "Windows owned by the app: $windows (after $((wait_seconds + waited)) s)"
+    if ! kill -0 "$pid" 2>/dev/null; then
+      fail "$label: the app exited while waiting for its window"
+    elif [ "$windows" = 0 ] || [ "$windows" = unknown ] || [ -z "$windows" ]; then
+      fail "$label: running but no window after $((wait_seconds + waited)) s"
+    fi
     screenshot "$shots/$app-$rid-$label.png"
     sleep 3
     kill -0 "$pid" 2>/dev/null || fail "$label: the app stopped after opening"
