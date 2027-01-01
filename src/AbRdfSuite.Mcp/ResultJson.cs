@@ -18,7 +18,7 @@ internal static class ResultJson
         var output = new JsonArray();
         foreach (var element in root.Elements())
         {
-            output.Add(ConvertElement(element, maxRows, ref cut));
+            output.Append(ConvertElement(element, maxRows, ref cut));
         }
 
         truncated = cut;
@@ -38,7 +38,7 @@ internal static class ResultJson
             var network = new JsonArray();
             foreach (var result in results.Take(maxRows))
             {
-                network.Add(Generic(result));
+                network.Append(Generic(result));
             }
 
             if (results.Count > maxRows)
@@ -88,7 +88,7 @@ internal static class ResultJson
                 item[column] = r.TryGetValue(column, out var value) ? value : null;
             }
 
-            array.Add(item);
+            array.Append(item);
         }
 
         return new JsonObject
@@ -120,7 +120,7 @@ internal static class ResultJson
         var children = new JsonArray();
         foreach (var child in element.Elements())
         {
-            children.Add(Generic(child));
+            children.Append(Generic(child));
         }
 
         obj["children"] = children;

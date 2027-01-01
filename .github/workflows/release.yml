@@ -74,6 +74,7 @@ jobs:
             | env -i PATH=/usr/bin:/bin "$RUNNER_TEMP/tool/abrdf-mcp" --file samples/demo.nq)"
           echo "$reply"
           grep -q '"protocolVersion"' <<<"$reply"
+          scripts/smoke-mcp-tool.sh "$RUNNER_TEMP/tool/abrdf-mcp"
       - name: Release notes from CHANGELOG.md
         run: |
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then

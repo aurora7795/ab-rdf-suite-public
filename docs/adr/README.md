@@ -16,3 +16,4 @@ Copy [the template](0000-template.md) for a new record. Each record has a status
 | [0010](0010-versioning-and-release-pipeline.md) | Versioning and the NuGet release pipeline | accepted |
 | [0011](0011-ui-shell-and-design-system.md) | Workspace shell and shared UI design system | accepted |
 | [0012](0012-rdf-1-2-readiness.md) | RDF 1.2 and RDF-star readiness | accepted |
+| [0013](0013-mcp-server-trimming-and-native-aot.md) | Trimming and Native AOT for the MCP server | accepted |

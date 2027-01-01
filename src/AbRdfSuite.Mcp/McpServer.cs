@@ -156,7 +156,7 @@ public sealed class McpServer
             "query"));
         if (_changes is not null)
         {
-            tools.Add(Tool(
+            tools.Append(Tool(
                 "propose_change",
                 "Propose edits as a change set: EQL that creates, updates or deletes entities, links or types. Nothing is changed. A person reviews the generated SPARQL Update and approves or rejects it outside this conversation; you cannot approve it. Statements must not depend on each other's new types or entities, so propose a type first and its data in a later set.",
                 new JsonObject
@@ -167,7 +167,7 @@ public sealed class McpServer
                 false,
                 "eql",
                 "title"));
-            tools.Add(Tool(
+            tools.Append(Tool(
                 "list_changes",
                 "List the change sets proposed so far with their status (pending, approved, rejected or failed), or show one by id.",
                 new JsonObject
@@ -298,13 +298,13 @@ public sealed class McpServer
         var entities = new JsonArray();
         foreach (var type in (await _describe.ListEntityTypesAsync(cancellationToken).ConfigureAwait(false)).Take(_options.MaxRows))
         {
-            entities.Add(EntityJson(await _describe.GetEntityTypeAsync(type.UriNamespace, type.UriIdentifier, cancellationToken).ConfigureAwait(false)));
+            entities.Append(EntityJson(await _describe.GetEntityTypeAsync(type.UriNamespace, type.UriIdentifier, cancellationToken).ConfigureAwait(false)));
         }
 
         var links = new JsonArray();
         foreach (var type in (await _describe.ListLinkTypesAsync(cancellationToken).ConfigureAwait(false)).Take(_options.MaxRows))
         {
-            links.Add(LinkJson(await _describe.GetLinkTypeAsync(type.UriNamespace, type.UriIdentifier, cancellationToken).ConfigureAwait(false)));
+            links.Append(LinkJson(await _describe.GetLinkTypeAsync(type.UriNamespace, type.UriIdentifier, cancellationToken).ConfigureAwait(false)));
         }
 
         return new JsonObject { ["entity_types"] = entities, ["link_types"] = links };
@@ -371,7 +371,7 @@ public sealed class McpServer
                 item[variable] = row.TryGetValue(variable, out var value) ? value : null;
             }
 
-            rows.Add(item);
+            rows.Append(item);
         }
 
         return new JsonObject

@@ -23,22 +23,20 @@ internal sealed class Catalog
     }
 
     public static JsonArray Resources() =>
-    [
+        new(
         Resource(SchemaUri, "schema", "Schema summary", "The entity types with their attributes and the link types with the types they connect, one line each. Read this before writing EQL.", "text/plain"),
         Resource(GrammarUri, "eql-grammar", "EQL grammar", "The EQL grammar with examples.", "text/markdown"),
-        Resource(ExamplesUri, "eql-examples", "EQL examples", "Questions with the EQL that answers them, written for the demo dataset (samples/demo.nq). Use them as patterns.", "application/json"),
-    ];
+        Resource(ExamplesUri, "eql-examples", "EQL examples", "Questions with the EQL that answers them, written for the demo dataset (samples/demo.nq). Use them as patterns.", "application/json"));
 
     public static JsonArray Prompts() =>
-    [
+        new(
         new JsonObject
         {
             ["name"] = PromptName,
             ["title"] = "Write EQL",
             ["description"] = "Teaches EQL (grammar, rules, this store's schema and worked examples) and asks for a read-only EQL query that answers a question.",
             ["arguments"] = new JsonArray(new JsonObject { ["name"] = "question", ["description"] = "What to find out, in plain words.", ["required"] = true }),
-        },
-    ];
+        });
 
     public async Task<string?> ReadAsync(string uri, CancellationToken cancellationToken) => uri switch
     {
