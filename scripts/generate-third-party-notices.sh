@@ -24,6 +24,7 @@ printf '\n' >> "$tmp"
 
 if [ "${1:-}" = "--check" ]; then
   if ! diff -q "$tmp" "$out" >/dev/null; then
+    diff -u "$out" "$tmp" >&2 || true
     echo "$out is out of date. Run scripts/generate-third-party-notices.sh and commit the result." >&2
     exit 1
   fi
