@@ -8,7 +8,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server over Ariadne.
 
 ## Run it
 
-With the .NET 10 SDK or later installed, no clone or build is needed: `dnx` downloads the tool from nuget.org and runs it (the packages are self-contained, so no .NET 11 runtime is needed either). `--yes` accepts the download without asking, which a client cannot answer.
+With the .NET 10 SDK or later installed, no clone or build is needed: `dnx` downloads the tool from nuget.org and runs it (the packages are self-contained, trimmed and precompiled, so no .NET 11 runtime is needed either). `--yes` accepts the download without asking, which a client cannot answer.
 
 ```bash
 dnx AbRdfSuite.Mcp@0.1.0-preview.2 --yes -- --store http://localhost:3030/ds/sparql --namespace http://example.org/demo#

@@ -13,6 +13,14 @@
     <PackageType>McpServer</PackageType>
     <!-- The tool must not need a .NET runtime: dnx comes with the .NET 10 SDK, and this server targets .NET 11. -->
     <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+    <!-- Trimmed and ReadyToRun (#273): the platform packages drop the unused parts of the runtime and libraries and ship
+         precompiled code, which halves the size and the start-up time (ADR 0013). ReadyToRun is needed with trimming:
+         trimming alone discards the precompiled framework and start-up gets slower. dotNetRdf is not annotated for trimming (it raises one IL2104 warning), so ILLink.Descriptors.xml keeps the parts it
+         creates by reflection. Native AOT works on Linux but cannot be cross-compiled, so it is not used; see ADR 0013. -->
+    <PublishTrimmed Condition="'$(RuntimeIdentifier)' != ''">true</PublishTrimmed>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <NoWarn>$(NoWarn);IL2104</NoWarn>
     <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64;osx-x64</RuntimeIdentifiers>
     <ToolPackageRuntimeIdentifiers>win-x64;linux-x64;osx-arm64;osx-x64</ToolPackageRuntimeIdentifiers>
     <PackageTags>mcp;mcp-server;model-context-protocol;rdf;sparql;eql;fuseki;oxigraph</PackageTags>
@@ -24,6 +32,9 @@
     <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
     <MinVerDefaultPreReleaseIdentifiers>preview.0</MinVerDefaultPreReleaseIdentifiers>
   </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootDescriptor Include="ILLink.Descriptors.xml" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AbRdfSuite.Ariadne\AbRdfSuite.Ariadne.csproj" />
     <PackageReference Include="MinVer" PrivateAssets="all" />

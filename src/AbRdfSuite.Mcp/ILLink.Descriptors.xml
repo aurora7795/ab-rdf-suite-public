@@ -1,0 +1,7 @@
+<linker>
+  <!-- dotNetRdf picks its parsers, writers and SPARQL result handlers by MIME type and creates them by reflection (MimeTypeDefinition). -->
+  <assembly fullname="dotNetRdf">
+    <type fullname="VDS.RDF.Parsing.*" preserve="all" />
+    <type fullname="VDS.RDF.Writing.*" preserve="all" />
+  </assembly>
+</linker>

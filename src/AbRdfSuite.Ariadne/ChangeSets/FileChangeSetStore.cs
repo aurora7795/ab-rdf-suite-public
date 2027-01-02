@@ -9,8 +9,6 @@ namespace AbRdfSuite.Ariadne.ChangeSets;
 /// </summary>
 public sealed partial class FileChangeSetStore : IChangeSetStore
 {
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-
     private readonly string _directory;
 
     /// <summary>Initializes a new instance of the <see cref="FileChangeSetStore"/> class.</summary>
@@ -38,7 +36,7 @@ public sealed partial class FileChangeSetStore : IChangeSetStore
         Directory.CreateDirectory(_directory);
         var path = PathOf(changeSet.Id);
         var temporary = path + ".tmp";
-        await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(changeSet, Json), cancellationToken).ConfigureAwait(false);
+        await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(changeSet, ChangeSetJsonContext.Default.ChangeSet), cancellationToken).ConfigureAwait(false);
         File.Move(temporary, path, overwrite: true);
     }
 
@@ -51,7 +49,7 @@ public sealed partial class FileChangeSetStore : IChangeSetStore
         }
 
         var text = await File.ReadAllTextAsync(PathOf(id), cancellationToken).ConfigureAwait(false);
-        return JsonSerializer.Deserialize<ChangeSet>(text, Json);
+        return JsonSerializer.Deserialize(text, ChangeSetJsonContext.Default.ChangeSet);
     }
 
     /// <inheritdoc />
